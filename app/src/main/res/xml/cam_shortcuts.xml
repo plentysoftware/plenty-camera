@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="video"
+        android:enabled="true"
+        android:icon="@drawable/cam_ic_video"
+        android:shortcutShortLabel="@string/cam_shortcut_video">
+        <intent
+            android:action="android.media.action.VIDEO_CAMERA"
+            android:targetPackage="org.plentysoftware.camera"
+            android:targetClass="org.plentysoftware.camera.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@drawable/cam_ic_scan"
+        android:shortcutShortLabel="@string/cam_shortcut_scan">
+        <intent
+            android:action="org.plentysoftware.camera.SCAN"
+            android:targetPackage="org.plentysoftware.camera"
+            android:targetClass="org.plentysoftware.camera.MainActivity" />
+    </shortcut>
+</shortcuts>
