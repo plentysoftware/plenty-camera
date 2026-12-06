@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- the picture itself -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- only for video with sound (asked for when someone first films) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- only for "Location" in quick settings (off until turned on; asked for then). Never sent anywhere. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- only to use a Bluetooth microphone for video (Nearby devices) -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Plenty Connect settings sync, and models only when someone taps Download -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- saving into the phone's camera folder on Android 8 and 9 (later versions need no permission) -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" tools:node="remove" />
+
+    <!-- a camera is the point, but the app still installs on a phone with only one -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+
+    <queries>
+        <!-- the Gallery that opens when the last photo is tapped, and the apps "Send to" hands a photo to -->
+        <package android:name="org.plentysoftware.gallery" />
+        <package android:name="org.plentysoftware.plants" />
+        <package android:name="org.plentysoftware.notes" />
+        <package android:name="org.plentysoftware.warranty" />
+        <package android:name="org.plentysoftware.recipes" />
+        <package android:name="org.plentysoftware.wallet" />
+        <package android:name="org.plentysoftware.gallery.debug" />
+        <package android:name="org.plentysoftware.plants.debug" />
+        <package android:name="org.plentysoftware.notes.debug" />
+        <package android:name="org.plentysoftware.warranty.debug" />
+        <package android:name="org.plentysoftware.recipes.debug" />
+        <package android:name="org.plentysoftware.wallet.debug" />
+        <!-- any app that can show a picture, a web link, a contact, a calendar event, a place or Wi-Fi -->
+        <intent><action android:name="android.intent.action.VIEW" /><data android:mimeType="image/*" /></intent>
+        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
+    </queries>
+
+    <application
+        android:name=".CameraApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/plenty_data_extraction_rules"
+        android:fullBackupContent="@xml/plenty_backup_rules"
+        android:appCategory="image"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_launcher_name"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <!-- The camera. Also what other apps open to ask for a photo or a video (Wallet, Plants and so on),
+             and a camera Android can offer as the phone's default. -->
+        <activity
+            android:name=".MainActivity"
+            android:label="@string/app_home_name"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:screenOrientation="unspecified">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.IMAGE_CAPTURE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.VIDEO_CAPTURE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.VIDEO_CAMERA" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/cam_shortcuts" />
+        </activity>
+
+        <!-- The camera over the lock screen: opened by double-pressing power or the lock-screen shortcut. It shows only
+             pictures taken in that session (see SecureSession), and saves them to the same folder as any others. -->
+        <activity
+            android:name=".SecureCameraActivity"
+            android:label="@string/app_home_name"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity="org.plentysoftware.camera.secure"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.media.action.STILL_IMAGE_CAMERA_SECURE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.IMAGE_CAPTURE_SECURE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- the pictures taken in this lock-screen session, and no others -->
+        <activity
+            android:name=".SessionViewerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="org.plentysoftware.camera.secure" />
+
+        <activity
+            android:name=".CameraSettingsActivity"
+            android:exported="false"
+            android:label="@string/cam_settings"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Android's "app settings" link opens Settings through this alias: from outside, Settings always starts on
+             its main page. -->
+        <activity-alias
+            android:name=".SettingsEntry"
+            android:exported="true"
+            android:label="@string/cam_settings"
+            android:targetActivity=".CameraSettingsActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- a quick settings tile that opens the camera -->
+        <service
+            android:name=".CameraTile"
+            android:exported="true"
+            android:icon="@drawable/cam_ic_photo"
+            android:label="@string/app_home_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+    </application>
+</manifest>

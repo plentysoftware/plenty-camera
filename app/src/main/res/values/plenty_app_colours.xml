@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="camera_icon_background">#FF000000</color>
+    <color name="plenty_default_bar">#FF000000</color>
+    <color name="plenty_default_accent">#FFF5B33A</color>
+</resources>

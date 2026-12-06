@@ -1,0 +1,19 @@
+name: Screens
+# The shared screen check (plenty-apps/.github/workflows/screens.yml): first open, every tab, and every settings
+# page and button, in light and dark, with large text, on a small phone, a tablet, sideways and dark without true
+# black. Screenshots and reports go to the ci-results branch ("screens", "screens-<variant>").
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'p2-*']
+permissions:
+  contents: write
+jobs:
+  screens:
+    # on a work branch (p2-...) only when the commit asks for it ("[checks]"), so every push doesn't take the runners;
+    # its results go to screens-<branch>... on ci-results
+    if: github.ref_name == 'main' || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[checks]')
+    uses: plentysoftware/plenty-apps/.github/workflows/screens.yml@main
+    with:
+      name: ${{ github.ref_name == 'main' && 'screens' || format('screens-{0}', github.ref_name) }}
+      variants: '["normal", "large-text", "small-phone", "tablet", "sideways", "dim-dark"]'

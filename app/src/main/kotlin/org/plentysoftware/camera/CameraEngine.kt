@@ -1,0 +1,309 @@
+package org.plentysoftware.camera
+
+import android.content.Context
+import android.location.Location
+import android.util.Range
+import android.util.Size
+import android.view.OrientationEventListener
+import android.view.Surface
+import androidx.camera.camera2.interop.Camera2CameraInfo
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop
+import androidx.camera.core.Camera
+import androidx.camera.core.CameraFilter
+import androidx.camera.core.CameraInfo
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.FocusMeteringAction
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.Preview
+import androidx.camera.core.UseCaseGroup
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.video.FallbackStrategy
+import androidx.camera.video.FileDescriptorOutputOptions
+import androidx.camera.video.PendingRecording
+import androidx.camera.video.Quality
+import androidx.camera.video.QualitySelector
+import androidx.camera.video.Recorder
+import androidx.camera.video.Recording
+import androidx.camera.video.VideoCapture
+import androidx.camera.video.VideoRecordEvent
+import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleOwner
+import java.io.File
+import java.util.concurrent.Executor
+import java.util.concurrent.Executors
+
+/**
+ * Camera's use of CameraX: one place that binds the preview and whatever the open tab needs (a still picture, a video, the
+ * scanner's frames), picks the lens, zooms, focuses and takes the picture. The screen only asks.
+ */
+@OptIn(ExperimentalCamera2Interop::class)
+class CameraEngine(private val context: Context, private val owner: LifecycleOwner, private val view: PreviewView) {
+    private var provider: ProcessCameraProvider? = null
+    var camera: Camera? = null
+        private set
+    private var capture: ImageCapture? = null
+    private var video: VideoCapture<Recorder>? = null
+    private var analysis: ImageAnalysis? = null
+    private var recording: Recording? = null
+    private val worker: Executor = Executors.newSingleThreadExecutor()
+    private val main: Executor = ContextCompat.getMainExecutor(context)
+
+    /** Front camera, or the back one. */
+    var front = false
+
+    /** The back camera to use (a lens id from [Capabilities]); null: the phone's usual one. */
+    var lensId: String? = null
+
+    var flash = ImageCapture.FLASH_MODE_AUTO
+    var torch = false
+        private set
+
+    /** The wanted zoom as a ratio; applied as soon as the camera is bound, and again after a lens change. */
+    var zoom = 1f
+        private set
+
+    private val orientation = object : OrientationEventListener(context) {
+        override fun onOrientationChanged(degrees: Int) {
+            if (degrees == ORIENTATION_UNKNOWN) return
+            val rotation = when {
+                degrees >= 315 || degrees < 45 -> Surface.ROTATION_0
+                degrees < 135 -> Surface.ROTATION_270
+                degrees < 225 -> Surface.ROTATION_180
+                else -> Surface.ROTATION_90
+            }
+            capture?.targetRotation = rotation
+            video?.targetRotation = rotation
+            analysis?.targetRotation = rotation
+        }
+    }
+
+    val isRecording get() = recording != null
+
+    /** The zoom range of the camera that's open now. */
+    fun zoomRange(): Pair<Float, Float> = camera?.cameraInfo?.zoomState?.value?.let { it.minZoomRatio to it.maxZoomRatio } ?: (1f to 1f)
+
+    /** The exposure compensation steps this camera allows (lowest to highest index), or null if it allows none. */
+    fun exposureRange(): Pair<Int, Int>? = camera?.cameraInfo?.exposureState?.takeIf { it.isExposureCompensationSupported }?.exposureCompensationRange?.let { it.lower to it.upper }
+
+    /** How much one step is worth, in stops. */
+    fun exposureStep(): Float = camera?.cameraInfo?.exposureState?.exposureCompensationStep?.toFloat() ?: 0f
+
+    fun exposureIndex(): Int = camera?.cameraInfo?.exposureState?.exposureCompensationIndex ?: 0
+
+    fun setExposure(index: Int) { camera?.cameraControl?.setExposureCompensationIndex(index) }
+
+    fun hasFlashUnit() = camera?.cameraInfo?.hasFlashUnit() == true
+
+    /** Starts CameraX; [ready] runs when it's up. */
+    fun start(ready: () -> Unit) {
+        val future = ProcessCameraProvider.getInstance(context)
+        future.addListener({
+            provider = try { future.get() } catch (_: Exception) { null }
+            if (provider != null) ready()
+        }, main)
+        orientation.enable()
+    }
+
+    fun stop() {
+        orientation.disable()
+        try { recording?.stop() } catch (_: Exception) {}
+        recording = null
+        provider?.unbindAll()
+        camera = null
+    }
+
+    private fun selector(): CameraSelector {
+        if (front) return CameraSelector.DEFAULT_FRONT_CAMERA
+        val id = lensId ?: return CameraSelector.DEFAULT_BACK_CAMERA
+        return CameraSelector.Builder()
+            .requireLensFacing(CameraSelector.LENS_FACING_BACK)
+            .addCameraFilter(CameraFilter { infos: List<CameraInfo> ->
+                val wanted = infos.filter { try { Camera2CameraInfo.from(it).cameraId == id } catch (_: Exception) { false } }
+                wanted.ifEmpty { infos }
+            })
+            .build()
+    }
+
+    /** What photo size to ask for: the usual 12 megapixels, or the sensor's own. */
+    private fun photoResolution(size: String): ResolutionSelector {
+        val b = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+        return when (size) {
+            "full" -> b.setResolutionStrategy(ResolutionStrategy.HIGHEST_AVAILABLE_STRATEGY)
+            else -> b.setResolutionStrategy(ResolutionStrategy(Size(4000, 3000), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+        }.build()
+    }
+
+    private fun jpegQuality(level: Int) = when (level) { 1 -> 82; 2 -> 92; else -> 98 }
+
+    private fun qualityOf(res: String) = when (res) { "4k" -> Quality.UHD; "720p" -> Quality.HD; else -> Quality.FHD }
+
+    /**
+     * Opens the camera for [tab]: the preview, and a still picture, a video, or the scanner's frames. A phone that can't
+     * do a picture and a video together just gets the video (so "take a photo while recording" isn't offered there).
+     */
+    fun bind(tab: Tab, prefs: CameraPrefs, analyser: ImageAnalysis.Analyzer?, done: (Boolean) -> Unit = {}) {
+        val p = provider ?: return done(false)
+        try { recording?.stop() } catch (_: Exception) {}
+        recording = null
+        p.unbindAll()
+        capture = null; video = null; analysis = null
+        val rotation = view.display?.rotation ?: Surface.ROTATION_0
+        val pv = Preview.Builder().setTargetRotation(rotation).build().also { it.setSurfaceProvider(view.surfaceProvider) }
+
+        fun group(vararg extra: androidx.camera.core.UseCase): UseCaseGroup {
+            val g = UseCaseGroup.Builder().addUseCase(pv)
+            extra.forEach { g.addUseCase(it) }
+            view.viewPort?.let { g.setViewPort(it) }
+            return g.build()
+        }
+
+        fun still() = ImageCapture.Builder()
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+            .setFlashMode(flash)
+            .setJpegQuality(jpegQuality(prefs.photoQuality))
+            .setResolutionSelector(photoResolution(prefs.photoSize))
+            .setTargetRotation(rotation)
+            .build()
+
+        try {
+            when (tab) {
+                Tab.VIDEO -> {
+                    val q = qualityOf(prefs.videoResolution)
+                    val recorder = Recorder.Builder().setQualitySelector(QualitySelector.from(q, FallbackStrategy.lowerQualityOrHigherThan(q))).build()
+                    val v = VideoCapture.Builder(recorder).setTargetFrameRate(Range(prefs.videoFps, prefs.videoFps)).setTargetRotation(rotation).build()
+                    val s = still()
+                    camera = try {
+                        capture = s; video = v
+                        p.bindToLifecycle(owner, selector(), group(v, s))
+                    } catch (_: Exception) {
+                        // not every phone can take a photo while it films: then it only films
+                        capture = null
+                        p.unbindAll()
+                        p.bindToLifecycle(owner, selector(), group(v))
+                    }
+                    video = v
+                }
+                Tab.SCAN -> {
+                    val a = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).setTargetRotation(rotation)
+                        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_YUV_420_888).build()
+                    if (analyser != null) a.setAnalyzer(worker, analyser)
+                    val s = still()
+                    camera = try {
+                        capture = s; analysis = a
+                        p.bindToLifecycle(owner, selector(), group(a, s))
+                    } catch (_: Exception) {
+                        capture = null
+                        p.unbindAll()
+                        p.bindToLifecycle(owner, selector(), group(a))
+                    }
+                    analysis = a
+                }
+                else -> {
+                    val s = still()
+                    capture = s
+                    camera = p.bindToLifecycle(owner, selector(), group(s))
+                }
+            }
+            applyZoom()
+            camera?.cameraControl?.enableTorch(torch)
+            done(true)
+        } catch (_: Exception) {
+            camera = null
+            done(false)
+        }
+    }
+
+    fun setFlash(mode: Int) {
+        flash = mode
+        capture?.flashMode = mode
+    }
+
+    /** The screen's own light for a selfie in the dark, when the front camera has no flash. */
+    fun setScreenFlash(flashHandler: androidx.camera.core.ImageCapture.ScreenFlash?) {
+        capture?.screenFlash = flashHandler
+    }
+
+    fun setTorch(on: Boolean) {
+        torch = on
+        camera?.cameraControl?.enableTorch(on)
+    }
+
+    fun setZoom(ratio: Float) {
+        zoom = ratio
+        applyZoom()
+    }
+
+    private fun applyZoom() {
+        val (lo, hi) = zoomRange()
+        camera?.cameraControl?.setZoomRatio(zoom.coerceIn(lo, hi))
+    }
+
+    /** Focus and measure the light at a point on the picture (a tap). */
+    fun focus(x: Float, y: Float) {
+        val c = camera ?: return
+        val point = view.meteringPointFactory.createPoint(x, y)
+        c.cameraControl.startFocusAndMetering(
+            FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE)
+                .setAutoCancelDuration(4, java.util.concurrent.TimeUnit.SECONDS).build()
+        )
+    }
+
+    /** How a finished picture went. */
+    interface PhotoResult {
+        fun saved()
+        fun failed(message: String)
+    }
+
+    /**
+     * Takes one still picture into [file] (a plain JPEG in Camera's cache folder; the caller moves or processes it). [mirror]
+     * flips a front-camera picture the way the screen showed it. [where] is added only if location is on and known.
+     */
+    fun takePhoto(file: File, mirror: Boolean, where: Location?, result: PhotoResult) {
+        val c = capture ?: return result.failed("no camera")
+        val meta = ImageCapture.Metadata().apply {
+            isReversedHorizontal = front && mirror
+            if (where != null) location = where
+        }
+        val options = ImageCapture.OutputFileOptions.Builder(file).setMetadata(meta).build()
+        c.takePicture(options, worker, object : ImageCapture.OnImageSavedCallback {
+            override fun onImageSaved(output: ImageCapture.OutputFileResults) = result.saved()
+            override fun onError(e: ImageCaptureException) = result.failed(e.message ?: "")
+        })
+    }
+
+    /** True when a still can be taken here (the Photo tab, and Video where the phone can film and take photos together). */
+    fun canTakePhoto() = capture != null
+
+    /** Starts filming into [writer]. [event] hears about the recording (its length, and when it has finished). */
+    fun startVideo(writer: Storage.Writer, audio: Boolean, event: (VideoRecordEvent) -> Unit): Boolean {
+        val v = video ?: return false
+        if (recording != null) return false
+        return try {
+            val fd = context.contentResolver.openFileDescriptor(writer.uri, "rw") ?: return false
+            val options = FileDescriptorOutputOptions.Builder(fd).build()
+            var pending: PendingRecording = v.output.prepareRecording(context, options)
+            if (audio) pending = pending.withAudioEnabled()
+            recording = pending.start(main) { e ->
+                if (e is VideoRecordEvent.Finalize) {
+                    try { fd.close() } catch (_: Exception) {}
+                    recording = null
+                }
+                event(e)
+            }
+            true
+        } catch (_: Exception) {
+            recording = null
+            false
+        }
+    }
+
+    fun pauseVideo() { recording?.pause() }
+    fun resumeVideo() { recording?.resume() }
+    fun stopVideo() { recording?.stop() }
+}

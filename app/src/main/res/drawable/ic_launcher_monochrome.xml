@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plenty Camera themed (one-colour) icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M54.0,24.0L80.0,39.0L62.9,55.6L59.8,47.1z" android:fillColor="#FFFFFFFF" android:strokeColor="#00000000" android:strokeWidth="1.6" android:strokeLineJoin="round" />
+    <path android:pathData="M80.0,39.0L80.0,69.0L57.1,62.5L62.9,55.6z" android:fillColor="#FFFFFFFF" android:strokeColor="#00000000" android:strokeWidth="1.6" android:strokeLineJoin="round" />
+    <path android:pathData="M80.0,69.0L54.0,84.0L48.2,60.9L57.1,62.5z" android:fillColor="#FFFFFFFF" android:strokeColor="#00000000" android:strokeWidth="1.6" android:strokeLineJoin="round" />
+    <path android:pathData="M54.0,84.0L28.0,69.0L45.1,52.4L48.2,60.9z" android:fillColor="#FFFFFFFF" android:strokeColor="#00000000" android:strokeWidth="1.6" android:strokeLineJoin="round" />
+    <path android:pathData="M28.0,69.0L28.0,39.0L50.9,45.5L45.1,52.4z" android:fillColor="#FFFFFFFF" android:strokeColor="#00000000" android:strokeWidth="1.6" android:strokeLineJoin="round" />
+    <path android:pathData="M28.0,39.0L54.0,24.0L59.8,47.1L50.9,45.5z" android:fillColor="#FFFFFFFF" android:strokeColor="#00000000" android:strokeWidth="1.6" android:strokeLineJoin="round" />
+</vector>
