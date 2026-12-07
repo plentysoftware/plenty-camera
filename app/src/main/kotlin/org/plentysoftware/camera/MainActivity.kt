@@ -674,7 +674,8 @@ open class MainActivity : CameraBaseActivity() {
 
     /** Which of the phone's own modes (Portrait, Night) work with the back camera now in use. */
     private fun findPhoneModes() {
-        PhotoModes.phoneModes = PhotoModes.PHONE_MODES.filter { m -> PhotoModes.extensionOf(m)?.let { engine.extensionAvailable(it) } == true }.toSet()
+        // the phone maker's own Night and Portrait are closed-source code: only used when the person has switched them on
+        PhotoModes.phoneModes = if (!prefs.useOwnModes) emptySet() else PhotoModes.PHONE_MODES.filter { m -> PhotoModes.extensionOf(m)?.let { engine.extensionAvailable(it) } == true }.toSet()
         if (photoMode != PhotoMode.PHOTO && photoMode !in PhotoModes.phoneModes) photoMode = PhotoMode.PHOTO
         engine.photoExtension = PhotoModes.extensionOf(photoMode)
     }
