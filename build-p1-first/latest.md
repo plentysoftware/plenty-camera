@@ -1,42 +1,29 @@
 # build-p1-first: failure
 
-- commit: 57bffe7093553f73b8255b6ed971a79c37e5ebc7
+- commit: dfcf02b37c8831fff9a1bcabe1523edd40c2500b
 - ref: p1-first
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47740589782
-- time: 2026-12-07T03:14:49Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47741089660
+- time: 2026-12-07T03:19:51Z
 
 ## Errors
 ```
-e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:63:5 Platform declaration clash: The following declarations have the same JVM signature (setFlash(I)V):
-    fun `<set-flash>`(`<set-?>`: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-    fun setFlash(mode: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:222:5 Platform declaration clash: The following declarations have the same JVM signature (setFlash(I)V):
-    fun `<set-flash>`(`<set-?>`: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-    fun setFlash(mode: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796613076288.json
+e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/test/kotlin/org/plentysoftware/camera/CodeKindsTest.kt:31:53 Unsupported escape sequence.
 
+> Task :app:packageFossDebug
+> Task :app:createFossDebugApkListingFileRedirect
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796613332103.json
 --
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileFossDebugKotlin' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':app:compileFossDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: CONFLICTING_JVM_DECLARATIONS
+   > Kotlin compiler: ILLEGAL_ESCAPE
        Kotlin compiler error
-         Platform declaration clash: The following declarations have the same JVM signature (setFlash(I)V):
+         Unsupported escape sequence.
 ```
 ## End of the log
 ```
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1049:65 'static field CONTENT_ITEM_TYPE: String' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1050:47 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1051:47 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1051:50 'static field PROTOCOL: String' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1052:47 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1052:50 'static field CUSTOM_PROTOCOL: String' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1182:50 'static fun getBitmap(p0: ContentResolver!, p1: Uri!): Bitmap!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1342:62 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1342:65 'static field CONTENT_ITEM_TYPE: String' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1343:47 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1344:47 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1344:50 'static field PROTOCOL: String' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1345:47 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
@@ -105,33 +92,43 @@ w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/
 
 > Task :plenty-apps:commons:compileDebugJavaWithJavac
 > Task :plenty-apps:commons:compressDebugJavaRes
-> Task :plenty-apps:commons:bundleLibCompileToJarDebug
 > Task :plenty-apps:commons:bundleLibRuntimeToJarDebug
+> Task :plenty-apps:commons:bundleLibCompileToJarDebug
 > Task :plenty-apps:commons:bundleLibRuntimeToDirDebug
 > Task :app:mergeLibDexFossDebug
 
-> Task :app:compileFossDebugKotlin FAILED
-e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:63:5 Platform declaration clash: The following declarations have the same JVM signature (setFlash(I)V):
-    fun `<set-flash>`(`<set-?>`: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-    fun setFlash(mode: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:222:5 Platform declaration clash: The following declarations have the same JVM signature (setFlash(I)V):
-    fun `<set-flash>`(`<set-?>`: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-    fun setFlash(mode: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796613076288.json
+> Task :app:compileFossDebugKotlin
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:45:8 Annotation 'androidx.camera.camera2.interop.ExperimentalCamera2Interop' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:787:48 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:895:42 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:1172:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+
+> Task :app:compileFossDebugJavaWithJavac
+> Task :app:compressFossDebugJavaRes
+> Task :app:mergeFossDebugJavaResource
+> Task :app:dexBuilderFossDebug
+> Task :app:bundleFossDebugClassesToRuntimeJar
+> Task :app:bundleFossDebugClassesToCompileJar
+> Task :app:mergeProjectDexFossDebug
+
+> Task :app:compileFossDebugUnitTestKotlin FAILED
+e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/test/kotlin/org/plentysoftware/camera/CodeKindsTest.kt:31:53 Unsupported escape sequence.
+
+> Task :app:packageFossDebug
+> Task :app:createFossDebugApkListingFileRedirect
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796613332103.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:compileFossDebugKotlin' (registered by plugin 'com.android.internal.application').
+Execution failed for task ':app:compileFossDebugUnitTestKotlin' (registered by plugin 'com.android.internal.application').
 > A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Kotlin compiler: CONFLICTING_JVM_DECLARATIONS
+   > Kotlin compiler: ILLEGAL_ESCAPE
        Kotlin compiler error
-         Platform declaration clash: The following declarations have the same JVM signature (setFlash(I)V):
-             fun `<set-flash>`(`<set-?>`: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-             fun setFlash(mode: Int): Unit defined in org.plentysoftware.camera.CameraEngine
-         Location: /home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:63
+         Unsupported escape sequence.
+         Location: /home/runner/work/plenty-camera/plenty-camera/app/src/test/kotlin/org/plentysoftware/camera/CodeKindsTest.kt:31
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -145,6 +142,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 3m 37s
-57 actionable tasks: 57 executed
+BUILD FAILED in 4m 27s
+67 actionable tasks: 67 executed
 ```
