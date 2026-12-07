@@ -1,20 +1,15 @@
 # screens-dim-dark: success
 
-- commit: e92afacc381648f5e2f259394875a8c4e18d51dd
+- commit: 6d3fc760af9d13e070ca9405bc79f574efedbf43
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47749055894
-- time: 2026-12-07T05:18:35Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47804623293
+- time: 2026-12-07T11:09:48Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/LocalContactsHelper.kt:150:67 Unchecked cast of 'MutableList<Long?>' to 'ArrayList<Long>'.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/MyContextWrapper.kt:25:26 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/MyContextWrapper.kt:38:71 'field locale: Locale!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/MyContextWrapper.kt:44:16 'field locale: Locale!' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/SimpleContactsHelper.kt:333:38 'fun getDrawable(p0: Int): Drawable!' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/SimpleContactsHelper.kt:385:22 'fun into(p0: Int, p1: Int): FutureTarget<Bitmap!>!' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:141:25 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/VcfExporter.kt:141:28 'static field PROTOCOL_AIM: Int' is deprecated. Deprecated in Java.
@@ -73,23 +68,28 @@ w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/
 > Task :plenty-apps:commons:compressDebugJavaRes
 > Task :plenty-apps:commons:bundleLibCompileToJarDebug
 > Task :plenty-apps:commons:bundleLibRuntimeToDirDebug
+> Task :app:mergeLibDexFossDebug
 
 > Task :app:compileFossDebugKotlin
-w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:45:8 Annotation 'androidx.camera.camera2.interop.ExperimentalCamera2Interop' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
-w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:788:48 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:896:42 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:1176:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:51:8 Annotation 'androidx.camera.camera2.interop.ExperimentalCamera2Interop' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:899:48 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:1009:42 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:1433:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/Merge.kt:79:54 'static fun newInstance(p0: String, p1: Boolean): BitmapRegionDecoder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/Merge.kt:82:46 'static fun newInstance(p0: String, p1: Boolean): BitmapRegionDecoder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/SlowMotion.kt:90:23 'constructor(): MediaRecorder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/SlowMotion.kt:102:15 'fun createConstrainedHighSpeedCaptureSession(p0: (Mutable)List<Surface!>, p1: CameraCaptureSession.StateCallback, p2: Handler?): Unit' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/Stacking.kt:73:75 'static fun newInstance(p0: String, p1: Boolean): BitmapRegionDecoder' is deprecated. Deprecated in Java.
 
 > Task :app:compileFossDebugJavaWithJavac
 > Task :app:compressFossDebugJavaRes
 > Task :app:mergeFossDebugJavaResource
 > Task :app:dexBuilderFossDebug
 > Task :app:mergeProjectDexFossDebug
-> Task :app:mergeLibDexFossDebug
 > Task :app:packageFossDebug
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796617747473.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796640902700.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/build/reports/problems/problems-report.html
 
@@ -99,7 +99,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 5s
+BUILD SUCCESSFUL in 3m 57s
 62 actionable tasks: 62 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 Screen: dim-dark, 1080x2400, text 1x
