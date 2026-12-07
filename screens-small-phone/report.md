@@ -686,7 +686,7 @@ Settings > About > About Version
 
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 
-- Settings > About > What's new: opened a web page in the browser
+- Settings > About > What's new: opened another app (com.android.chrome)
 
 - Settings > About > Fossify: opened another app (com.android.chrome)
 
@@ -699,7 +699,7 @@ Settings > About > About Fossify
 
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 
-- Settings > About > Tesseract (Apache 2.0): opened a web page in the browser
+- Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
 
 - Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 

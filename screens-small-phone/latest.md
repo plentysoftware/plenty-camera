@@ -1,9 +1,9 @@
 # screens-small-phone: success
 
-- commit: dadaf3e1fd22bc39de8cbc94e5d1b5d55bf2e6ec
+- commit: e92afacc381648f5e2f259394875a8c4e18d51dd
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47748614779
-- time: 2026-12-07T05:10:38Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47749055894
+- time: 2026-12-07T05:53:27Z
 
 ## Errors
 ```
@@ -96,12 +96,12 @@
 - Settings > About > Version, 0.1.0 (1): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
-- Settings > About > What's new: opened a web page in the browser
+- Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
-- Settings > About > Tesseract (Apache 2.0): opened a web page in the browser
+- Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 
 ## dark (true black)
