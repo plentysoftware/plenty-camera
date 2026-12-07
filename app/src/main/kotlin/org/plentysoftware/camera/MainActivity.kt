@@ -1027,7 +1027,7 @@ open class MainActivity : CameraBaseActivity() {
         if (tab == Tab.PHOTO && (photoMode == PhotoMode.ASTRO || photoMode == PhotoMode.LONG_EXPOSURE)) { startStack(); return }
         val level = currentLevel()
         val name = Storage.fileName("IMG", if (prefs.photoFormat == "heic" && !secure && requested != "image") "heic" else "jpg")
-        if ((level == Processing.MEDIUM || level == Processing.HEAVY) && !secure && requested != "image" && tab == Tab.PHOTO) {
+        if ((level == Processing.MEDIUM || level == Processing.HEAVY) && !engine.ultraHdr && !secure && requested != "image" && tab == Tab.PHOTO) {
             if (shutterSoundOn()) sounds.shutter()
             run = MergeRun(this, engine, runUi, prefs.mirrorSelfies, level, jpegQuality(), name, prefs.keepOriginal)
             drawBars()
@@ -1043,8 +1043,8 @@ open class MainActivity : CameraBaseActivity() {
             override fun saved() {
                 runOnUiThread { lastShape = takenShape }
                 if (requested == "image") { runOnUiThread { deliverRequested(file) }; return }
-                if (secure) { Pictures.enqueue(this@MainActivity, Pictures.Job(file, level, name, jpegQuality(), prefs.keepOriginal)) { s -> if (s != null) SecureSession.add(this@MainActivity, s.uri) }; return }
-                Pictures.enqueue(this@MainActivity, Pictures.Job(file, level, name, jpegQuality(), prefs.keepOriginal))
+                if (secure) { Pictures.enqueue(this@MainActivity, Pictures.Job(file, level, name, jpegQuality(), prefs.keepOriginal, asIs = engine.ultraHdr)) { s -> if (s != null) SecureSession.add(this@MainActivity, s.uri) }; return }
+                Pictures.enqueue(this@MainActivity, Pictures.Job(file, level, name, jpegQuality(), prefs.keepOriginal, asIs = engine.ultraHdr))
             }
             override fun failed(message: String) { file.delete(); runOnUiThread { toast(R.string.cam_photo_failed) } }
         })

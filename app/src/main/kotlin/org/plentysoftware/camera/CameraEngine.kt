@@ -1,5 +1,6 @@
 package org.plentysoftware.camera
 
+import android.os.Build
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CaptureRequest
@@ -68,6 +69,14 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
 
     /** The phone's own Night, Portrait or HDR processing (CameraX Extensions) for the Photo tab; null for a plain photo. */
     var photoExtension: Int? = null
+
+    /** True when the current still camera is saving Ultra HDR pictures (so they must be kept exactly as made). */
+    var ultraHdr = false
+        private set
+
+    /** True when the video is being filmed in HDR (10-bit). */
+    var hdrVideo = false
+        private set
 
     private var extensions: ExtensionsManager? = null
 
@@ -275,29 +284,55 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
             return g.build()
         }
 
-        fun still() = ImageCapture.Builder()
-            .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
-            .setFlashMode(flash)
-            .setJpegQuality(jpegQuality(prefs.photoQuality))
-            .setResolutionSelector(photoResolution(prefs.photoSize))
-            .setTargetRotation(rotation)
-            .build()
+        fun still(withExtension: Boolean = false): ImageCapture {
+            val b = ImageCapture.Builder()
+                .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
+                .setFlashMode(flash)
+                .setJpegQuality(jpegQuality(prefs.photoQuality))
+                .setResolutionSelector(photoResolution(prefs.photoSize))
+                .setTargetRotation(rotation)
+            ultraHdr = false
+            if (prefs.photoFormat == "ultrahdr" && Build.VERSION.SDK_INT >= 34 && !(withExtension && photoExtension != null)) {
+                try {
+                    val formats = ImageCapture.getImageCaptureCapabilities(p.getCameraInfo(selector())).supportedOutputFormats
+                    if (formats.contains(ImageCapture.OUTPUT_FORMAT_JPEG_ULTRA_HDR)) { b.setOutputFormat(ImageCapture.OUTPUT_FORMAT_JPEG_ULTRA_HDR); ultraHdr = true }
+                } catch (_: Exception) {}
+            }
+            return b.build()
+        }
 
         try {
             when (tab) {
                 Tab.VIDEO -> {
                     val q = qualityOf(prefs.videoResolution)
                     val recorder = Recorder.Builder().setQualitySelector(QualitySelector.from(q, FallbackStrategy.lowerQualityOrHigherThan(q))).build()
-                    val v = VideoCapture.Builder(recorder).setTargetFrameRate(Range(prefs.videoFps, prefs.videoFps)).setTargetRotation(rotation).build()
+                    fun film(hdr: Boolean): VideoCapture<Recorder> {
+                        val vb = VideoCapture.Builder(recorder).setTargetFrameRate(Range(prefs.videoFps, prefs.videoFps)).setTargetRotation(rotation)
+                        if (hdr) vb.setDynamicRange(androidx.camera.core.DynamicRange.HLG_10_BIT)
+                        return vb.build()
+                    }
+                    hdrVideo = false
+                    var wantHdr = prefs.hdrVideo && Build.VERSION.SDK_INT >= 33
+                    var v = film(wantHdr)
                     val s = still()
                     camera = try {
                         capture = s; video = v
+                        hdrVideo = wantHdr
                         p.bindToLifecycle(owner, selector(), group(v, s))
                     } catch (_: Exception) {
-                        // not every phone can take a photo while it films: then it only films
+                        // not every phone can take a photo while it films (or film in HDR): fall back a step at a time
                         capture = null
                         p.unbindAll()
-                        p.bindToLifecycle(owner, selector(), group(v))
+                        try {
+                            hdrVideo = wantHdr
+                            p.bindToLifecycle(owner, selector(), group(v))
+                        } catch (e: Exception) {
+                            if (!wantHdr) throw e
+                            wantHdr = false; hdrVideo = false
+                            p.unbindAll()
+                            v = film(false)
+                            p.bindToLifecycle(owner, selector(), group(v))
+                        }
                     }
                     video = v
                 }
@@ -317,7 +352,7 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
                     analysis = a
                 }
                 else -> {
-                    val s = still()
+                    val s = still(withExtension = tab == Tab.PHOTO)
                     capture = s
                     camera = try {
                         p.bindToLifecycle(owner, selector(withExtension = tab == Tab.PHOTO), group(s))
