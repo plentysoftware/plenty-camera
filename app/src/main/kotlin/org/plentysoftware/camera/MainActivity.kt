@@ -71,7 +71,8 @@ open class MainActivity : CameraBaseActivity() {
     private lateinit var topBar: LinearLayout
     private lateinit var bottom: PlentyBottomBar
     private lateinit var shutterRow: LinearLayout
-    private lateinit var zoomRow: LinearLayout
+    private lateinit var zoomRow: ZoomStrip
+    private lateinit var zoomReadout: TextView
     private lateinit var modeRow: LinearLayout
     private lateinit var status: TextView
     private lateinit var hint: TextView
@@ -262,8 +263,25 @@ open class MainActivity : CameraBaseActivity() {
         }
         stage.addView(countdown, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
 
-        zoomRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        zoomRow = ZoomStrip(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            onHold = { holdZoom() }
+            onDrag = { dx -> dragZoom(dx) }
+            onRelease = { zoomReadout.visibility = View.GONE; drawZoom() }
+        }
         stage.addView(zoomRow, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(10) })
+        zoomReadout = TextView(this).apply {
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            setTypeface(typeface, Typeface.BOLD)
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getTextSizePx() * 1.4f)
+            setPadding(dp(16), dp(6), dp(16), dp(6))
+            background = PlentyUi.rounded(this@MainActivity, Color.argb(160, 0, 0, 0), 24)
+            visibility = View.GONE
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        stage.addView(zoomReadout, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(72) })
 
         permissionCard = buildPermissionCard().apply { visibility = View.GONE }
         stage.addView(permissionCard, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
@@ -539,7 +557,14 @@ open class MainActivity : CameraBaseActivity() {
 
     private fun pickMode(i: Int) {
         when (tab) {
-            Tab.PHOTO -> PhotoModes.available(this, prefs, caps).getOrNull(i)?.let { photoMode = it; if (prefs.rememberMode) prefs.lastPhotoMode = it.id }
+            Tab.PHOTO -> PhotoModes.available(this, prefs, caps).getOrNull(i)?.let {
+                val before = engine.photoExtension
+                photoMode = it
+                if (prefs.rememberMode) prefs.lastPhotoMode = it.id
+                engine.photoExtension = PhotoModes.extensionOf(it)
+                // a phone's own mode needs the camera opened its way
+                if (before != engine.photoExtension) bindCamera()
+            }
             Tab.VIDEO -> VideoModes.available(caps).getOrNull(i)?.let { videoMode = it; if (prefs.rememberMode) prefs.lastVideoMode = it.id }
             Tab.SCAN -> { prefs.scanMode = ScanScreen.MODES[i].first; scanner?.modeChanged() }
             Tab.PRO -> { pro?.setVideo(i == 1); bindCamera() }
@@ -547,21 +572,22 @@ open class MainActivity : CameraBaseActivity() {
         drawBars()
     }
 
-    /** The zoom buttons: only the phone's real lenses, then digital 2 and 5 as far as the zoom goes. */
+    /** The lens buttons: only the lenses the phone really has. Holding the row and sliding zooms in between. */
     private fun drawZoom() {
         zoomRow.removeAllViews()
         if (tab == Tab.SCAN) { zoomRow.visibility = View.GONE; return }
         val (_, hi) = engine.zoomRange()
-        val buttons = if (engine.front) emptyList() else Lenses.buttons(caps.lenses, hi)
-        if (buttons.size <= 1) { zoomRow.visibility = View.GONE; return }
+        val buttons = if (engine.front) emptyList() else Lenses.buttons(caps.lenses)
+        // one lens still shows its button, so there's something to hold and slide when the zoom goes past 1
+        if (buttons.isEmpty() || (buttons.size == 1 && hi <= 1.05f && caps.maxDigitalZoom <= 1.05f)) { zoomRow.visibility = View.GONE; return }
         zoomRow.visibility = View.VISIBLE
-        val now = nearestButton(buttons, shownZoom())
+        val now = Lenses.lensFor(buttons, shownZoom())
         zoomRow.background = PlentyUi.rounded(this, Color.argb(120, 0, 0, 0), 24)
         zoomRow.setPadding(dp(4), 0, dp(4), 0)
         buttons.forEach { z ->
             val on = z == now
             zoomRow.addView(TextView(this).apply {
-                text = Lenses.label(z, on)
+                text = if (on) Lenses.label(shownZoom(), true) else Lenses.label(z, false)
                 gravity = Gravity.CENTER
                 minWidth = dp(48)
                 minHeight = dp(48)
@@ -569,13 +595,12 @@ open class MainActivity : CameraBaseActivity() {
                 setTypeface(typeface, if (on) Typeface.BOLD else Typeface.NORMAL)
                 setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, getTextSizePx() * 0.9f)
                 isClickable = true
-                contentDescription = getString(R.string.cam_zoom_to, Lenses.label(z, false))
+                contentDescription = getString(R.string.cam_zoom_to, Lenses.label(z, false)) + ". " + getString(R.string.cam_zoom_hold)
                 setOnClickListener { zoomTo(z) }
             })
         }
     }
 
-    private fun nearestButton(buttons: List<Float>, z: Float) = buttons.minByOrNull { abs(it - z) } ?: 1f
 
     /** Sizes the picture to the chosen shape inside the space between the bars. */
     private fun fitFrame() {
@@ -641,9 +666,17 @@ open class MainActivity : CameraBaseActivity() {
         if (started) return
         engine.start {
             started = true
+            findPhoneModes()
             if (levelOn) level.start()
             bindCamera()
         }
+    }
+
+    /** Which of the phone's own modes (Portrait, Night) work with the back camera now in use. */
+    private fun findPhoneModes() {
+        PhotoModes.phoneModes = PhotoModes.PHONE_MODES.filter { m -> PhotoModes.extensionOf(m)?.let { engine.extensionAvailable(it) } == true }.toSet()
+        if (photoMode != PhotoMode.PHOTO && photoMode !in PhotoModes.phoneModes) photoMode = PhotoMode.PHOTO
+        engine.photoExtension = PhotoModes.extensionOf(photoMode)
     }
 
     /** Opens the camera for the tab that's showing. */
@@ -760,6 +793,7 @@ open class MainActivity : CameraBaseActivity() {
         engine.setZoom(1f)
         engine.lensId = null
         lensZoom = 1f
+        findPhoneModes()
         bindCamera()
     }
 
@@ -783,7 +817,39 @@ open class MainActivity : CameraBaseActivity() {
 
     /** The zoom the buttons show as selected. */
     private var lensZoom = 1f
-    private fun shownZoom() = if (engine.lensId != null) lensZoom else engine.zoom
+    private fun shownZoom() = if (engine.lensId != null) lensZoom * engine.zoom else engine.zoom
+
+    // hold the lens buttons and slide: smooth zoom across every lens the phone has, then digital
+    private var holdStartZoom = 1f
+
+    private fun holdZoom() {
+        holdStartZoom = shownZoom()
+        zoomReadout.text = Lenses.label(holdStartZoom, true)
+        zoomReadout.visibility = View.VISIBLE
+    }
+
+    private fun dragZoom(dx: Float) {
+        val (lo, hi) = engine.zoomRange()
+        val mainId = caps.lenses.firstOrNull { it.kind == LensKind.MAIN }?.id
+        val sep = if (prefs.switchLenses) caps.lenses.filter { (it.kind == LensKind.ULTRA_WIDE || it.kind == LensKind.TELEPHOTO) && it.id != mainId } else emptyList()
+        val widest = minOf(if (engine.lensId == null) lo else lensZoom * lo, sep.minOfOrNull { it.zoom } ?: 1f)
+        val longest = (if (engine.lensId == null) hi else lensZoom * hi).coerceAtLeast(sep.maxOfOrNull { it.zoom } ?: 1f)
+        // 90 dp of slide doubles the zoom
+        val target = (holdStartZoom * Math.pow(2.0, (dx / dp(90)).toDouble()).toFloat()).coerceIn(widest, maxOf(widest, longest))
+        setTotalZoom(target, sep)
+        zoomReadout.text = Lenses.label(shownZoom(), true)
+    }
+
+    /** Zoom to this much overall: the longest real lens that reaches it does the first part, the rest is digital. */
+    private fun setTotalZoom(t: Float, separate: List<Lens>) {
+        val pool = separate.map { it.id to it.zoom } + (null to 1f)
+        val pick = pool.filter { it.second <= t + 0.001f }.maxByOrNull { it.second } ?: pool.minByOrNull { it.second } ?: (null to 1f)
+        val changed = engine.lensId != pick.first
+        engine.lensId = pick.first
+        lensZoom = pick.second
+        engine.setZoom(t / pick.second)
+        if (changed) bindCamera()
+    }
 
     private fun announce(text: String) { stage.announceForAccessibility(text) }
 
@@ -794,7 +860,8 @@ open class MainActivity : CameraBaseActivity() {
         val scale = ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(d: ScaleGestureDetector): Boolean {
                 val (lo, hi) = engine.zoomRange()
-                engine.setZoom((engine.zoom * d.scaleFactor).coerceIn(lo, hi))
+                if (engine.lensId == null) engine.setZoom((engine.zoom * d.scaleFactor).coerceIn(lo, hi))
+                else engine.setZoom((engine.zoom * d.scaleFactor).coerceIn(1f, hi))
                 drawZoom()
                 return true
             }

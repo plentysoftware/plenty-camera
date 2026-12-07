@@ -42,9 +42,23 @@ class LensesTest {
     @Test fun buttonsAreOnlyWhatThePhoneHas() {
         val main = Lens("0", LensKind.MAIN, 24f, 1f)
         val wide = Lens("2", LensKind.ULTRA_WIDE, 14f, 0.6f)
-        // one lens: 1, then digital 2 and 5 as far as the zoom goes
-        assertEquals(listOf(1f, 2f, 5f), Lenses.buttons(listOf(main), 8f))
-        assertEquals(listOf(1f, 2f), Lenses.buttons(listOf(main), 3f))
-        assertEquals(listOf(0.6f, 1f, 2f), Lenses.buttons(listOf(wide, main), 3f))
+        val tele = Lens("3", LensKind.TELEPHOTO, 120f, 5f)
+        assertEquals(listOf(1f), Lenses.buttons(listOf(main)))
+        assertEquals(listOf(0.6f, 1f), Lenses.buttons(listOf(wide, main)))
+        assertEquals(listOf(0.6f, 1f, 5f), Lenses.buttons(listOf(wide, main, tele)))
+    }
+
+    @Test fun theLensInUseIsTheLongestNotPastTheZoom() {
+        val b = listOf(0.6f, 1f, 5f)
+        assertEquals(0.6f, Lenses.lensFor(b, 0.6f), 0.001f)
+        assertEquals(1f, Lenses.lensFor(b, 3.2f), 0.001f)
+        assertEquals(5f, Lenses.lensFor(b, 5.0f), 0.001f)
+        assertEquals(0.6f, Lenses.lensFor(b, 0.5f), 0.001f)
+    }
+
+    @Test fun selectedLabelShowsTheRealZoom() {
+        assertEquals("2.7×", Lenses.label(2.7f, true))
+        assertEquals("2.7×", Lenses.label(2.7000003f, true))
+        assertEquals(".6×", Lenses.label(0.6f, true))
     }
 }

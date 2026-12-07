@@ -21,6 +21,8 @@ import androidx.camera.core.UseCaseGroup
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.extensions.ExtensionMode
+import androidx.camera.extensions.ExtensionsManager
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FallbackStrategy
 import androidx.camera.video.FileDescriptorOutputOptions
@@ -59,6 +61,11 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
 
     /** The back camera to use (a lens id from [Capabilities]); null: the phone's usual one. */
     var lensId: String? = null
+
+    /** The phone's own Night, Portrait or HDR processing (CameraX Extensions) for the Photo tab; null for a plain photo. */
+    var photoExtension: Int? = null
+
+    private var extensions: ExtensionsManager? = null
 
     var flash = ImageCapture.FLASH_MODE_AUTO
         private set
@@ -106,7 +113,19 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener({
             provider = try { future.get() } catch (_: Exception) { null }
-            if (provider != null) ready()
+            val p = provider
+            if (p == null) return@addListener
+            // ask what the phone's own Night, Portrait and HDR can do; if it can't say, there are simply no extra modes
+            try {
+                val ext = ExtensionsManager.getInstanceAsync(context, p)
+                ext.addListener({
+                    extensions = try { ext.get() } catch (_: Exception) { null }
+                    ready()
+                }, main)
+            } catch (_: Throwable) {
+                extensions = null
+                ready()
+            }
         }, main)
         orientation.enable()
     }
@@ -119,7 +138,20 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
         camera = null
     }
 
-    private fun selector(): CameraSelector {
+    /** Whether the phone's own processing of this kind (an [ExtensionMode]) works with the back camera in use. */
+    fun extensionAvailable(mode: Int): Boolean = try {
+        !front && extensions?.isExtensionAvailable(baseSelector(), mode) == true
+    } catch (_: Throwable) { false }
+
+    private fun selector(withExtension: Boolean = false): CameraSelector {
+        val base = baseSelector()
+        val ext = photoExtension
+        val m = extensions
+        if (!withExtension || ext == null || m == null || front) return base
+        return try { if (m.isExtensionAvailable(base, ext)) m.getExtensionEnabledCameraSelector(base, ext) else base } catch (_: Throwable) { base }
+    }
+
+    private fun baseSelector(): CameraSelector {
         if (front) return CameraSelector.DEFAULT_FRONT_CAMERA
         val id = lensId ?: return CameraSelector.DEFAULT_BACK_CAMERA
         return CameraSelector.Builder()
@@ -208,7 +240,15 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
                 else -> {
                     val s = still()
                     capture = s
-                    camera = p.bindToLifecycle(owner, selector(), group(s))
+                    camera = try {
+                        p.bindToLifecycle(owner, selector(withExtension = tab == Tab.PHOTO), group(s))
+                    } catch (e: Exception) {
+                        // the phone's own mode wouldn't open: fall back to a plain photo rather than a dead screen
+                        if (photoExtension == null) throw e
+                        photoExtension = null
+                        p.unbindAll()
+                        p.bindToLifecycle(owner, selector(), group(s))
+                    }
                 }
             }
             applyZoom()

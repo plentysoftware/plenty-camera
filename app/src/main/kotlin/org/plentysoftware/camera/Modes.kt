@@ -2,13 +2,29 @@ package org.plentysoftware.camera
 
 import android.content.Context
 
-/** The modes on the Photo tab. 0.1.0 has Photo alone; the others arrive with their releases and appear here when they exist. */
+/**
+ * The modes on the Photo tab, in the order of the concept screens. Photo is always there. Portrait and Night use the phone's own
+ * processing (CameraX Extensions) and only appear when this phone's back camera really offers them. The rest (Panorama, Astro,
+ * Long exposure) arrive in later versions and are not listed until they exist.
+ */
 object PhotoModes {
-    /** What can be done in this version on this phone: a mode that isn't built yet or the phone can't do isn't listed at all. */
-    private val BUILT = listOf(PhotoMode.PHOTO)
+    /** Set by the screen once the phone has said which of its own modes work. */
+    @Volatile var phoneModes: Set<PhotoMode> = emptySet()
 
+    /** The CameraX extension behind a mode, or null for a plain photo. */
+    fun extensionOf(m: PhotoMode): Int? = when (m) {
+        PhotoMode.PORTRAIT -> androidx.camera.extensions.ExtensionMode.BOKEH
+        PhotoMode.NIGHT -> androidx.camera.extensions.ExtensionMode.NIGHT
+        else -> null
+    }
+
+    /** The modes built on the phone's own processing, in the order they sit in the strip. */
+    val PHONE_MODES = listOf(PhotoMode.PORTRAIT, PhotoMode.NIGHT)
+
+    /** What can be done in this version on this phone: a mode that isn't built yet or the phone can't do isn't listed at all. */
     @Suppress("UNUSED_PARAMETER")
-    fun available(context: Context, prefs: CameraPrefs, caps: Capabilities): List<PhotoMode> = BUILT
+    fun available(context: Context, prefs: CameraPrefs, caps: Capabilities): List<PhotoMode> =
+        listOf(PhotoMode.PORTRAIT, PhotoMode.PHOTO, PhotoMode.NIGHT).filter { it == PhotoMode.PHOTO || it in phoneModes }
 
     fun nameOf(m: PhotoMode): Int = when (m) {
         PhotoMode.PANORAMA -> R.string.cam_mode_panorama
