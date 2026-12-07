@@ -129,7 +129,7 @@ class CameraSettingsActivity : CameraBaseActivity() {
                     SettingsRow.Action(s(R.string.cam_format), s(R.string.cam_format_info), value = { "JPEG" }, tappable = false, onClick = {}),
                     SettingsRow.Choice(
                         s(R.string.cam_size), s(R.string.cam_size_info),
-                        options = { listOf("default" to s(R.string.cam_size_default), "full" to s(R.string.cam_size_full, caps.maxPhotoMegapixels.toInt())) },
+                        options = { listOf("default" to s(R.string.cam_size_default), "full" to getString(R.string.cam_size_full, caps.maxPhotoMegapixels.toInt())) },
                         get = { if (prefs.photoSize == "full") "full" else "default" }, set = { prefs.photoSize = it },
                         visible = { caps.maxPhotoMegapixels > 13f },
                     ),

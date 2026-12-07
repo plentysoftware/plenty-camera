@@ -86,7 +86,8 @@ object QuickSettings {
                 thumbTintList = android.content.res.ColorStateList.valueOf(if (on) readable else Color.LTGRAY)
                 trackTintList = android.content.res.ColorStateList.valueOf(if (on) PlentyTheme.mix(readable, Color.BLACK, 0.55f) else Color.DKGRAY)
                 contentDescription = title
-                setOnCheckedChangeListener { b, v ->
+                setOnCheckedChangeListener { cb, v ->
+                    val b = cb as android.widget.Switch
                     b.thumbTintList = android.content.res.ColorStateList.valueOf(if (v) readable else Color.LTGRAY)
                     b.trackTintList = android.content.res.ColorStateList.valueOf(if (v) PlentyTheme.mix(readable, Color.BLACK, 0.55f) else Color.DKGRAY)
                     onChange(v)
