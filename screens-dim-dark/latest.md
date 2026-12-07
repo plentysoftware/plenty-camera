@@ -1,9 +1,9 @@
 # screens-dim-dark: success
 
-- commit: e9db44d7154e9da963d426ef365f2863ad05f2a8
+- commit: dadaf3e1fd22bc39de8cbc94e5d1b5d55bf2e6ec
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47747750913
-- time: 2026-12-07T04:28:38Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47748614779
+- time: 2026-12-07T04:35:00Z
 
 ## Errors
 ```
@@ -73,7 +73,6 @@ w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/
 > Task :plenty-apps:commons:compressDebugJavaRes
 > Task :plenty-apps:commons:bundleLibCompileToJarDebug
 > Task :plenty-apps:commons:bundleLibRuntimeToDirDebug
-> Task :app:mergeLibDexFossDebug
 
 > Task :app:compileFossDebugKotlin
 w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:45:8 Annotation 'androidx.camera.camera2.interop.ExperimentalCamera2Interop' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
@@ -86,10 +85,11 @@ w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/
 > Task :app:mergeFossDebugJavaResource
 > Task :app:dexBuilderFossDebug
 > Task :app:mergeProjectDexFossDebug
+> Task :app:mergeLibDexFossDebug
 > Task :app:packageFossDebug
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796616837705.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796617266874.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/build/reports/problems/problems-report.html
 
@@ -99,7 +99,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 4m 52s
+BUILD SUCCESSFUL in 2m 17s
 62 actionable tasks: 62 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 Screen: dim-dark, 1080x2400, text 1x
