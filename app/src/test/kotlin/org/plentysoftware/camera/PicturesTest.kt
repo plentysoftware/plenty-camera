@@ -13,8 +13,10 @@ class PicturesTest {
     }
 
     @Test fun aLevelNotBuiltYetIsTheBestOneThatIs() {
-        assertEquals(Processing.LIGHT, Pictures.levelFor(Processing.MEDIUM, 0, true))
-        assertEquals(Processing.LIGHT, Pictures.levelFor(Processing.HEAVY, 0, false))
+        val light = setOf(Processing.NONE, Processing.LIGHT)
+        assertEquals(Processing.LIGHT, Pictures.levelFor(Processing.MEDIUM, 0, true, light))
+        assertEquals(Processing.LIGHT, Pictures.levelFor(Processing.HEAVY, 0, false, light))
+        assertEquals(Processing.HEAVY, Pictures.levelFor(Processing.HEAVY, 0, false))
         assertEquals(Processing.NONE, Pictures.levelFor(Processing.NONE, 0, false))
     }
 

@@ -8,7 +8,7 @@ class ProValuesTest {
         assertEquals("1/125", ProValues.shutterLabel(8_000_000L))
         assertEquals("1/60", ProValues.shutterLabel(16_666_667L))
         assertEquals("4\"", ProValues.shutterLabel(4_000_000_000L))
-        assertEquals("0.5\"", ProValues.shutterLabel(500_000_000L))
+        assertEquals("1/2", ProValues.shutterLabel(500_000_000L))
     }
 
     @Test fun onlyStepsThePhoneCanDo() {
