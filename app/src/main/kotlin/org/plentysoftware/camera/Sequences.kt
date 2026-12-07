@@ -20,7 +20,7 @@ class SequenceRun private constructor(
     private val engine: CameraEngine,
     private val ui: Ui,
     private val mirror: Boolean,
-) {
+) : Runner {
     interface Ui {
         /** Text for the top of the screen while a run goes on. */
         fun progress(text: String)
@@ -54,7 +54,7 @@ class SequenceRun private constructor(
     private var lapseName = ""
     private var lapseFrames = 0
 
-    fun stop() {
+    override fun stop() {
         if (!running) return
         running = false
         handler.removeCallbacksAndMessages(null)

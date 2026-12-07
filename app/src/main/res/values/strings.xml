@@ -51,6 +51,8 @@
     <string name="cam_hint_astro">Prop it up or use a tripod. A photo can take a few minutes</string>
     <string name="cam_seq_saving">Putting it together in the background</string>
     <string name="cam_seq_failed">Couldn\'t start this. Try again</string>
+    <string name="cam_hint_pano">Move slowly to the right</string>
+    <string name="cam_slow_failed">Slow motion isn\'t available here</string>
     <string name="cam_zoom_hold">Hold and slide to zoom</string>
     <string name="cam_last_photo">Last photo</string>
     <string name="cam_reading">Reading…</string>

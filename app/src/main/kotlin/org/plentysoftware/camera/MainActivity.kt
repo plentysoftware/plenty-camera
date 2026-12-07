@@ -104,8 +104,15 @@ open class MainActivity : CameraBaseActivity() {
     private var recording = false
 
     /** A Long exposure, Astro or Time-lapse run in progress, if any. */
-    private var run: SequenceRun? = null
+    private var run: Runner? = null
     private var longChoice = 0
+
+    // Slow motion: Camera2's high-speed recording, which owns the camera while that mode is open
+    private lateinit var slowView: android.view.SurfaceView
+    private var slow: SlowMotion? = null
+    private var slowRecording = false
+    private var slowFps = 120
+    private var slowStart = 0L
     private var astroChoice = 0
     private var lapseChoice = 0
     private var paused = false
@@ -248,6 +255,8 @@ open class MainActivity : CameraBaseActivity() {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
         frame.addView(previewView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        slowView = android.view.SurfaceView(this).apply { visibility = View.GONE; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        frame.addView(slowView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER))
         grid = GridView(this).apply { visibility = View.GONE }
         frame.addView(grid, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         level = LevelView(this).apply { visibility = View.GONE; levelColour = accent }
@@ -501,6 +510,7 @@ open class MainActivity : CameraBaseActivity() {
         val hintRes = when {
             run != null -> 0
             tab == Tab.PHOTO && photoMode == PhotoMode.ASTRO -> R.string.cam_hint_astro
+            tab == Tab.PHOTO && photoMode == PhotoMode.PANORAMA -> R.string.cam_hint_pano
             (tab == Tab.PHOTO && photoMode == PhotoMode.LONG_EXPOSURE) || (tab == Tab.VIDEO && videoMode == VideoMode.TIME_LAPSE) -> R.string.cam_hint_still
             else -> 0
         }
@@ -528,11 +538,11 @@ open class MainActivity : CameraBaseActivity() {
     private fun shutterBackground(): android.graphics.drawable.Drawable {
         val ring = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.TRANSPARENT); setStroke(dp(4), Color.WHITE) }
         val fill = android.graphics.drawable.GradientDrawable().apply {
-            shape = if (recording || run != null) android.graphics.drawable.GradientDrawable.RECTANGLE else android.graphics.drawable.GradientDrawable.OVAL
-            if (recording || run != null) cornerRadius = dp(10).toFloat()
+            shape = if (recording || run != null || slowRecording) android.graphics.drawable.GradientDrawable.RECTANGLE else android.graphics.drawable.GradientDrawable.OVAL
+            if (recording || run != null || slowRecording) cornerRadius = dp(10).toFloat()
             setColor(when { tab == Tab.VIDEO || run != null -> 0xFFE5484D.toInt(); tab == Tab.SCAN -> accent; else -> Color.WHITE })
         }
-        val inset = if (recording || run != null) dp(18) else dp(6)
+        val inset = if (recording || run != null || slowRecording) dp(18) else dp(6)
         return android.graphics.drawable.LayerDrawable(arrayOf(ring, android.graphics.drawable.InsetDrawable(fill, inset)))
     }
 
@@ -590,7 +600,7 @@ open class MainActivity : CameraBaseActivity() {
                 videoMode = it
                 if (prefs.rememberMode) prefs.lastVideoMode = it.id
                 // Time-lapse takes pictures, so it opens the camera the way Photo does
-                if ((was == VideoMode.TIME_LAPSE) != (it == VideoMode.TIME_LAPSE)) bindCamera()
+                if ((was == VideoMode.TIME_LAPSE) != (it == VideoMode.TIME_LAPSE) || (was == VideoMode.SLOW_MOTION) != (it == VideoMode.SLOW_MOTION)) bindCamera()
             }
             Tab.SCAN -> { prefs.scanMode = ScanScreen.MODES[i].first; scanner?.modeChanged() }
             Tab.PRO -> { pro?.setVideo(i == 1); bindCamera() }
@@ -668,6 +678,7 @@ open class MainActivity : CameraBaseActivity() {
         super.onPause()
         if (recording) stopRecording()
         run?.stop()
+        if (slowRecording) stopSlow(reopen = false) else if (slow != null) closeSlow()
         started = false
         level.stop()
         scanner?.stop()
@@ -710,6 +721,8 @@ open class MainActivity : CameraBaseActivity() {
     /** Opens the camera for the tab that's showing. */
     private fun bindCamera() {
         if (!started) return
+        if (tab == Tab.VIDEO && videoMode == VideoMode.SLOW_MOTION) { slow?.close(); slow = null; openSlow(); drawBars(); return }
+        if (slow != null) closeSlow()
         engine.setFlash(captureFlash())
         val analyser = if (tab == Tab.SCAN) scanner().analyser() else null
         val bindTab = when { tab == Tab.PRO && proVideo() -> Tab.VIDEO; tab == Tab.VIDEO && videoMode == VideoMode.TIME_LAPSE -> Tab.PHOTO; else -> tab }
@@ -978,7 +991,7 @@ open class MainActivity : CameraBaseActivity() {
         if (run != null) { run?.stop(); return }
         if (counting) { cancelCountdown(); return }
         when (tab) {
-            Tab.VIDEO -> if (videoMode == VideoMode.TIME_LAPSE) startLapse() else if (recording) stopRecording() else startRecording()
+            Tab.VIDEO -> if (videoMode == VideoMode.TIME_LAPSE) startLapse() else if (videoMode == VideoMode.SLOW_MOTION) toggleSlow() else if (recording) stopRecording() else startRecording()
             Tab.SCAN -> scanner?.shutter(engine)
             else -> if (timerSeconds > 0 && !(tab == Tab.PRO && proVideo())) startCountdown(timerSeconds) else if (tab == Tab.PRO && proVideo()) { if (recording) stopRecording() else startRecording() } else takePhoto()
         }
@@ -1010,6 +1023,7 @@ open class MainActivity : CameraBaseActivity() {
 
     private fun takePhoto() {
         if (!engine.canTakePhoto()) { toast(R.string.cam_cant_take_here); return }
+        if (tab == Tab.PHOTO && photoMode == PhotoMode.PANORAMA) { startPano(); return }
         if (tab == Tab.PHOTO && (photoMode == PhotoMode.ASTRO || photoMode == PhotoMode.LONG_EXPOSURE)) { startStack(); return }
         val file = cacheFile("shot_")
         val where = if (locationOn) Where.lastKnown(this) else null
@@ -1046,6 +1060,93 @@ open class MainActivity : CameraBaseActivity() {
         if (shutterSoundOn()) sounds.shutter()
         run = SequenceRun.stack(this, engine, runUi, prefs.mirrorSelfies, kind, seconds, astro, jpegQuality())
         drawBars()
+    }
+
+    private fun startPano() {
+        run = PanoramaRun(this, engine, runUi, prefs.mirrorSelfies, engine.fieldOfView(), jpegQuality())
+        if (run != null && shutterSoundOn()) sounds.shutter()
+        drawBars()
+    }
+
+    // ---- Slow motion
+
+    private fun openSlow() {
+        engine.release()
+        previewView.visibility = View.GONE
+        slowView.visibility = View.VISIBLE
+        val id = caps.lenses.firstOrNull { it.kind == LensKind.MAIN }?.id ?: "0"
+        val manager = getSystemService(CAMERA_SERVICE) as android.hardware.camera2.CameraManager
+        val fps = SlowMotion.bestFps(manager, id, prefs.slowMotionFps)
+        if (fps == 0) { toast(R.string.cam_slow_failed); leaveSlow(); return }
+        slowFps = fps
+        val s = SlowMotion(this, slowView, id, fps, object : SlowMotion.Callback {
+            override fun ready() { drawBars() }
+            override fun failed() { runOnUiThread { toast(R.string.cam_slow_failed); leaveSlow() } }
+        })
+        slow = s
+        s.size?.let { sz ->
+            val lp = slowView.layoutParams as FrameLayout.LayoutParams
+            lp.width = frame.width.coerceAtLeast(1)
+            lp.height = (lp.width.toFloat() * sz.width / sz.height).toInt()
+            lp.gravity = Gravity.CENTER
+            slowView.layoutParams = lp
+        }
+        s.open()
+    }
+
+    private fun closeSlow() {
+        slow?.close()
+        slow = null
+        slowRecording = false
+        if (::slowView.isInitialized) slowView.visibility = View.GONE
+        previewView.visibility = View.VISIBLE
+    }
+
+    /** Slow motion couldn't open here: back to ordinary video. */
+    private fun leaveSlow() {
+        closeSlow()
+        videoMode = VideoMode.VIDEO
+        bindCamera()
+    }
+
+    private fun toggleSlow() {
+        val s = slow ?: return
+        if (slowRecording) { stopSlow(reopen = true); return }
+        if (s.start()) { slowRecording = true; slowStart = System.currentTimeMillis(); if (shutterSoundOn() || soundOn) sounds.start(); drawBars(); tickSlow() } else toast(R.string.cam_cant_record)
+    }
+
+    private fun tickSlow() {
+        if (!slowRecording) return
+        status.visibility = View.VISIBLE
+        status.text = "● " + Clock.length(System.currentTimeMillis() - slowStart) + " · " + slowFps / 30 + "×"
+        handler.postDelayed({ tickSlow() }, 500)
+    }
+
+    private fun stopSlow(reopen: Boolean) {
+        val s = slow ?: return
+        slowRecording = false
+        status.visibility = View.GONE
+        if (shutterSoundOn() || soundOn) sounds.stop()
+        val raw = s.stop()
+        val factor = (slowFps / 30).coerceAtLeast(1)
+        val app = applicationContext
+        if (raw != null) {
+            toast(R.string.cam_seq_saving)
+            val name = Storage.fileName("VID", "mp4").replace(".mp4", "_SLOW.mp4")
+            Pictures.enqueueWork {
+                val slowed = File(app.cacheDir, "slowed_" + System.nanoTime() + ".mp4")
+                try {
+                    // slowed down to play at 30 pictures a second; if that fails the recording is kept as it was filmed
+                    if (SlowMotion.slowDown(raw, slowed, factor)) Pictures.store(app, slowed, name) else Pictures.store(app, raw, name)
+                } finally {
+                    raw.delete()
+                    slowed.delete()
+                }
+            }
+        }
+        s.close()
+        slow = null
+        if (reopen) bindCamera() else closeSlow()
     }
 
     private fun startLapse() {
