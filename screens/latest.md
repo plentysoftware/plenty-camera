@@ -1,19 +1,19 @@
 # screens: success
 
-- commit: 6d3fc760af9d13e070ca9405bc79f574efedbf43
+- commit: 1e7d1857ce38a8507fd0802cb001d6cb5d164cf8
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47804623293
-- time: 2026-12-07T11:52:01Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47937568629
+- time: 2026-12-07T23:45:23Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Buttons and gestures > About Bluetooth shutter buttons: opened a dialog
-- Settings > Buttons and gestures > Hold the shutter for a burst: changed something on the page
-- Settings > Buttons and gestures > About Hold the shutter for a burst: opened a dialog
-- Settings > When Camera opens: opened another app (com.google.android.apps.nexuslauncher)
+- Settings > When Camera opens > Remember quick settings: changed something on the page
+- Settings > When Camera opens > About Remember quick settings: opened a dialog
+- Settings > When Camera opens > Remember the last tab: changed something on the page
+- Settings > When Camera opens > About Remember the last tab: opened a dialog
 - Settings > Where photos are saved: opened a new screen
 - Settings > Where photos are saved > Folder, DCIM/Camera: opened another app (com.google.android.documentsui)
 - Settings > Where photos are saved > About Folder: opened a dialog
@@ -93,21 +93,21 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.3.0 (2): changed something on the page
+- Settings > About > Version, 0.3.1 (3): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
-- Settings > About > zxing-cpp (Apache 2.0): opened a web page in the browser
+- Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 
 ## dark (true black)
 
 - Settings > Plenty Connect: opened a new screen
-- Settings > Other ways to sync: opened a new screen
 - Settings > Your data: opened a new screen
 - Settings > Recycle bin: opened a new screen
 - Settings > Photos: opened a new screen
@@ -129,5 +129,5 @@
 
 ## The icon on the home screen
 
-0 problems
+1 problems
 ```
