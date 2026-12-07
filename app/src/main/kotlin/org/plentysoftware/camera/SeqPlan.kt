@@ -38,10 +38,13 @@ object SeqPlan {
         return if (choice == "walk") 500L else ms.coerceAtLeast(MIN_LAPSE_MS)
     }
 
-    const val MIN_LAPSE_MS = 400L
+    const val MIN_LAPSE_MS = 250L
+
+    /** Where a picture sits in the video, in microseconds: real time divided by the speed-up, so the video is always that many times faster whatever the camera's pace. */
+    fun lapsePtsUs(elapsedMs: Long, speed: Int): Long = elapsedMs * 1000L / speed.coerceAtLeast(1)
 
     /** How long the finished time-lapse video plays, in seconds, after [frames] pictures. */
-    fun lapseVideoSeconds(frames: Int) = frames / LAPSE_FPS.toFloat()
+    fun lapseVideoSeconds(elapsedMs: Long, speed: Int) = elapsedMs / 1000f / speed.coerceAtLeast(1)
 
     fun <T> next(list: List<T>, current: Int): Int = (current + 1) % list.size
 

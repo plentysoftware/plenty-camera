@@ -48,6 +48,7 @@ class SequenceRun private constructor(
 
     // ---- time-lapse
     private var intervalMs = 0L
+    private var speed = 10
     private var encoder: TimelapseEncoder? = null
     private var lapseFile: File? = null
     private var lapseName = ""
@@ -116,8 +117,9 @@ class SequenceRun private constructor(
 
     // ---------------------------------------------------------------- time-lapse
 
-    private fun beginLapse(interval: Long, name: String) {
+    private fun beginLapse(interval: Long, speedUp: Int, name: String) {
         intervalMs = interval
+        speed = speedUp
         lapseName = name
         shootLapse()
     }
@@ -125,13 +127,13 @@ class SequenceRun private constructor(
     private fun shootLapse() {
         if (!running) return
         val t0 = System.currentTimeMillis()
-        ui.progress("● " + Clock.length(t0 - startedAt) + " · " + lapseFrames + " → " + "%.0f".format(SeqPlan.lapseVideoSeconds(lapseFrames)) + " s")
+        ui.progress("● " + Clock.length(t0 - startedAt) + " · " + lapseFrames + " → " + "%.0f".format(SeqPlan.lapseVideoSeconds(t0 - startedAt, speed)) + " s")
         val file = File(context.cacheDir, "lapse_" + System.nanoTime() + ".jpg")
         engine.takePhoto(file, mirror, null, object : CameraEngine.PhotoResult {
             override fun saved() {
                 if (!running) { file.delete(); return }
                 try { io.execute {
-                    val ok = try { addFrame(file) } catch (_: Throwable) { false }
+                    val ok = try { addFrame(file, t0 - startedAt) } catch (_: Throwable) { false }
                     file.delete()
                     handler.post {
                         if (!ok && lapseFrames == 0) { running = false; ui.failed(); return@post }
@@ -144,7 +146,7 @@ class SequenceRun private constructor(
     }
 
     /** Decodes one picture the right way up, fits it to the video, and adds it. Runs on the sequence thread. */
-    private fun addFrame(file: File): Boolean {
+    private fun addFrame(file: File, elapsedMs: Long): Boolean {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.absolutePath, bounds)
         if (bounds.outWidth <= 0) return false
@@ -166,7 +168,7 @@ class SequenceRun private constructor(
             lapseFile = out
         }
         val fitted = if (bmp.width == enc.width && bmp.height == enc.height) bmp else Bitmap.createScaledBitmap(bmp, enc.width, enc.height, true)
-        enc.add(fitted)
+        enc.add(fitted, SeqPlan.lapsePtsUs(elapsedMs, speed))
         if (fitted !== bmp) fitted.recycle()
         bmp.recycle()
         lapseFrames++
@@ -197,7 +199,7 @@ class SequenceRun private constructor(
             }
 
         /** Starts a time-lapse run. */
-        fun lapse(context: Context, engine: CameraEngine, ui: Ui, mirror: Boolean, intervalMs: Long): SequenceRun =
-            SequenceRun(context, engine, ui, mirror).also { it.beginLapse(intervalMs, Storage.fileName("VID", "mp4").replace(".mp4", "_LAPSE.mp4")) }
+        fun lapse(context: Context, engine: CameraEngine, ui: Ui, mirror: Boolean, intervalMs: Long, speed: Int): SequenceRun =
+            SequenceRun(context, engine, ui, mirror).also { it.beginLapse(intervalMs, speed, Storage.fileName("VID", "mp4").replace(".mp4", "_LAPSE.mp4")) }
     }
 }

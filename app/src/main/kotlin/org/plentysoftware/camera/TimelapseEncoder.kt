@@ -9,7 +9,7 @@ import java.io.File
 
 /**
  * Turns a run of pictures into an H.264 video as they arrive, so a long time-lapse never has to keep its pictures. Each
- * picture is added at the next 1/30 s. Call [add] for each picture on one thread, then [finish].
+ * picture is shown at the time it's given. Call [add] for each picture on one thread, then [finish].
  */
 class TimelapseEncoder(private val out: File, val width: Int, val height: Int, private val fps: Int = SeqPlan.LAPSE_FPS) {
     private val codec: MediaCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
@@ -34,8 +34,10 @@ class TimelapseEncoder(private val out: File, val width: Int, val height: Int, p
 
     val frameCount get() = frames
 
-    /** Adds one picture; it must be [width] by [height]. */
-    fun add(bitmap: Bitmap) {
+    private var lastPts = -1L
+
+    /** Adds one picture, shown from [ptsUs] microseconds into the video; it must be [width] by [height]. */
+    fun add(bitmap: Bitmap, ptsUs: Long) {
         var index = codec.dequeueInputBuffer(10_000)
         var tries = 0
         while (index < 0 && tries++ < 200) { drain(false); index = codec.dequeueInputBuffer(10_000) }
@@ -43,7 +45,9 @@ class TimelapseEncoder(private val out: File, val width: Int, val height: Int, p
         val image = codec.getInputImage(index) ?: throw IllegalStateException("no input image")
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
         fill(image)
-        codec.queueInputBuffer(index, 0, width * height * 3 / 2, frames * 1_000_000L / fps, 0)
+        val pts = maxOf(ptsUs, lastPts + 1)
+        lastPts = pts
+        codec.queueInputBuffer(index, 0, width * height * 3 / 2, pts, 0)
         frames++
         drain(false)
     }
@@ -100,7 +104,7 @@ class TimelapseEncoder(private val out: File, val width: Int, val height: Int, p
                 var index = codec.dequeueInputBuffer(10_000)
                 var tries = 0
                 while (index < 0 && tries++ < 200) { drain(false); index = codec.dequeueInputBuffer(10_000) }
-                if (index >= 0) codec.queueInputBuffer(index, 0, 0, frames * 1_000_000L / fps, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                if (index >= 0) codec.queueInputBuffer(index, 0, 0, lastPts + 33_000L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                 drain(true)
             }
         } finally {
