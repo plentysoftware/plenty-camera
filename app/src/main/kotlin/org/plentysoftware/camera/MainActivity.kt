@@ -1051,7 +1051,7 @@ open class MainActivity : CameraBaseActivity() {
     private fun startLapse() {
         if (!engine.canTakePhoto()) { toast(R.string.cam_cant_take_here); return }
         if (shutterSoundOn()) sounds.start()
-        run = SequenceRun.lapse(this, engine, runUi, prefs.mirrorSelfies, SeqPlan.lapseIntervalMs(SeqPlan.LAPSE[lapseChoice], prefs.timeLapseDefault))
+        run = SequenceRun.lapse(this, engine, runUi, prefs.mirrorSelfies, SeqPlan.lapseIntervalMs(SeqPlan.LAPSE[lapseChoice], prefs.timeLapseDefault), SeqPlan.lapseSpeed(SeqPlan.LAPSE[lapseChoice], prefs.timeLapseDefault))
         drawBars()
     }
 

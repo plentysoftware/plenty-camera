@@ -17,9 +17,8 @@ class SeqPlanTest {
     }
 
     @Test fun oneMinuteAtTimes10GivesSixSeconds() {
-        val interval = SeqPlan.lapseIntervalMs("10", "auto")
-        val frames = (60_000 / interval).toInt()
-        assertEquals(6f, SeqPlan.lapseVideoSeconds(frames), 0.2f)
+        assertEquals(6_000_000L, SeqPlan.lapsePtsUs(60_000, 10))
+        assertEquals(6f, SeqPlan.lapseVideoSeconds(60_000, 10), 0.01f)
     }
 
     @Test fun intervalIsNeverFasterThanTheCameraCanKeepUp() {
