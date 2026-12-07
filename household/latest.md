@@ -1,9 +1,9 @@
 # household: success
 
-- commit: e92afacc381648f5e2f259394875a8c4e18d51dd
+- commit: 6d3fc760af9d13e070ca9405bc79f574efedbf43
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47749055886
-- time: 2026-12-07T05:58:32Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47804623443
+- time: 2026-12-07T11:50:42Z
 
 ## Errors
 ```
@@ -113,7 +113,7 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.1.0 (1): changed something on the page
+- Settings > About > Version, 0.3.0 (2): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
@@ -126,8 +126,8 @@
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:TolkZt5i_CLPAyoL3YvSbQ5t8DVPSp1ri5r0ilZRLDfkjiXa50Pxezi-1i6fTYI1lC-9zSlE", "dev_GSdZgmU7.", "on", null]], "records": {}}
-- uninstalled and installed again: {"devices": [["s1:TolkZt5i_CLPAyoL3YvSbQ5t8DVPSp1ri5r0ilZRLDfkjiXa50Pxezi-1i6fTYI1lC-9zSlE", "dev_GSdZgmU7.", "removed", "dev_dNK0RrP3A3rF"], ["s1:TolkZt5i_CLPAyoL3YvSbQ5t8DVPSp1ri5r0ilZRLDfkjiXa50Pxezi-1i6fTYI1lC-9zSlE", "dev_dNK0RrP3.", "on", null]], "records": {}}
-- left and joined again: {"devices": [["s1:TolkZt5i_CLPAyoL3YvSbQ5t8DVPSp1ri5r0ilZRLDfkjiXa50Pxezi-1i6fTYI1lC-9zSlE", "dev_GSdZgmU7.", "removed", "dev_dNK0RrP3A3rF"], ["s1:TolkZt5i_CLPAyoL3YvSbQ5t8DVPSp1ri5r0ilZRLDfkjiXa50Pxezi-1i6fTYI1lC-9zSlE", "dev_dNK0RrP3.", "on", null]], "records": {}}
+- first install, after the Plenty Connect app: {"devices": [["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_NAxouC7d.", "on", null]], "records": {}}
+- uninstalled and installed again: {"devices": [["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_NAxouC7d.", "removed", "dev_VF2FNq7o5bfN"], ["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_VF2FNq7o.", "on", null]], "records": {}}
+- left and joined again: {"devices": [["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_NAxouC7d.", "removed", "dev_VF2FNq7o5bfN"], ["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_VF2FNq7o.", "on", null]], "records": {}}
 1 problems
 ```
