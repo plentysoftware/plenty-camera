@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- heifwriter (HEIC saving) asks for Android 9; Camera checks that itself and saves a JPEG on older phones -->
+    <uses-sdk tools:overrideLibrary="androidx.heifwriter" />
+
     <!-- the picture itself -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- only for video with sound (asked for when someone first films) -->

@@ -10,8 +10,8 @@ enum class Processing(val id: String) {
     companion object {
         fun of(id: String?) = entries.firstOrNull { it.id == id } ?: MEDIUM
 
-        /** The levels this version of Camera can do (Medium and Heavy arrive in later releases). */
-        val AVAILABLE = setOf(NONE, LIGHT)
+        /** The levels this version of Camera can do. */
+        val AVAILABLE = setOf(NONE, LIGHT, MEDIUM, HEAVY)
 
         /** The nearest level that's available: a chosen level this version can't do yet is the best one it can. */
         fun effective(chosen: Processing, available: Set<Processing> = AVAILABLE): Processing {

@@ -51,6 +51,8 @@ object Pictures {
         val quality: Int,
         val keepOriginal: Boolean,
         val rawTemp: File? = null,
+        /** Save exactly as the camera made it (an Ultra HDR picture would lose its extra brightness data if tidied). */
+        val asIs: Boolean = false,
     )
 
     /** Queues [job]: tidies it if its level asks, saves it, and tells the [listener]. [done] gets null if it failed. */
@@ -86,17 +88,28 @@ object Pictures {
     }
 
     private fun process(context: Context, job: Job): Storage.Saved {
-        if (job.level == Processing.NONE || job.level == Processing.MEDIUM || job.level == Processing.HEAVY) return store(context, job.temp, job.name)
-        val tidied = tidy(context, job.temp, job.quality) ?: return store(context, job.temp, job.name)
+        if (job.asIs) return store(context, job.temp, job.name)
+        // None leaves the picture alone; every other level at least tidies it (Medium and Heavy also merge a burst first, before they get here)
+        val tidied = if (job.level == Processing.NONE) null else tidy(context, job.temp, job.quality)
         try {
-            if (job.keepOriginal) {
-                val originals = job.name.substringBeforeLast('.') + "_original." + job.name.substringAfterLast('.', "jpg")
-                store(context, job.temp, originals)
-            }
-            return store(context, tidied, job.name)
+            if (job.keepOriginal && tidied != null) store(context, job.temp, job.name.substringBeforeLast('.') + "_original.jpg")
+            return finalise(context, tidied ?: job.temp, job.name, job.quality)
         } finally {
-            tidied.delete()
+            tidied?.delete()
         }
+    }
+
+    /** Saves the finished JPEG under [name]; a name ending in .heic is saved as HEIC where the phone can, and as a JPEG if it can't. */
+    fun finalise(context: Context, jpeg: File, name: String, quality: Int): Storage.Saved {
+        if (name.endsWith(".heic", ignoreCase = true) && android.os.Build.VERSION.SDK_INT >= 28) {
+            val out = File(context.cacheDir, "heic_" + System.nanoTime() + ".heic")
+            try {
+                if (Heic.convert(jpeg, out, quality)) return store(context, out, name)
+            } finally {
+                out.delete()
+            }
+        }
+        return store(context, jpeg, if (name.endsWith(".heic", ignoreCase = true)) name.substringBeforeLast('.') + ".jpg" else name)
     }
 
     /** Copies the finished file into the camera folder. */
@@ -139,7 +152,7 @@ object Pictures {
     }
 
     /** Light: returns a new file with the tidied picture and the original's details, or null to keep the original as it is. */
-    private fun tidy(context: Context, src: File, quality: Int): File? {
+    fun tidy(context: Context, src: File, quality: Int): File? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(src.absolutePath, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || bounds.outWidth.toLong() * bounds.outHeight > LIGHT_MAX_PIXELS) return null

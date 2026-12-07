@@ -21,6 +21,7 @@ camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = 
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
 camera-extensions = { module = "androidx.camera:camera-extensions", version.ref = "camerax" }
 camera-video = { module = "androidx.camera:camera-video", version.ref = "camerax" }
+heifwriter = { module = "androidx.heifwriter:heifwriter", version = "1.1.0" }
 exifinterface = { module = "androidx.exifinterface:exifinterface", version = "1.4.2" }
 zxing-cpp = { module = "io.github.zxing-cpp:android", version = "3.0.2" }
 tesseract = { module = "cz.adaptech.tesseract4android:tesseract4android", version = "4.9.0" }

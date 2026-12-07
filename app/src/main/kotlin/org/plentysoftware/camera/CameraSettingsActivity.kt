@@ -126,7 +126,13 @@ class CameraSettingsActivity : CameraBaseActivity() {
         PHOTOS, s(R.string.cam_photos), R.drawable.cam_ic_photo, s(R.string.cam_photos_desc), listOf(
             SettingsSection(
                 s(R.string.cam_section_pictures), listOf(
-                    SettingsRow.Action(s(R.string.cam_format), s(R.string.cam_format_info), value = { "JPEG" }, tappable = false, onClick = {}),
+                    SettingsRow.Choice(
+                        s(R.string.cam_format), s(R.string.cam_format_info),
+                        options = { listOf("jpeg" to "JPEG", "heic" to "HEIC") },
+                        get = { if (prefs.photoFormat == "heic") "heic" else "jpeg" }, set = { prefs.photoFormat = it },
+                        visible = { android.os.Build.VERSION.SDK_INT >= 28 },
+                    ),
+                    SettingsRow.Action(s(R.string.cam_format), s(R.string.cam_format_info), value = { "JPEG" }, tappable = false, onClick = {}, visible = { android.os.Build.VERSION.SDK_INT < 28 }),
                     SettingsRow.Choice(
                         s(R.string.cam_size), s(R.string.cam_size_info),
                         options = { listOf("default" to s(R.string.cam_size_default), "full" to getString(R.string.cam_size_full, caps.maxPhotoMegapixels.toInt())) },

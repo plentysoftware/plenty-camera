@@ -1025,13 +1025,19 @@ open class MainActivity : CameraBaseActivity() {
         if (!engine.canTakePhoto()) { toast(R.string.cam_cant_take_here); return }
         if (tab == Tab.PHOTO && photoMode == PhotoMode.PANORAMA) { startPano(); return }
         if (tab == Tab.PHOTO && (photoMode == PhotoMode.ASTRO || photoMode == PhotoMode.LONG_EXPOSURE)) { startStack(); return }
+        val level = currentLevel()
+        val name = Storage.fileName("IMG", if (prefs.photoFormat == "heic" && !secure && requested != "image") "heic" else "jpg")
+        if ((level == Processing.MEDIUM || level == Processing.HEAVY) && !secure && requested != "image" && tab == Tab.PHOTO) {
+            if (shutterSoundOn()) sounds.shutter()
+            run = MergeRun(this, engine, runUi, prefs.mirrorSelfies, level, jpegQuality(), name, prefs.keepOriginal)
+            drawBars()
+            return
+        }
         val file = cacheFile("shot_")
         val where = if (locationOn) Where.lastKnown(this) else null
         if (shutterSoundOn()) sounds.shutter()
         flashShutter()
-        val level = currentLevel()
         val pxMp = lastMegapixels
-        val name = Storage.fileName("IMG", "jpg")
         val takenShape = shape
         engine.takePhoto(file, prefs.mirrorSelfies, where, object : CameraEngine.PhotoResult {
             override fun saved() {
