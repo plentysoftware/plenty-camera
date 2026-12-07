@@ -1,10 +1,11 @@
-First beta of Plenty Camera.
+Plenty Camera 0.3.0 (beta).
 
-- Photo, Video, Scan and Pro tabs, with the camera's lenses, sizes and abilities read from your phone (anything it can't do isn't shown)
-- None and Light picture processing, done in the background so the shutter is always ready
-- Hold the shutter for a burst; the sharpest is marked as the cover
-- Scan reads QR codes and barcodes, turns pages into a PDF and reads text, all on your phone
-- Lock-screen camera that shows only what you took in that visit
-- Works as your default camera for other apps, with a quick settings tile and Video and Scan shortcuts
-- Location is off by default and is taken out of anything you share from Camera
-- Settings, the privacy promise on first open, and Plenty Connect for Camera's settings (never photos)
+- Lens buttons show only the lenses your phone really has. Hold a lens button and slide to zoom smoothly
+- New mode strip: Panorama, Portrait, Photo, Night, Astro and Long exposure; Slow motion, Video and Time-lapse (with a Walking speed-up)
+- Panorama stitches on your phone, with no outside library
+- Astro and Long exposure stack frames; Time-lapse speed follows real time
+- Slow motion records at your phone's high frame rate and slows it down without re-encoding
+- Medium and Heavy processing merge a quick burst for less grain, with no ghosts from things that moved
+- Pro: brightness, ISO, shutter, focus and white balance, only where your phone allows
+- Save pictures as HEIC (Android 9 and newer); JPEG stays the default
+- Still to come: Ultra HDR, RAW, AVIF, H.265, AI night and depth portrait models, dual exposure, framing help and the palm timer

@@ -1,13 +1,14 @@
 # Plenty Camera status
 
-**Version:** 0.1.0 (beta), released from main.
+**Version:** 0.1.0 (beta) released; 0.3.0 ready on lens-and-modes.
 
 ## Released
 - 0.1.0 (beta): see the list below. Build, tests and screens checks (phone, tablet, dark) pass.
 
-## In this build (0.1.1, on branch lens-and-modes until checks pass)
-- Lens buttons show only lenses the phone really has; hold and slide the row to zoom smoothly (readout shows the zoom)
-- Photo mode strip: Portrait and Night appear when the phone's own modes (CameraX Extensions) work; the rest still to come
+## In this build (0.3.0, on branch lens-and-modes, checks pass)
+- Real lens buttons; hold and slide to zoom
+- Modes: Panorama, Portrait, Night (phone's own, when turned on), Astro, Long exposure, Time-lapse (+Walking), Slow motion
+- Medium and Heavy burst merge; full Pro (ISO, shutter, focus, white balance); HEIC saving
 
 ## In this build (0.1.0)
 - Photo, Video, Scan (Auto, Codes, Documents, Text), Pro (brightness)
@@ -20,18 +21,18 @@
 ## Held (waiting for go)
 - Take Plenty Connect out of Camera (settings are per phone; Your data and phone-to-phone cover moving). Waiting for Declan's go.
 
-## Not built yet (0.1.0)
-- Palm timer, searchable scan text, manual corner adjust, auto-capture of pages
-- Models page is empty until Heavy; Pro is brightness only
-- Formats beyond JPEG/MP4 (Ultra HDR, HEIC, AVIF, RAW, H.265)
+## Not built yet
+- Ultra HDR, RAW/DNG, AVIF, H.265, AV1, HDR video
+- AI parts of Heavy, Plenty Night and Depth Portrait models (Models page still empty; needs F-Droid-safe model research)
+- Dual exposure, framing help, palm timer
+- Walking time-lapse has no stabilising; slow-motion preview untested on a phone
 
 ## Ecosystem (done)
 - In plenty-fdroid, the org profile, plentysoftware.org and plenty-apps (e566351). Camera moves to that commit in its next release.
 - Server side and other chats: see the handover doc.
 
 ## Next
-- 0.2.0: Medium processing, Night, Portrait, Pro controls, every photo and video format
-- 0.3.0: Heavy and Models, Astro, Long exposure, Panorama, Time-lapse, Slow motion, dual exposure, framing help
+- Test 0.3.0 on the Pixel 6a, then the not-built list above
 
 ## Open questions
 - 0.2.0 plan: PhotonCamera is Camera2/GL/Halide based and doesn't lift out cleanly. Need Declan's choice of approach.
