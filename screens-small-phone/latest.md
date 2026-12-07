@@ -1,9 +1,9 @@
 # screens-small-phone: success
 
-- commit: e9db44d7154e9da963d426ef365f2863ad05f2a8
+- commit: dadaf3e1fd22bc39de8cbc94e5d1b5d55bf2e6ec
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47747750913
-- time: 2026-12-07T05:06:47Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47748614779
+- time: 2026-12-07T05:10:38Z
 
 ## Errors
 ```
@@ -101,7 +101,7 @@
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
-- Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > Tesseract (Apache 2.0): opened a web page in the browser
 - Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 
 ## dark (true black)
@@ -124,7 +124,7 @@
 - Settings > Language and region: opened a new screen
 - Settings > Format: opened a new screen
 - Settings > Privacy and security: opened a new screen
-- Settings > Help: opened a web page in the browser
+- Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
 
 ## The icon on the home screen

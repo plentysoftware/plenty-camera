@@ -699,7 +699,7 @@ Settings > About > About Fossify
 
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 
-- Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > Tesseract (Apache 2.0): opened a web page in the browser
 
 - Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 
@@ -824,7 +824,7 @@ Settings > Privacy and security
 
 - Settings > Privacy and security: opened a new screen
 
-- Settings > Help: opened a web page in the browser
+- Settings > Help: opened another app (com.android.chrome)
 
 ![Settings > About](shots/164-settings-about.png)  
 Settings > About
