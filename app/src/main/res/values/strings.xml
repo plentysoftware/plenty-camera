@@ -264,4 +264,6 @@
         <item quantity="one">%d page</item>
         <item quantity="other">%d pages</item>
     </plurals>
+    <string name="cam_hdr_video">HDR video</string>
+    <string name="cam_hdr_video_info">Films in 10-bit HDR where your phone can. Brighter highlights and richer colour on an HDR screen; files are bigger.</string>
 </resources>

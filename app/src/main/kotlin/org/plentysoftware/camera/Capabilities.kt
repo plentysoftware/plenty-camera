@@ -32,6 +32,7 @@ class Capabilities private constructor(
     val stabilisation: Boolean,
     val flashUnit: Boolean,
     val maxDigitalZoom: Float,
+    val ultraHdr: Boolean = false,
 ) {
     fun hasLens(kind: LensKind) = lenses.any { it.kind == kind }
 
@@ -91,6 +92,7 @@ class Capabilities private constructor(
                 maxPhotoMegapixels = maxMp, photoSizes = jpegSizes, highSpeed = highSpeed, videoOptions = video,
                 h265 = hasEncoder("video/hevc"), av1 = hasEncoder("video/av01"), hdr10 = hdr, stabilisation = stab,
                 flashUnit = flash, maxDigitalZoom = zoom,
+                ultraHdr = Build.VERSION.SDK_INT >= 34 && (streams?.getOutputSizes(0x1005)?.isNotEmpty() == true),
             )
         }
 

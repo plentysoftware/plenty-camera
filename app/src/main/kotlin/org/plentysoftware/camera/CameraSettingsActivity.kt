@@ -128,9 +128,9 @@ class CameraSettingsActivity : CameraBaseActivity() {
                 s(R.string.cam_section_pictures), listOf(
                     SettingsRow.Choice(
                         s(R.string.cam_format), s(R.string.cam_format_info),
-                        options = { listOf("jpeg" to "JPEG", "heic" to "HEIC") },
-                        get = { if (prefs.photoFormat == "heic") "heic" else "jpeg" }, set = { prefs.photoFormat = it },
-                        visible = { android.os.Build.VERSION.SDK_INT >= 28 },
+                        options = { listOf("jpeg" to "JPEG") + (if (caps.ultraHdr) listOf("ultrahdr" to "Ultra HDR") else emptyList()) + (if (android.os.Build.VERSION.SDK_INT >= 28) listOf("heic" to "HEIC") else emptyList()) },
+                        get = { prefs.photoFormat.takeIf { it == "heic" || (it == "ultrahdr" && caps.ultraHdr) } ?: "jpeg" }, set = { prefs.photoFormat = it },
+                        visible = { android.os.Build.VERSION.SDK_INT >= 28 || caps.ultraHdr },
                     ),
                     SettingsRow.Action(s(R.string.cam_format), s(R.string.cam_format_info), value = { "JPEG" }, tappable = false, onClick = {}, visible = { android.os.Build.VERSION.SDK_INT < 28 }),
                     SettingsRow.Choice(
@@ -194,7 +194,8 @@ class CameraSettingsActivity : CameraBaseActivity() {
                         options = { listOf(30 to "30", 60 to "60") },
                         get = { if (prefs.videoFps == 60) 60 else 30 }, set = { prefs.videoFps = it },
                     ),
-                    SettingsRow.Action(s(R.string.cam_video_format), s(R.string.cam_video_format_info), value = { "H.264" }, tappable = false, onClick = {}),
+                    SettingsRow.Toggle(s(R.string.cam_hdr_video), s(R.string.cam_hdr_video_info), get = { prefs.hdrVideo }, set = { prefs.hdrVideo = it }, visible = { caps.hdr10 }),
+                    SettingsRow.Action(s(R.string.cam_video_format), s(R.string.cam_video_format_info), value = { if (prefs.hdrVideo && caps.hdr10) "H.265 HDR" else "H.264" }, tappable = false, onClick = {}),
                 )
             ),
             SettingsSection(null, listOf(whyMissing())),
