@@ -37,7 +37,8 @@ class CameraPrefsTest {
     }
 
     @Test fun processingFallsBackToWhatIsBuilt() {
-        assertEquals(Processing.LIGHT, Processing.effective(Processing.MEDIUM))
+        assertEquals(Processing.LIGHT, Processing.effective(Processing.MEDIUM, setOf(Processing.NONE, Processing.LIGHT)))
+        assertEquals(Processing.HEAVY, Processing.effective(Processing.HEAVY))
         assertEquals(Processing.NONE, Processing.effective(Processing.NONE))
         assertEquals(Processing.MEDIUM, Processing.effective(Processing.HEAVY, setOf(Processing.NONE, Processing.LIGHT, Processing.MEDIUM)))
     }
