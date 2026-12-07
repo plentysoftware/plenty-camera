@@ -202,6 +202,7 @@ open class MainActivity : CameraBaseActivity() {
         // the last used ones are saved in the same keys when remembering is on (saveQuick), so the same read gives both
         tab = if (prefs.rememberMode) Tab.of(prefs.lastTab) else Tab.PHOTO
         if (tab == Tab.PRO && !caps.manualControls) tab = Tab.PHOTO
+        if (secure && (tab == Tab.SCAN || tab == Tab.PRO)) tab = Tab.PHOTO
         videoMode = VideoMode.VIDEO
         photoMode = PhotoMode.PHOTO
         asked?.let { tab = it }
@@ -441,8 +442,8 @@ open class MainActivity : CameraBaseActivity() {
         val tabs = buildList {
             add(PlentyBottomBar.Tab(Tab.PHOTO.id, R.drawable.cam_ic_photo, getString(R.string.cam_tab_photo)))
             add(PlentyBottomBar.Tab(Tab.VIDEO.id, R.drawable.cam_ic_video, getString(R.string.cam_tab_video)))
-            add(PlentyBottomBar.Tab(Tab.SCAN.id, R.drawable.cam_ic_scan, getString(R.string.cam_tab_scan)))
-            if (caps.manualControls) add(PlentyBottomBar.Tab(Tab.PRO.id, R.drawable.cam_ic_pro, getString(R.string.cam_tab_pro)))
+            if (!secure) add(PlentyBottomBar.Tab(Tab.SCAN.id, R.drawable.cam_ic_scan, getString(R.string.cam_tab_scan)))
+            if (caps.manualControls && !secure) add(PlentyBottomBar.Tab(Tab.PRO.id, R.drawable.cam_ic_pro, getString(R.string.cam_tab_pro)))
         }
         bottom.setTabs(tabs, tab.id)
         bottom.onSelect = { selectTab(Tab.of(it)) }
@@ -933,6 +934,7 @@ open class MainActivity : CameraBaseActivity() {
     private fun shutterSoundOn() = soundOn || ShutterLaw.required(this)
 
     private fun flashShutter() {
+        if (PlentyTheme.reduceMotion(this)) return
         frame.animate().cancel()
         frame.alpha = 0.5f
         frame.animate().alpha(1f).setDuration(140).start()
@@ -1034,8 +1036,9 @@ open class MainActivity : CameraBaseActivity() {
     // ---------------------------------------------------------------- answering another app
 
     private fun deliverRequested(file: File) {
-        val out = requestedOutput
+        val out = requestedOutput?.takeIf { it.scheme == "content" }
         try {
+            if (requestedOutput != null && out == null) throw SecurityException("only a content address can be written to")
             if (out != null) {
                 contentResolver.openOutputStream(out, "w")?.use { o -> file.inputStream().use { it.copyTo(o) } }
                 setResult(RESULT_OK)
@@ -1052,13 +1055,14 @@ open class MainActivity : CameraBaseActivity() {
     }
 
     private fun deliverVideo(saved: Storage.Saved) {
-        val out = requestedOutput
+        val out = requestedOutput?.takeIf { it.scheme == "content" }
         try {
+            if (requestedOutput != null && out == null) throw SecurityException("only a content address can be written to")
             if (out != null) {
                 contentResolver.openOutputStream(out, "w")?.use { o -> contentResolver.openInputStream(saved.uri)?.use { it.copyTo(o) } }
                 contentResolver.delete(saved.uri, null, null)
                 setResult(RESULT_OK)
-            } else setResult(RESULT_OK, Intent().setData(saved.uri))
+            } else setResult(RESULT_OK, Intent().setData(saved.uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
         } catch (_: Exception) {
             setResult(RESULT_CANCELED)
         }
