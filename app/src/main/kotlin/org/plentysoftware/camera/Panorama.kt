@@ -11,11 +11,9 @@ import android.hardware.SensorManager
 import android.os.Handler
 import android.os.Looper
 import androidx.exifinterface.media.ExifInterface
-import org.opencv.android.OpenCVLoader
-import org.opencv.android.Utils
-import org.opencv.core.Mat
-import org.opencv.imgproc.Imgproc
-import org.opencv.stitching.Stitcher
+import kotlin.math.cos
+import kotlin.math.tan
+import kotlin.math.atan
 import java.io.File
 import kotlin.math.abs
 
@@ -57,7 +55,7 @@ object PanoMath {
 }
 
 /**
- * A panorama: pictures are taken by themselves as the phone turns (read from its rotation sensor), then joined with OpenCV.
+ * A panorama: pictures are taken by themselves as the phone turns (read from its rotation sensor), then joined by Camera's own stitcher.
  * If the joining fails the pictures are saved as they are, so nothing is lost.
  */
 class PanoramaRun(
@@ -65,12 +63,13 @@ class PanoramaRun(
     private val engine: CameraEngine,
     private val ui: SequenceRun.Ui,
     private val mirror: Boolean,
-    fieldOfView: Float,
+    private val fieldOfView: Float,
     private val quality: Int,
 ) : Runner, SensorEventListener {
     private val handler = Handler(Looper.getMainLooper())
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val step = PanoMath.stepDegrees(fieldOfView)
+    private val fov = fieldOfView
     private val frames = ArrayList<File>()
     private var running = true
     private var taking = false
@@ -135,7 +134,7 @@ class PanoramaRun(
         Pictures.enqueueWork {
             val dest = File(app.cacheDir, "panorama_" + System.nanoTime() + ".jpg")
             try {
-                if (taken.size >= 2 && Stitching.stitch(taken, dest, q)) Pictures.store(app, dest, name)
+                if (taken.size >= 2 && Stitching.stitch(taken, dest, q, fov)) Pictures.store(app, dest, name)
                 else {
                     // couldn't be joined (or only one picture): keep every picture as it was taken
                     var last: Storage.Saved? = null
@@ -150,43 +149,84 @@ class PanoramaRun(
     }
 }
 
-/** Joining pictures into a panorama with OpenCV's stitcher. */
+/**
+ * Joining pictures into a panorama. Each picture is bent onto a cylinder (using how wide the camera sees), which turns the
+ * phone's turning into plain sideways movement; the sideways and up-down movement between neighbours is then found by
+ * matching their pixels, and the pictures are blended along the overlap. Plain Kotlin, no outside library.
+ */
 object Stitching {
-    private const val WORK_SIDE = 2000
+    private const val WORK_SIDE = 1200
 
-    fun stitch(files: List<File>, dest: File, quality: Int): Boolean {
-        if (!OpenCVLoader.initLocal()) return false
-        val mats = ArrayList<Mat>()
-        val pano = Mat()
+    /** A picture's pixels (ARGB; 0 is "nothing here"). */
+    class Frame(val w: Int, val h: Int, val px: IntArray)
+
+    /** A small brightness-only copy used for matching. */
+    class Gray(val w: Int, val h: Int, val v: IntArray)
+
+    fun stitch(files: List<File>, dest: File, quality: Int, fieldOfView: Float): Boolean {
         try {
+            val frames = ArrayList<Frame>()
             for (f in files) {
                 val bmp = load(f) ?: continue
-                val rgba = Mat()
-                Utils.bitmapToMat(bmp, rgba)
+                if (frames.isNotEmpty() && (bmp.width != frames[0].w || bmp.height != frames[0].h)) { bmp.recycle(); continue }
+                frames.add(cylinder(bmp, fieldOfView))
                 bmp.recycle()
-                val rgb = Mat()
-                Imgproc.cvtColor(rgba, rgb, Imgproc.COLOR_RGBA2RGB)
-                rgba.release()
-                mats.add(rgb)
             }
-            if (mats.size < 2) return false
-            val stitcher = Stitcher.create(Stitcher.PANORAMA)
-            if (stitcher.stitch(mats, pano) != Stitcher.OK || pano.empty()) return false
-            val out = Mat()
-            Imgproc.cvtColor(pano, out, Imgproc.COLOR_RGB2RGBA)
-            val bmp = Bitmap.createBitmap(out.cols(), out.rows(), Bitmap.Config.ARGB_8888)
-            Utils.matToBitmap(out, bmp)
-            out.release()
+            if (frames.size < 2) return false
+            val w = frames[0].w
+            val h = frames[0].h
+            val xs = IntArray(frames.size)
+            val ys = IntArray(frames.size)
+            val right = BooleanArray(frames.size) { true }
+            for (i in 1 until frames.size) {
+                val (dx, dy) = Align.shift(frames[i - 1], frames[i]) ?: return false
+                xs[i] = xs[i - 1] + dx
+                ys[i] = ys[i - 1] + dy
+                right[i] = dx >= 0
+            }
+            val minX = xs.min()
+            val minY = ys.min()
+            val cw = xs.max() - minX + w
+            val ch = ys.max() - minY + h
+            if (cw.toLong() * ch > 40_000_000L) return false
+            val canvas = IntArray(cw * ch)
+            for (i in frames.indices) {
+                val f = frames[i]
+                val ox = xs[i] - minX
+                val oy = ys[i] - minY
+                val overlap = if (i == 0) 1 else (w - kotlin.math.abs(xs[i] - xs[i - 1])).coerceAtLeast(1)
+                for (y in 0 until h) {
+                    val row = (oy + y) * cw + ox
+                    for (x in 0 until w) {
+                        val p = f.px[y * w + x]
+                        if ((p ushr 24) == 0) continue
+                        val at = row + x
+                        val old = canvas[at]
+                        canvas[at] = if (old == 0 || i == 0) p else {
+                            val edge = if (right[i]) x else w - 1 - x
+                            blend(old, p, (edge / overlap.toFloat()).coerceIn(0f, 1f))
+                        }
+                    }
+                }
+            }
+            val bmp = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888)
+            bmp.setPixels(canvas, 0, cw, 0, 0, cw, ch)
             val cropped = cropBlack(bmp)
             dest.outputStream().use { cropped.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(60, 100), it) }
             cropped.recycle()
             return true
         } catch (_: Throwable) {
             return false
-        } finally {
-            mats.forEach { it.release() }
-            pano.release()
         }
+    }
+
+    /** [a] mixed with [b]: all of [a] at 0, all of [b] at 1. */
+    fun blend(a: Int, b: Int, t: Float): Int {
+        fun mix(sa: Int, sb: Int) = (sa + (sb - sa) * t).toInt().coerceIn(0, 255)
+        val r = mix((a shr 16) and 0xFF, (b shr 16) and 0xFF)
+        val g = mix((a shr 8) and 0xFF, (b shr 8) and 0xFF)
+        val bl = mix(a and 0xFF, b and 0xFF)
+        return (0xFF shl 24) or (r shl 16) or (g shl 8) or bl
     }
 
     private fun load(file: File): Bitmap? {
@@ -205,15 +245,50 @@ object Stitching {
         return bmp
     }
 
-    /** Cuts away the black edges the stitcher leaves where the pictures didn't reach. */
+    /** Bends a picture onto a cylinder so that turning the phone becomes sideways movement. [fieldOfView] is across the picture's width, in degrees. */
+    fun cylinder(src: Bitmap, fieldOfView: Float): Frame {
+        val w = src.width
+        val h = src.height
+        val px = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        val f = (w / 2f) / tan(Math.toRadians(fieldOfView / 2.0)).toFloat()
+        val cx = w / 2f
+        val cy = h / 2f
+        val out = IntArray(w * h)
+        for (y in 0 until h) {
+            val hh = (y - cy) / f
+            for (x in 0 until w) {
+                val theta = (x - cx) / f
+                val sx = f * tan(theta) + cx
+                val sy = f * hh / cos(theta) + cy
+                if (sx < 0f || sy < 0f || sx >= w - 1 || sy >= h - 1) continue
+                val x0 = sx.toInt()
+                val y0 = sy.toInt()
+                val fx = sx - x0
+                val fy = sy - y0
+                val p00 = px[y0 * w + x0]
+                val p10 = px[y0 * w + x0 + 1]
+                val p01 = px[(y0 + 1) * w + x0]
+                val p11 = px[(y0 + 1) * w + x0 + 1]
+                fun ch(shift: Int): Int {
+                    val top = ((p00 shr shift) and 0xFF) * (1 - fx) + ((p10 shr shift) and 0xFF) * fx
+                    val bot = ((p01 shr shift) and 0xFF) * (1 - fx) + ((p11 shr shift) and 0xFF) * fx
+                    return (top * (1 - fy) + bot * fy).toInt().coerceIn(0, 255)
+                }
+                out[y * w + x] = (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+            }
+        }
+        return Frame(w, h, out)
+    }
+
+    /** Cuts away the black edges the pictures leave where they didn't reach. */
     private fun cropBlack(src: Bitmap): Bitmap {
         val w = src.width
         val h = src.height
         val px = IntArray(w * h)
         src.getPixels(px, 0, w, 0, 0, w, h)
-        fun filled(p: Int) = ((p shr 16) and 0xFF) + ((p shr 8) and 0xFF) + (p and 0xFF) > 24
-        val rows = FloatArray(h) { y -> var n = 0; for (x in 0 until w) if (filled(px[y * w + x])) n++; n / w.toFloat() }
-        val cols = FloatArray(w) { x -> var n = 0; for (y in 0 until h) if (filled(px[y * w + x])) n++; n / h.toFloat() }
+        val rows = FloatArray(h) { y -> var n = 0; for (x in 0 until w) if ((px[y * w + x] ushr 24) != 0) n++; n / w.toFloat() }
+        val cols = FloatArray(w) { x -> var n = 0; for (y in 0 until h) if ((px[y * w + x] ushr 24) != 0) n++; n / h.toFloat() }
         val (y0, y1) = PanoMath.trim(rows)
         val (x0, x1) = PanoMath.trim(cols)
         if (x1 - x0 < w / 4 || y1 - y0 < h / 4) return src
@@ -221,5 +296,78 @@ object Stitching {
         val c = Bitmap.createBitmap(src, x0, y0, x1 - x0, y1 - y0)
         if (c !== src) src.recycle()
         return c
+    }
+}
+
+/** Finding how far one picture sits from the one before it, by matching pixels. Tested in AlignTest. */
+object Align {
+    /** A brightness copy of [f] shrunk by [k] in each direction. */
+    fun gray(f: Stitching.Frame, k: Int): Stitching.Gray {
+        val gw = f.w / k
+        val gh = f.h / k
+        val v = IntArray(gw * gh)
+        for (y in 0 until gh) for (x in 0 until gw) {
+            var sum = 0
+            for (yy in 0 until k) for (xx in 0 until k) {
+                val p = f.px[(y * k + yy) * f.w + x * k + xx]
+                sum += ((p shr 16) and 0xFF) * 3 + ((p shr 8) and 0xFF) * 6 + (p and 0xFF)
+            }
+            v[y * gw + x] = sum / (10 * k * k)
+        }
+        return Stitching.Gray(gw, gh, v)
+    }
+
+    /** How different [b] is from [a] when [b]'s left edge sits [dx] across and [dy] down from [a]'s. Large when they barely overlap. */
+    fun score(a: Stitching.Gray, b: Stitching.Gray, dx: Int, dy: Int, stride: Int): Double {
+        var sum = 0L
+        var n = 0
+        var y = 0
+        while (y < b.h) {
+            val ay = y + dy
+            if (ay in 0 until a.h) {
+                var x = 0
+                while (x < b.w) {
+                    val ax = x + dx
+                    if (ax in 0 until a.w) {
+                        val d = a.v[ay * a.w + ax] - b.v[y * b.w + x]
+                        sum += (d * d).toLong()
+                        n++
+                    }
+                    x += stride
+                }
+            }
+            y += stride
+        }
+        val needed = (b.w / stride) * (b.h / stride) / 5
+        return if (n < needed.coerceAtLeast(1)) Double.MAX_VALUE else sum.toDouble() / n
+    }
+
+    private fun best(a: Stitching.Gray, b: Stitching.Gray, dxs: List<Int>, dys: IntRange, stride: Int): Triple<Int, Int, Double> {
+        var bx = 0
+        var by = 0
+        var bs = Double.MAX_VALUE
+        for (dx in dxs) for (dy in dys) {
+            val s = score(a, b, dx, dy, stride)
+            if (s < bs) { bs = s; bx = dx; by = dy }
+        }
+        return Triple(bx, by, bs)
+    }
+
+    /** Where [b] sits relative to [a], in their own pixels, or null if no match was found. */
+    fun shift(a: Stitching.Frame, b: Stitching.Frame): Pair<Int, Int>? {
+        val ga = gray(a, 8)
+        val gb = gray(b, 8)
+        val minDx = (ga.w * 0.15f).toInt().coerceAtLeast(1)
+        val maxDx = (ga.w * 0.9f).toInt()
+        val rangeY = (ga.h / 12).coerceAtLeast(2)
+        val coarse = best(ga, gb, (-maxDx..-minDx).toList() + (minDx..maxDx).toList(), -rangeY..rangeY, 1)
+        if (coarse.third == Double.MAX_VALUE) return null
+        val fa = gray(a, 2)
+        val fb = gray(b, 2)
+        val cx = coarse.first * 4
+        val cy = coarse.second * 4
+        val fine = best(fa, fb, (cx - 6..cx + 6).toList(), (cy - 6)..(cy + 6), 2)
+        if (fine.third == Double.MAX_VALUE) return null
+        return fine.first * 2 to fine.second * 2
     }
 }
