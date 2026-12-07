@@ -1,23 +1,36 @@
 # build-p1-first: failure
 
-- commit: 091ba87bcae3ca1ee26bbb2963d6b0c699a598bc
+- commit: b2917b655239273172711401f26bf00d52df2ee5
 - ref: p1-first
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47657105506
-- time: 2026-12-06T14:24:42Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47739879350
+- time: 2026-12-07T03:10:27Z
 
 ## Errors
 ```
+e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraSettingsActivity.kt:132:123 Too many arguments for 'fun s(id: Int): String'.
+e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/QuickSettings.kt:90:23 Unresolved reference 'thumbTintList' on receiver of type 'CompoundButton'.
+e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/QuickSettings.kt:91:23 Unresolved reference 'trackTintList' on receiver of type 'CompoundButton'.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796612721617.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/build/reports/problems/problems-report.html
+
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:checkFossDebugAarMetadata' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing com.android.build.gradle.internal.tasks.CheckAarMetadataWorkAction
-   > An issue was found when checking AAR metadata:
-     
-       1.  Dependency 'io.github.zxing-cpp:android:3.2.1' requires libraries and applications that
+Execution failed for task ':app:compileFossDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: TOO_MANY_ARGUMENTS
+       Kotlin compiler error
+         Too many arguments for 'fun s(id: Int): String'.
 ```
 ## End of the log
 ```
+w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:419:63 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:419:66 'static field CUSTOM_PROTOCOL: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1040:84 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1040:87 'static field CONTENT_ITEM_TYPE: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1049:62 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1049:65 'static field CONTENT_ITEM_TYPE: String' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1050:47 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1051:47 'class Im : Any, ContactsContract.CommonDataKinds.CommonColumns, ContactsContract.DataColumnsWithJoins' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/main/kotlin/org/fossify/commons/helpers/ContactsHelper.kt:1051:50 'static field PROTOCOL: String' is deprecated. Deprecated in Java.
@@ -98,31 +111,25 @@ w: file:///home/runner/work/plenty-camera/plenty-camera/plenty-apps/commons/src/
 > Task :plenty-apps:commons:bundleLibCompileToJarDebug
 > Task :plenty-apps:commons:bundleLibRuntimeToJarDebug
 > Task :plenty-apps:commons:bundleLibRuntimeToDirDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796566836843.json
+> Task :app:mergeLibDexFossDebug
+
+> Task :app:compileFossDebugKotlin FAILED
+e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraSettingsActivity.kt:132:123 Too many arguments for 'fun s(id: Int): String'.
+e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/QuickSettings.kt:90:23 Unresolved reference 'thumbTintList' on receiver of type 'CompoundButton'.
+e: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/QuickSettings.kt:91:23 Unresolved reference 'trackTintList' on receiver of type 'CompoundButton'.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796612721617.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':app:checkFossDebugAarMetadata' (registered by plugin 'com.android.internal.application').
-> A failure occurred while executing com.android.build.gradle.internal.tasks.CheckAarMetadataWorkAction
-   > An issue was found when checking AAR metadata:
-     
-       1.  Dependency 'io.github.zxing-cpp:android:3.2.1' requires libraries and applications that
-           depend on it to compile against version 37 or later of the
-           Android APIs.
-     
-           :app is currently compiled against android-36.
-     
-           Recommended action: Update this project to use a newer compileSdk
-           of at least 37, for example 37.2.
-     
-           Note that updating a library or application's compileSdk (which
-           allows newer APIs to be used) can be done separately from updating
-           targetSdk (which opts the app in to new runtime behavior) and
-           minSdk (which determines which devices the app can be installed
-           on).
+Execution failed for task ':app:compileFossDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: TOO_MANY_ARGUMENTS
+       Kotlin compiler error
+         Too many arguments for 'fun s(id: Int): String'.
+         Location: /home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraSettingsActivity.kt:132
 
 * Try:
 > Run with --stacktrace option to get the stack trace.
@@ -136,6 +143,6 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 4m 12s
-42 actionable tasks: 42 executed
+BUILD FAILED in 5m 17s
+57 actionable tasks: 57 executed
 ```
