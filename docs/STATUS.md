@@ -5,6 +5,10 @@
 ## Released
 - 0.1.0 (beta): see the list below. Build, tests and screens checks (phone, tablet, dark) pass.
 
+## In this build (0.1.1, on branch lens-and-modes until checks pass)
+- Lens buttons show only lenses the phone really has; hold and slide the row to zoom smoothly (readout shows the zoom)
+- Photo mode strip: Portrait and Night appear when the phone's own modes (CameraX Extensions) work; the rest still to come
+
 ## In this build (0.1.0)
 - Photo, Video, Scan (Auto, Codes, Documents, Text), Pro (brightness)
 - Reading the phone: lenses, sizes, RAW and manual support, hides what isn't there
@@ -14,7 +18,7 @@
 - First-open privacy promise
 
 ## Held (waiting for go)
-- Nothing.
+- Take Plenty Connect out of Camera (settings are per phone; Your data and phone-to-phone cover moving). Waiting for Declan's go.
 
 ## Not built yet (0.1.0)
 - Palm timer, searchable scan text, manual corner adjust, auto-capture of pages

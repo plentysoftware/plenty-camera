@@ -52,24 +52,24 @@ object Lenses {
         else -> Math.round(z).toFloat()
     }
 
-    /** How a zoom button reads: ".5", "1×", "2", "5". */
+    /** How a zoom button reads: ".5", "1×", "2", "2.7×". Only whole and tenth steps. */
     fun label(zoom: Float, selected: Boolean): String {
-        val text = if (zoom < 1f) "." + (Math.round(zoom * 10f)).toString()
-        else if (zoom == zoom.toInt().toFloat()) zoom.toInt().toString()
-        else zoom.toString()
+        val r = Math.round(zoom * 10f) / 10f
+        val text = if (r < 1f) "." + Math.round(r * 10f).toString()
+        else if (r == r.toInt().toFloat()) r.toInt().toString()
+        else r.toString()
         return if (selected) "$text×" else text
     }
 
-    /**
-     * The zoom buttons to show: the real wide and main lenses, then 2× and 5× (a real telephoto, or the main camera zoomed
-     * digitally when the phone has none) as far as the zoom reaches.
-     */
-    fun buttons(lenses: List<Lens>, maxZoom: Float): List<Float> {
+    /** The zoom buttons to show: only the lenses the phone really has (ultra-wide, main, telephoto). Never a made-up 2× or 5×. */
+    fun buttons(lenses: List<Lens>): List<Float> {
         val out = sortedSetOf<Float>()
         out.add(1f)
-        lenses.filter { it.kind == LensKind.ULTRA_WIDE }.forEach { out.add(it.zoom) }
-        lenses.filter { it.kind == LensKind.TELEPHOTO }.forEach { out.add(it.zoom) }
-        listOf(2f, 5f).filter { it <= maxZoom }.forEach { out.add(it) }
+        lenses.filter { it.kind == LensKind.ULTRA_WIDE || it.kind == LensKind.TELEPHOTO }.forEach { out.add(it.zoom) }
         return out.toList()
     }
+
+    /** The button for the lens in use at this zoom: the longest lens that is not past it (or the widest, when zoomed out further). */
+    fun lensFor(buttons: List<Float>, zoom: Float): Float =
+        buttons.filter { it <= zoom + 0.05f }.maxOrNull() ?: (buttons.minOrNull() ?: 1f)
 }

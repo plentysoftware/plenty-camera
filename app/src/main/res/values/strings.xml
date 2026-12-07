@@ -42,6 +42,7 @@
     <string name="cam_scan_now">Scan</string>
     <string name="cam_paused">Paused</string>
     <string name="cam_zoom_to">Zoom to %1$s</string>
+    <string name="cam_zoom_hold">Hold and slide to zoom</string>
     <string name="cam_last_photo">Last photo</string>
     <string name="cam_reading">Reading…</string>
     <string name="cam_burst_count">%1$d in the burst</string>
