@@ -1,19 +1,19 @@
 # screens: success
 
-- commit: e9db44d7154e9da963d426ef365f2863ad05f2a8
+- commit: dadaf3e1fd22bc39de8cbc94e5d1b5d55bf2e6ec
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47747750913
-- time: 2026-12-07T05:02:35Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47748614779
+- time: 2026-12-07T05:12:35Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > When Camera opens > Remember quick settings: changed something on the page
-- Settings > When Camera opens > About Remember quick settings: opened a dialog
-- Settings > When Camera opens > Remember the last tab: changed something on the page
-- Settings > When Camera opens > About Remember the last tab: opened a dialog
+- Settings > Buttons and gestures > About Bluetooth shutter buttons: opened a dialog
+- Settings > Buttons and gestures > Hold the shutter for a burst: changed something on the page
+- Settings > Buttons and gestures > About Hold the shutter for a burst: opened a dialog
+- Settings > When Camera opens: opened another app (com.google.android.apps.nexuslauncher)
 - Settings > Where photos are saved: opened a new screen
 - Settings > Where photos are saved > Folder, DCIM/Camera: opened another app (com.google.android.documentsui)
 - Settings > Where photos are saved > About Folder: opened a dialog
