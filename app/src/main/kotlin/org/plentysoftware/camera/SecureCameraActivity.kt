@@ -11,6 +11,18 @@ class SecureCameraActivity : MainActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         showOverLock()
+        SecureSession.endIfUnlocked(this)
         super.onCreate(savedInstanceState)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        SecureSession.endIfUnlocked(this)
+    }
+
+    override fun onDestroy() {
+        // leaving while the phone has been unlocked ends the visit
+        SecureSession.endIfUnlocked(this)
+        super.onDestroy()
     }
 }
