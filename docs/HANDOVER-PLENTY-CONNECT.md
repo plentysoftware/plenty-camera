@@ -1,46 +1,27 @@
-# Plenty Camera 0.3.0: handover for the Plenty Connect chat
+# Plenty Camera 0.3.1: handover for the Plenty Connect chat
 
 From the Plenty Camera chat. Camera never edits `plenty-apps/`, the server, F-Droid or the websites, so everything below is for the Plenty Connect chat to do.
 
-## 1. What Camera syncs today
+## 1. Plenty Connect is removed from Camera (Declan's go, 0.3.1)
 
-- Camera registers one source only: `PlentySync.register(this, PlentySync.settingsSource())` in `CameraApp.kt` (line 37).
-- It syncs Camera's settings only, from the shared "Prefs" file (`CameraPrefs.kt`, 46 keys).
-- Photos, videos, scans and models never leave the phone.
-- 0.3.0 adds no new settings keys and changes no key names or types. The only prefs change is that `Processing.AVAILABLE` is now NONE, LIGHT, MEDIUM and HEAVY (it was NONE and LIGHT).
-- Plenty Connect needs no server or app change for 0.3.0 to work.
+Done in Camera:
+- The `PlentySync.register(...)` call is gone from `CameraApp.kt`.
+- The Plenty Connect settings page (`ConnectPage`) and its two strings are gone from `CameraSettingsActivity.kt` and `strings.xml`.
+- The privacy note no longer says Camera syncs anything.
+- The `INTERNET` permission is removed from Camera's manifest. Camera makes no network calls of its own.
+- Settings still move to a new phone by Your data (a settings file) and phone-to-phone. Photos and videos never left the phone.
+- Camera 0.3.0 (released a short while earlier) still had sync. Phones on 0.3.0 that already synced will simply stop on updating to 0.3.1.
 
-## 2. One thing to check on the sync side
+## 2. What the Plenty Connect chat needs to do
 
-Settings that depend on what a phone can do:
-- `processing` can now be MEDIUM or HEAVY, which older Camera builds did not offer. A phone on 0.1.0 that receives MEDIUM or HEAVY falls back to LIGHT (`Processing.effective`), so nothing breaks.
-- `photoFormat` can be "heic", and older builds treat anything unknown as JPEG.
-- The sync is per Plenty account and not per phone model, so a new phone with different lenses gets the same settings. Camera hides whatever the new phone can't do and never greys it out.
-- Please confirm the shared sync copes with a value that is not in a phone's allowed list. Camera already ignores it, but the server must not reject or "repair" it.
+- **Shared main settings page (`SharedPages.main`, in plenty-apps):** please check it does not show its own "Plenty Connect" row for an app that has registered no sync source. I could not check, as plenty-apps is not in Camera's workspace and Camera cannot edit it. If it does show the row, it needs a way to hide it, and Camera 0.3.1 will have a dead entry until then. Because Camera now has no `INTERNET` permission, any shared code that opens the network would fail on Camera, so it must not be reached.
+- **App and server:** drop Camera from the list of apps that offer sync. Leave any settings already stored on the server alone, or clear them if Declan wants.
+- **Website and F-Droid text:** remove "Camera syncs its settings" wherever it appears.
+- **Model downloads:** Camera has no download feature now, which also means no `INTERNET`. If AI models are added in future they must be bundled, or the permission and an opt-in download added back.
 
-## 3. Held: taking Plenty Connect out of Camera
+## 3. Other items for other chats
 
-- Declan's reasoning: it is only a camera app, settings suit one phone, and the next phone's camera is different.
-- This is **held for Declan's "go"**. Nothing has been removed.
-- If he says go, the Camera chat will:
-  - remove the `PlentySync.register` call and the "Plenty Connect" settings page entry from Camera;
-  - keep "Your data" and phone-to-phone settings export and import as the way to move settings;
-  - tell this chat the exact commit.
-- What the Plenty Connect chat would then do:
-  - drop Camera from the list of apps that offer sync, in the app and on the server;
-  - leave any settings already stored on the server alone, or clear them if Declan wants;
-  - update the website and F-Droid text that says Camera syncs settings.
-
-## 4. Future reasons Camera might want Plenty Connect (not needed now)
-
-Mentioned only in case Declan wants them later, and none of this is built:
-- Syncing a named "look" of Camera's choices to a second phone of the same model.
-- Plenty Money receipt photos taken in Camera and sent to Money (a one-off hand-off, not sync).
-- Camera as the capture app for Plants and Joey. This would be an intent hand-off on the phone, with no server involved.
-
-## 5. Other items from this work for other chats
-
-- Ecosystem: Camera is on plenty-apps commit e566351 and should move to the newest commit in its next release if the shared commons changed.
+- plenty-apps commit e566351 is what Camera builds on. Move to the newest commit in a later release if the shared commons changed.
 - Held for the plenty-apps chat: "About spacing" and "Names under the tabs" did nothing in the tablet check (STATUS open question).
-- F-Droid listing for 0.3.0: no network use, no downloaded models and no new permissions. New library: AndroidX HeifWriter (Apache 2.0). It needs a `uses-sdk tools:overrideLibrary="androidx.heifwriter"` line in the manifest, because Camera supports Android 8 and HeifWriter asks for Android 9.
-- Not built yet, which the website should not promise: Ultra HDR, RAW, AVIF, H.265, AV1, HDR video, the AI Night and Depth Portrait models, dual exposure, framing help and the palm timer.
+- F-Droid for 0.3.1: no network use and no downloaded models. New libraries: AndroidX HeifWriter (Apache 2.0, needs `uses-sdk tools:overrideLibrary="androidx.heifwriter"` because Camera supports Android 8) and CameraX 1.5.1 (up from 1.4.2).
+- Not built yet, so the website should not promise it: AVIF, AV1, a separate H.265 setting, the AI night and depth portrait models, dual exposure, framing help and the palm timer.
