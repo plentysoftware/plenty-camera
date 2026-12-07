@@ -75,6 +75,16 @@ object Pictures {
         }
     }
 
+    /** Queues any longer piece of work that ends in a saved file (a stacked picture, a time-lapse video); [work] returns what it saved, or null. */
+    fun enqueueWork(work: () -> Storage.Saved?) {
+        listener?.waiting(waiting.incrementAndGet()) ?: waiting.incrementAndGet()
+        queue.execute {
+            var saved: Storage.Saved? = null
+            try { saved = work() } catch (_: Throwable) { saved = null } finally { listener?.waiting(waiting.decrementAndGet()) }
+            if (saved != null) listener?.saved(saved)
+        }
+    }
+
     private fun process(context: Context, job: Job): Storage.Saved {
         if (job.level == Processing.NONE || job.level == Processing.MEDIUM || job.level == Processing.HEAVY) return store(context, job.temp, job.name)
         val tidied = tidy(context, job.temp, job.quality) ?: return store(context, job.temp, job.name)

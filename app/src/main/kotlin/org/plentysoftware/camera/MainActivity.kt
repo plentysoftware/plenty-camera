@@ -88,6 +88,7 @@ open class MainActivity : CameraBaseActivity() {
     private lateinit var flashButton: ImageButton
     private lateinit var timerButton: ImageButton
     private lateinit var shapeChip: TextView
+    private lateinit var optionChip: TextView
     private lateinit var processChip: TextView
     private lateinit var settingsButton: ImageButton
     private lateinit var permissionCard: LinearLayout
@@ -101,6 +102,12 @@ open class MainActivity : CameraBaseActivity() {
     private var photoMode = PhotoMode.PHOTO
     private var videoMode = VideoMode.VIDEO
     private var recording = false
+
+    /** A Long exposure, Astro or Time-lapse run in progress, if any. */
+    private var run: SequenceRun? = null
+    private var longChoice = 0
+    private var astroChoice = 0
+    private var lapseChoice = 0
     private var paused = false
     private var recordingStart = 0L
     private var videoWriter: Storage.Writer? = null
@@ -335,6 +342,7 @@ open class MainActivity : CameraBaseActivity() {
         timerButton = PlentyUi.iconButton(this, R.drawable.cam_ic_timer, getString(R.string.cam_timer), onBar) { cycleTimer() }
         shapeChip = chip { cycleShape() }
         processChip = chip { cycleProcessing() }
+        optionChip = chip { cycleOption() }
         settingsButton = PlentyUi.iconButton(this, org.fossify.commons.R.drawable.ic_settings_cog_vector, getString(R.string.cam_settings), onBar) {
             startActivity(Intent(this, CameraSettingsActivity::class.java))
         }
@@ -342,6 +350,7 @@ open class MainActivity : CameraBaseActivity() {
         b.addView(timerButton)
         b.addView(shapeChip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(4) })
         b.addView(processChip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
+        b.addView(optionChip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
         b.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         if (!secure) b.addView(settingsButton)
         return b
@@ -485,6 +494,17 @@ open class MainActivity : CameraBaseActivity() {
         processChip.text = processingName(currentLevel())
         processChip.contentDescription = getString(R.string.cam_processing_is, processingName(currentLevel()))
         processChip.visibility = if (tab == Tab.PHOTO) View.VISIBLE else View.GONE
+        optionChip.setTextColor(onBar)
+        val optionText = optionLabel()
+        optionChip.visibility = if (optionText != null) View.VISIBLE else View.GONE
+        if (optionText != null) { optionChip.text = optionText; optionChip.contentDescription = getString(R.string.cam_option_is, optionText) }
+        val hintRes = when {
+            run != null -> 0
+            tab == Tab.PHOTO && photoMode == PhotoMode.ASTRO -> R.string.cam_hint_astro
+            (tab == Tab.PHOTO && photoMode == PhotoMode.LONG_EXPOSURE) || (tab == Tab.VIDEO && videoMode == VideoMode.TIME_LAPSE) -> R.string.cam_hint_still
+            else -> 0
+        }
+        if (hintRes != 0) { hint.text = getString(hintRes); hint.visibility = View.VISIBLE } else hint.visibility = View.GONE
         grid.visibility = if (gridOn) View.VISIBLE else View.GONE
         level.visibility = if (levelOn) View.VISIBLE else View.GONE
         if (levelOn && started) level.start() else level.stop()
@@ -508,11 +528,11 @@ open class MainActivity : CameraBaseActivity() {
     private fun shutterBackground(): android.graphics.drawable.Drawable {
         val ring = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.TRANSPARENT); setStroke(dp(4), Color.WHITE) }
         val fill = android.graphics.drawable.GradientDrawable().apply {
-            shape = if (recording) android.graphics.drawable.GradientDrawable.RECTANGLE else android.graphics.drawable.GradientDrawable.OVAL
-            if (recording) cornerRadius = dp(10).toFloat()
-            setColor(when { tab == Tab.VIDEO -> 0xFFE5484D.toInt(); tab == Tab.SCAN -> accent; else -> Color.WHITE })
+            shape = if (recording || run != null) android.graphics.drawable.GradientDrawable.RECTANGLE else android.graphics.drawable.GradientDrawable.OVAL
+            if (recording || run != null) cornerRadius = dp(10).toFloat()
+            setColor(when { tab == Tab.VIDEO || run != null -> 0xFFE5484D.toInt(); tab == Tab.SCAN -> accent; else -> Color.WHITE })
         }
-        val inset = if (recording) dp(18) else dp(6)
+        val inset = if (recording || run != null) dp(18) else dp(6)
         return android.graphics.drawable.LayerDrawable(arrayOf(ring, android.graphics.drawable.InsetDrawable(fill, inset)))
     }
 
@@ -556,16 +576,22 @@ open class MainActivity : CameraBaseActivity() {
     private fun proVideo() = pro?.video == true
 
     private fun pickMode(i: Int) {
+        if (run != null) return
         when (tab) {
             Tab.PHOTO -> PhotoModes.available(this, prefs, caps).getOrNull(i)?.let {
-                val before = engine.photoExtension
+                val before = PhotoModes.extensionOf(photoMode)
                 photoMode = it
                 if (prefs.rememberMode) prefs.lastPhotoMode = it.id
-                engine.photoExtension = PhotoModes.extensionOf(it)
                 // a phone's own mode needs the camera opened its way
-                if (before != engine.photoExtension) bindCamera()
+                if (before != PhotoModes.extensionOf(it)) bindCamera()
             }
-            Tab.VIDEO -> VideoModes.available(caps).getOrNull(i)?.let { videoMode = it; if (prefs.rememberMode) prefs.lastVideoMode = it.id }
+            Tab.VIDEO -> VideoModes.available(caps).getOrNull(i)?.let {
+                val was = videoMode
+                videoMode = it
+                if (prefs.rememberMode) prefs.lastVideoMode = it.id
+                // Time-lapse takes pictures, so it opens the camera the way Photo does
+                if ((was == VideoMode.TIME_LAPSE) != (it == VideoMode.TIME_LAPSE)) bindCamera()
+            }
             Tab.SCAN -> { prefs.scanMode = ScanScreen.MODES[i].first; scanner?.modeChanged() }
             Tab.PRO -> { pro?.setVideo(i == 1); bindCamera() }
         }
@@ -641,6 +667,7 @@ open class MainActivity : CameraBaseActivity() {
     override fun onPause() {
         super.onPause()
         if (recording) stopRecording()
+        run?.stop()
         started = false
         level.stop()
         scanner?.stop()
@@ -685,7 +712,9 @@ open class MainActivity : CameraBaseActivity() {
         if (!started) return
         engine.setFlash(captureFlash())
         val analyser = if (tab == Tab.SCAN) scanner().analyser() else null
-        engine.bind(if (tab == Tab.PRO && proVideo()) Tab.VIDEO else tab, prefs, analyser) { ok ->
+        val bindTab = when { tab == Tab.PRO && proVideo() -> Tab.VIDEO; tab == Tab.VIDEO && videoMode == VideoMode.TIME_LAPSE -> Tab.PHOTO; else -> tab }
+        engine.photoExtension = if (tab == Tab.PHOTO && !engine.front) PhotoModes.extensionOf(photoMode) else null
+        engine.bind(bindTab, prefs, analyser) { ok ->
             if (!ok) { toast(R.string.cam_cant_open); return@bind }
             setupScreenFlash()
             drawBars()
@@ -730,6 +759,7 @@ open class MainActivity : CameraBaseActivity() {
     // ---------------------------------------------------------------- tabs, flash, timer, shape, lens
 
     private fun selectTab(t: Tab) {
+        if (run != null) return
         if (t == tab && started) return
         if (recording) stopRecording()
         tab = t
@@ -788,6 +818,7 @@ open class MainActivity : CameraBaseActivity() {
     }
 
     private fun flipCamera() {
+        if (run != null) return
         if (tab == Tab.SCAN) { engine.setTorch(!engine.torch); return }
         if (recording) return
         engine.front = !engine.front
@@ -944,9 +975,10 @@ open class MainActivity : CameraBaseActivity() {
     /** The shutter, from the button, a volume key or a Bluetooth button. */
     fun onShutter() {
         if (!started) return
+        if (run != null) { run?.stop(); return }
         if (counting) { cancelCountdown(); return }
         when (tab) {
-            Tab.VIDEO -> if (recording) stopRecording() else startRecording()
+            Tab.VIDEO -> if (videoMode == VideoMode.TIME_LAPSE) startLapse() else if (recording) stopRecording() else startRecording()
             Tab.SCAN -> scanner?.shutter(engine)
             else -> if (timerSeconds > 0 && !(tab == Tab.PRO && proVideo())) startCountdown(timerSeconds) else if (tab == Tab.PRO && proVideo()) { if (recording) stopRecording() else startRecording() } else takePhoto()
         }
@@ -978,6 +1010,7 @@ open class MainActivity : CameraBaseActivity() {
 
     private fun takePhoto() {
         if (!engine.canTakePhoto()) { toast(R.string.cam_cant_take_here); return }
+        if (tab == Tab.PHOTO && (photoMode == PhotoMode.ASTRO || photoMode == PhotoMode.LONG_EXPOSURE)) { startStack(); return }
         val file = cacheFile("shot_")
         val where = if (locationOn) Where.lastKnown(this) else null
         if (shutterSoundOn()) sounds.shutter()
@@ -995,6 +1028,55 @@ open class MainActivity : CameraBaseActivity() {
             }
             override fun failed(message: String) { file.delete(); runOnUiThread { toast(R.string.cam_photo_failed) } }
         })
+    }
+
+    // ---------------------------------------------------------------- Long exposure, Astro and Time-lapse
+
+    private val runUi = object : SequenceRun.Ui {
+        override fun progress(text: String) { runOnUiThread { status.visibility = View.VISIBLE; status.text = text } }
+        override fun ended(saving: Boolean) { runOnUiThread { run = null; status.visibility = View.GONE; if (saving) toast(R.string.cam_seq_saving); drawBars() } }
+        override fun failed() { runOnUiThread { run = null; status.visibility = View.GONE; toast(R.string.cam_seq_failed); drawBars() } }
+    }
+
+    private fun startStack() {
+        val astro = photoMode == PhotoMode.ASTRO
+        val choice = SeqPlan.LONG[longChoice]
+        val kind = if (astro) StackKind.AVERAGE else choice.kind
+        val seconds = if (astro) SeqPlan.astroSeconds(SeqPlan.ASTRO[astroChoice]) else choice.seconds
+        if (shutterSoundOn()) sounds.shutter()
+        run = SequenceRun.stack(this, engine, runUi, prefs.mirrorSelfies, kind, seconds, astro, jpegQuality())
+        drawBars()
+    }
+
+    private fun startLapse() {
+        if (!engine.canTakePhoto()) { toast(R.string.cam_cant_take_here); return }
+        if (shutterSoundOn()) sounds.start()
+        run = SequenceRun.lapse(this, engine, runUi, prefs.mirrorSelfies, SeqPlan.lapseIntervalMs(SeqPlan.LAPSE[lapseChoice], prefs.timeLapseDefault))
+        drawBars()
+    }
+
+    /** The words on the option chip for the mode that's open, or null when the mode has no choices. */
+    private fun optionLabel(): String? = when {
+        tab == Tab.PHOTO && photoMode == PhotoMode.LONG_EXPOSURE -> {
+            val c = SeqPlan.LONG[longChoice]
+            getString(if (c.kind == StackKind.AVERAGE) R.string.cam_long_smooth else R.string.cam_long_trails) + " · " + c.seconds + " s"
+        }
+        tab == Tab.PHOTO && photoMode == PhotoMode.ASTRO -> SeqPlan.ASTRO[astroChoice].let { if (it == 0) getString(R.string.cam_option_auto) else "$it min" }
+        tab == Tab.VIDEO && videoMode == VideoMode.TIME_LAPSE -> SeqPlan.LAPSE[lapseChoice].let {
+            when (it) { "auto" -> getString(R.string.cam_option_auto); "walk" -> getString(R.string.cam_option_walking); else -> "×$it" }
+        }
+        else -> null
+    }
+
+    private fun cycleOption() {
+        if (run != null) return
+        when {
+            tab == Tab.PHOTO && photoMode == PhotoMode.LONG_EXPOSURE -> longChoice = SeqPlan.next(SeqPlan.LONG, longChoice)
+            tab == Tab.PHOTO && photoMode == PhotoMode.ASTRO -> astroChoice = SeqPlan.next(SeqPlan.ASTRO, astroChoice)
+            tab == Tab.VIDEO && videoMode == VideoMode.TIME_LAPSE -> lapseChoice = SeqPlan.next(SeqPlan.LAPSE, lapseChoice)
+        }
+        drawBars()
+        optionLabel()?.let { announce(it) }
     }
 
     private fun jpegQuality() = when (prefs.photoQuality) { 1 -> 82; 2 -> 92; else -> 98 }

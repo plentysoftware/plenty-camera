@@ -24,7 +24,8 @@ object PhotoModes {
     /** What can be done in this version on this phone: a mode that isn't built yet or the phone can't do isn't listed at all. */
     @Suppress("UNUSED_PARAMETER")
     fun available(context: Context, prefs: CameraPrefs, caps: Capabilities): List<PhotoMode> =
-        listOf(PhotoMode.PORTRAIT, PhotoMode.PHOTO, PhotoMode.NIGHT).filter { it == PhotoMode.PHOTO || it in phoneModes }
+        listOf(PhotoMode.PORTRAIT, PhotoMode.PHOTO, PhotoMode.NIGHT, PhotoMode.ASTRO, PhotoMode.LONG_EXPOSURE)
+            .filter { it !in PHONE_MODES || it in phoneModes }
 
     fun nameOf(m: PhotoMode): Int = when (m) {
         PhotoMode.PANORAMA -> R.string.cam_mode_panorama
@@ -38,7 +39,7 @@ object PhotoModes {
 
 /** The modes on the Video tab. */
 object VideoModes {
-    private val BUILT = listOf(VideoMode.VIDEO)
+    private val BUILT = listOf(VideoMode.VIDEO, VideoMode.TIME_LAPSE)
 
     @Suppress("UNUSED_PARAMETER")
     fun available(caps: Capabilities): List<VideoMode> = BUILT

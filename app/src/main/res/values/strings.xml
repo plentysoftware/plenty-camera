@@ -42,6 +42,15 @@
     <string name="cam_scan_now">Scan</string>
     <string name="cam_paused">Paused</string>
     <string name="cam_zoom_to">Zoom to %1$s</string>
+    <string name="cam_long_smooth">Smooth water</string>
+    <string name="cam_long_trails">Light trails</string>
+    <string name="cam_option_auto">Auto</string>
+    <string name="cam_option_walking">Walking</string>
+    <string name="cam_option_is">Choice: %1$s</string>
+    <string name="cam_hint_still">Prop it up or lean on something steady</string>
+    <string name="cam_hint_astro">Prop it up or use a tripod. A photo can take a few minutes</string>
+    <string name="cam_seq_saving">Putting it together in the background</string>
+    <string name="cam_seq_failed">Couldn\'t start this. Try again</string>
     <string name="cam_zoom_hold">Hold and slide to zoom</string>
     <string name="cam_last_photo">Last photo</string>
     <string name="cam_reading">Reading…</string>
