@@ -353,6 +353,21 @@ object Align {
         return Triple(bx, by, bs)
     }
 
+    /** Where [b] sits relative to [a] when the two are nearly the same view (a burst), searching only a few pixels each way. Always finds something. */
+    fun near(a: Stitching.Frame, b: Stitching.Frame, radius: Int = 6): Pair<Int, Int> {
+        val ga = gray(a, 4)
+        val gb = gray(b, 4)
+        val r = (-radius..radius).toList()
+        val coarse = best(ga, gb, r, -radius..radius, 1)
+        if (coarse.third == Double.MAX_VALUE) return 0 to 0
+        val fa = gray(a, 2)
+        val fb = gray(b, 2)
+        val cx = coarse.first * 2
+        val cy = coarse.second * 2
+        val fine = best(fa, fb, (cx - 2..cx + 2).toList(), (cy - 2)..(cy + 2), 1)
+        return if (fine.third == Double.MAX_VALUE) 0 to 0 else fine.first * 2 to fine.second * 2
+    }
+
     /** Where [b] sits relative to [a], in their own pixels, or null if no match was found. */
     fun shift(a: Stitching.Frame, b: Stitching.Frame): Pair<Int, Int>? {
         val ga = gray(a, 8)

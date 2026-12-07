@@ -138,6 +138,35 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
         try { Camera2CameraControl.from(camera?.cameraControl ?: return).clearCaptureRequestOptions() } catch (_: Throwable) {}
     }
 
+    /** Puts the hand-set Pro values on the camera (what is null stays automatic). Setting ISO or shutter alone fixes the other at a middle value. */
+    fun applyPro(v: ProSettings) {
+        val control = try { Camera2CameraControl.from(camera?.cameraControl ?: return) } catch (_: Throwable) { return }
+        if (!v.any) { try { control.clearCaptureRequestOptions() } catch (_: Throwable) {}; return }
+        val limits = exposureLimits()
+        val b = CaptureRequestOptions.Builder()
+        if ((v.iso != null || v.shutterNs != null) && limits != null) {
+            b.setCaptureRequestOption(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF)
+            b.setCaptureRequestOption(CaptureRequest.SENSOR_SENSITIVITY, (v.iso ?: 400).coerceIn(limits.minIso, limits.maxIso))
+            b.setCaptureRequestOption(CaptureRequest.SENSOR_EXPOSURE_TIME, (v.shutterNs ?: 8_000_000L).coerceIn(limits.minNs, limits.maxNs))
+        }
+        v.focus?.let {
+            b.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+            b.setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, it)
+        }
+        v.awb?.let { b.setCaptureRequestOption(CaptureRequest.CONTROL_AWB_MODE, it) }
+        try { control.setCaptureRequestOptions(b.build()) } catch (_: Throwable) {}
+    }
+
+    /** The white balance presets this camera has. */
+    fun whiteBalanceModes(): List<Int> = try {
+        Camera2CameraInfo.from(camera?.cameraInfo ?: return emptyList()).getCameraCharacteristic(CameraCharacteristics.CONTROL_AWB_AVAILABLE_MODES)?.toList() ?: emptyList()
+    } catch (_: Throwable) { emptyList() }
+
+    /** The closest this lens can focus, in diopters (0 when its focus is fixed). */
+    fun closestFocus(): Float = try {
+        Camera2CameraInfo.from(camera?.cameraInfo ?: return 0f).getCameraCharacteristic(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE) ?: 0f
+    } catch (_: Throwable) { 0f }
+
     /** How wide the open camera sees across a picture held upright, in degrees. 50 when the phone doesn't say. */
     fun fieldOfView(): Float = try {
         val info = Camera2CameraInfo.from(camera?.cameraInfo ?: return 50f)
