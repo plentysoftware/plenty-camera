@@ -1,19 +1,19 @@
 # screens: success
 
-- commit: e92afacc381648f5e2f259394875a8c4e18d51dd
+- commit: 6d3fc760af9d13e070ca9405bc79f574efedbf43
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47749055894
-- time: 2026-12-07T05:58:27Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47804623293
+- time: 2026-12-07T11:52:01Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > When Camera opens > Remember quick settings: changed something on the page
-- Settings > When Camera opens > About Remember quick settings: opened a dialog
-- Settings > When Camera opens > Remember the last tab: changed something on the page
-- Settings > When Camera opens > About Remember the last tab: opened a dialog
+- Settings > Buttons and gestures > About Bluetooth shutter buttons: opened a dialog
+- Settings > Buttons and gestures > Hold the shutter for a burst: changed something on the page
+- Settings > Buttons and gestures > About Hold the shutter for a burst: opened a dialog
+- Settings > When Camera opens: opened another app (com.google.android.apps.nexuslauncher)
 - Settings > Where photos are saved: opened a new screen
 - Settings > Where photos are saved > Folder, DCIM/Camera: opened another app (com.google.android.documentsui)
 - Settings > Where photos are saved > About Folder: opened a dialog
@@ -93,14 +93,14 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.1.0 (1): changed something on the page
+- Settings > About > Version, 0.3.0 (2): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
-- Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > zxing-cpp (Apache 2.0): opened a web page in the browser
 - Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 
