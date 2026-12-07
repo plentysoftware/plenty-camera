@@ -1,133 +1,133 @@
-# household-release: cancelled
+# household-release: success
 
-- commit: dadaf3e1fd22bc39de8cbc94e5d1b5d55bf2e6ec
+- commit: e92afacc381648f5e2f259394875a8c4e18d51dd
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47748614889
-- time: 2026-12-07T04:24:59Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47749055886
+- time: 2026-12-07T05:49:05Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :plenty-apps:commons:bundleLibRuntimeToJarRelease
+- Settings > Buttons and gestures: opened a new screen
+- Settings > Buttons and gestures > Volume buttons, Shutter: opened a dialog
+- Settings > Buttons and gestures > About Volume buttons: opened a dialog
+- Settings > Buttons and gestures > Bluetooth shutter buttons: changed something on the page
+- Settings > Buttons and gestures > About Bluetooth shutter buttons: opened a dialog
+- Settings > Buttons and gestures > Hold the shutter for a burst: changed something on the page
+- Settings > Buttons and gestures > About Hold the shutter for a burst: opened a dialog
+- Settings > When Camera opens: opened a new screen
+- Settings > When Camera opens > Remember quick settings: changed something on the page
+- Settings > When Camera opens > About Remember quick settings: opened a dialog
+- Settings > When Camera opens > Remember the last tab: changed something on the page
+- Settings > When Camera opens > About Remember the last tab: opened a dialog
+- Settings > Where photos are saved: opened a new screen
+- Settings > Where photos are saved > Folder, DCIM/Camera: opened another app (com.google.android.documentsui)
+- Settings > Where photos are saved > About Folder: opened a dialog
+- Settings > Permissions: opened a new screen
+- Settings > Permissions > Microphone, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Microphone: opened a dialog
+- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Camera: opened a dialog
+- Settings > Permissions > Location, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Location: opened a dialog
+- Settings > Permissions > Nearby devices, Allowed: opened another app (com.android.settings)
+- Settings > Permissions > About Nearby devices: opened a dialog
+- Settings > Permissions > App permissions: opened another app (com.android.settings)
+- Settings > Permissions > About App permissions: opened a dialog
+- Settings > Make it yours: opened a new screen
+- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
+- Settings > Make it yours > About Light or dark: opened a dialog
+- Settings > Make it yours > Style, Plenty: opened a dialog
+- Settings > Make it yours > About Style: opened a dialog
+- Settings > Make it yours > True black in dark mode: changed something on the page
+- Settings > Make it yours > About True black in dark mode: opened a dialog
+- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
+- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
+- Settings > Make it yours > Accent colour, Orange #F5B33A: opened a dialog
+- Settings > Make it yours > About Accent colour: opened a dialog
+- Settings > Make it yours > Theme colour, Black #000000: opened a dialog
+- Settings > Make it yours > About Theme colour: opened a dialog
+- Settings > Make it yours > Corners, Round: opened a dialog
+- Settings > Make it yours > About Corners: opened a dialog
+- Settings > Make it yours > Spacing, Normal: opened a dialog
+- Settings > Make it yours > About Spacing: opened a dialog
+- Settings > Make it yours > Names under the tabs, Always: opened a dialog
+- Settings > Make it yours > About Names under the tabs: opened a dialog
+- Settings > Accessibility: opened a new screen
+- Settings > Accessibility > Bold text: changed something on the page
+- Settings > Accessibility > About Bold text: opened a dialog
+- Settings > Accessibility > High contrast: changed something on the page
+- Settings > Accessibility > About High contrast: opened a dialog
+- Settings > Accessibility > Easier reading spacing: changed something on the page
+- Settings > Accessibility > About Easier reading spacing: opened a dialog
+- Settings > Accessibility > Show ticks on switches: changed something on the page
+- Settings > Accessibility > About Show ticks on switches: opened a dialog
+- Settings > Accessibility > Bigger buttons: changed something on the page
+- Settings > Accessibility > About Bigger buttons: opened a dialog
+- Settings > Accessibility > No swiping: changed something on the page
+- Settings > Accessibility > About No swiping: opened a dialog
+- Settings > Accessibility > Less motion: changed something on the page
+- Settings > Accessibility > About Less motion: opened a dialog
+- Settings > Accessibility > Messages stay longer: changed something on the page
+- Settings > Accessibility > About Messages stay longer: opened a dialog
+- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
+- Settings > Language and region: opened a new screen
+- Settings > Language and region > Language, English: opened a dialog
+- Settings > Language and region > About Language: opened a dialog
+- Settings > Language and region > Region, As the phone: United States: opened a dialog
+- Settings > Language and region > About Region: opened a dialog
+- Settings > Language and region > Format: opened a new screen
+- Settings > Language and region > Format > Units, Region default: Imperial: opened a dialog
+- Settings > Language and region > Format > About Units: opened a dialog
+- Settings > Language and region > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
+- Settings > Language and region > Format > About Temperature: opened a dialog
+- Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
+- Settings > Language and region > Format > About Currency: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Language and region > Format > About Date format: opened a dialog
+- Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
+- Settings > Language and region > Format > About Time format: opened a dialog
+- Settings > Language and region > Format > First day of the week, Region default: Sunday: opened a dialog
+- Settings > Language and region > Format > About First day of the week: opened a dialog
+- Settings > Format: opened a new screen
+- Settings > Format > Units, Region default: Imperial: opened a dialog
+- Settings > Format > About Units: opened a dialog
+- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
+- Settings > Format > About Temperature: opened a dialog
+- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
+- Settings > Format > About Currency: opened a dialog
+- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > About Date format: opened a dialog
+- Settings > Format > Time format, Region default: 12-hour: opened a dialog
+- Settings > Format > About Time format: opened a dialog
+- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
+- Settings > Format > About First day of the week: opened a dialog
+- Settings > Privacy and security: opened a new screen
+- Settings > Privacy and security > App lock, Off: opened a dialog
+- Settings > Privacy and security > About App lock: opened a dialog
+- Settings > Privacy and security > Hide from screenshots: changed something on the page
+- Settings > Privacy and security > About Hide from screenshots: opened a dialog
+- Settings > Privacy and security > Add where photos were taken: changed something on the page
+- Settings > Privacy and security > About Add where photos were taken: opened a dialog
+- Settings > Help: opened another app (com.android.chrome)
+- Settings > About: opened a new screen
+- Settings > About > Version, 0.1.0 (1): changed something on the page
+- Settings > About > About Version: opened a dialog
+- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > What's new: opened another app (com.android.chrome)
+- Settings > About > Fossify: opened another app (com.android.chrome)
+- Settings > About > About Fossify: opened a dialog
+- Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > zxing-cpp (Apache 2.0): opened a web page in the browser
+- Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 
-> Task :app:compileFossReleaseKotlin
-w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:45:8 Annotation 'androidx.camera.camera2.interop.ExperimentalCamera2Interop' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
-w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:788:48 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:896:42 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
-w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:1176:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+## Scenarios (checked on the server)
 
-> Task :app:compileFossReleaseJavaWithJavac
-> Task :app:mergeFossReleaseGeneratedProguardFiles
-> Task :app:compressFossReleaseJavaRes
-> Task :app:mergeFossReleaseJavaResource
-> Task :app:expandFossReleaseArtProfileWildcards
-> Task :app:minifyFossReleaseWithR8
-> Task :app:convertShrunkResourcesToBinaryFossRelease
-> Task :app:compileFossReleaseArtProfile
-> Task :app:optimizeFossReleaseResources
-> Task :app:packageFossRelease
-> Task :app:createFossReleaseApkListingFileRedirect
-> Task :app:assembleFossRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796617295758.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/build/reports/problems/problems-report.html
-
-Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
-
-You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
-
-For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
-
-BUILD SUCCESSFUL in 2m 54s
-69 actionable tasks: 69 executed
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-Type-safe project accessors is an incubating feature.
-
-> Configure project :app
-WARNING: The option setting 'android.enableJetifier=true' is deprecated.
-The current default is 'false'.
-It will be removed in version 10.0 of the Android Gradle plugin.
-Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
-
-> Configure project :plenty-apps:commons
-WARNING: The option setting 'android.enableJetifier=true' is deprecated.
-The current default is 'false'.
-It will be removed in version 10.0 of the Android Gradle plugin.
-Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
-
-> Task :app:preBuild UP-TO-DATE
-> Task :plenty-apps:commons:preBuild UP-TO-DATE
-> Task :plenty-apps:commons:preReleaseBuild UP-TO-DATE
-> Task :app:preFossReleaseBuild UP-TO-DATE
-> Task :app:mergeFossReleaseJniLibFolders
-> Task :plenty-apps:commons:mergeReleaseJniLibFolders
-> Task :plenty-apps:commons:mergeReleaseNativeLibs NO-SOURCE
-> Task :plenty-apps:commons:copyReleaseJniLibsProjectOnly
-> Task :plenty-apps:commons:generateReleaseResources
-> Task :plenty-apps:commons:packageReleaseResources
-> Task :plenty-apps:commons:processReleaseNavigationResources
-> Task :plenty-apps:commons:dataBindingMergeDependencyArtifactsRelease
-> Task :plenty-apps:commons:prepareReleaseArtProfile
-> Task :plenty-apps:commons:javaPreCompileRelease
-> Task :plenty-apps:commons:extractDeepLinksRelease
-> Task :plenty-apps:commons:mapReleaseSourceSetPaths
-
-> Task :plenty-apps:commons:processReleaseManifest
-/home/runner/work/plenty-camera/plenty-camera/.household/plenty-connect/android/plenty-apps/commons/src/main/AndroidManifest.xml:63:5-65:31 Warning:
-	uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION was tagged at AndroidManifest.xml:63 to remove other declarations but no other declaration present
-/home/runner/work/plenty-camera/plenty-camera/.household/plenty-connect/android/plenty-apps/commons/src/main/AndroidManifest.xml:68:5-70:31 Warning:
-	uses-permission#com.samsung.android.providers.context.permission.WRITE_USE_APP_FEATURE_SURVEY was tagged at AndroidManifest.xml:68 to remove other declarations but no other declaration present
-/home/runner/work/plenty-camera/plenty-camera/.household/plenty-connect/android/plenty-apps/commons/src/main/AndroidManifest.xml:111:9-114:57 Warning:
-	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:111 to replace other declarations but no other declaration present
-
-> Task :plenty-apps:commons:generateReleaseAssets UP-TO-DATE
-> Task :plenty-apps:commons:mergeReleaseAssets
-> Task :plenty-apps:commons:parseReleaseLocalResources
-> Task :plenty-apps:commons:writeReleaseAarMetadata
-> Task :plenty-apps:commons:compileReleaseLibraryResources
-> Task :app:checkFossReleaseDuplicateClasses
-> Task :plenty-apps:commons:dataBindingGenBaseClassesRelease
-> Task :plenty-apps:commons:generateReleaseRFile
-> Task :app:mergeFossReleaseNativeLibs
-> Task :app:dataBindingMergeDependencyArtifactsFossRelease
-
-> Task :app:stripFossReleaseDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
-
-> Task :app:generateFossReleaseResources
-> Task :app:extractFossReleaseNativeSymbolTables
-> Task :app:mergeFossReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:packageFossReleaseResources
-> Task :app:processFossReleaseNavigationResources
-> Task :app:parseFossReleaseLocalResources
-> Task :app:generateFossReleaseBuildConfig
-> Task :app:generateFossReleaseRFile
-> Task :app:javaPreCompileFossRelease
-> Task :app:mergeFossReleaseArtProfile
-> Task :app:mergeFossReleaseResources
-> Task :app:checkFossReleaseAarMetadata
-> Task :app:dataBindingGenBaseClassesFossRelease
-> Task :app:mapFossReleaseSourceSetPaths
-> Task :app:compileFossReleaseNavigationResources
-> Task :app:createFossReleaseCompatibleScreenManifests
-> Task :app:extractDeepLinksFossRelease
-
-> Task :app:processFossReleaseMainManifest
-/home/runner/work/plenty-camera/plenty-camera/.household/plenty-connect/android/app/src/main/AndroidManifest.xml Warning:
-	uses-permission#com.samsung.android.providers.context.permission.WRITE_USE_APP_FEATURE_SURVEY was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-
-> Task :app:processFossReleaseManifest
-> Task :app:extractProguardFiles
-> Task :app:mergeFossReleaseStartupProfile
-> Task :app:generateFossReleaseAssets UP-TO-DATE
-> Task :app:mergeFossReleaseAssets
-> Task :app:compressFossReleaseAssets
-> Task :app:processFossReleaseManifestForPackage
-> Task :app:extractFossReleaseVersionControlInfo
-> Task :app:writeFossReleaseAppMetadata
-> Task :app:writeFossReleaseSigningConfigVersions
+- first install, after the Plenty Connect app: {"devices": [["s1:0QyNUjTnnID4IvQ9qZM5ny1v4m19fqSRFMxeQpm-CiSue2_Xa3-EAO2b7VxtsATqhsp61s3W", "dev_c_q3avZ2.", "on", null]], "records": {}}
+- uninstalled and installed again: {"devices": [["s1:0QyNUjTnnID4IvQ9qZM5ny1v4m19fqSRFMxeQpm-CiSue2_Xa3-EAO2b7VxtsATqhsp61s3W", "dev_c_q3avZ2.", "removed", "dev_fuLmfbSN0pR3"], ["s1:0QyNUjTnnID4IvQ9qZM5ny1v4m19fqSRFMxeQpm-CiSue2_Xa3-EAO2b7VxtsATqhsp61s3W", "dev_fuLmfbSN.", "on", null]], "records": {}}
+- left and joined again: {"devices": [["s1:0QyNUjTnnID4IvQ9qZM5ny1v4m19fqSRFMxeQpm-CiSue2_Xa3-EAO2b7VxtsATqhsp61s3W", "dev_c_q3avZ2.", "removed", "dev_fuLmfbSN0pR3"], ["s1:0QyNUjTnnID4IvQ9qZM5ny1v4m19fqSRFMxeQpm-CiSue2_Xa3-EAO2b7VxtsATqhsp61s3W", "dev_fuLmfbSN.", "on", null]], "records": {}}
+1 problems
 ```
