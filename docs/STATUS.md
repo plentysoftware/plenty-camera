@@ -1,9 +1,9 @@
 # Plenty Camera status
 
-**Version:** 0.1.0 (beta) in progress. Not released yet.
+**Version:** 0.1.0 (beta), released from main.
 
 ## Released
-- Nothing yet.
+- 0.1.0 (beta): see the list below. Build, tests and screens checks (phone, tablet, dark) pass.
 
 ## In this build (0.1.0)
 - Photo, Video, Scan (Auto, Codes, Documents, Text), Pro (brightness)
@@ -16,9 +16,16 @@
 ## Held (waiting for go)
 - Nothing.
 
+## Not built yet (0.1.0)
+- Palm timer, searchable scan text, manual corner adjust, auto-capture of pages
+- Models page is empty until Heavy; Pro is brightness only
+- Formats beyond JPEG/MP4 (Ultra HDR, HEIC, AVIF, RAW, H.265)
+
 ## Next
 - 0.2.0: Medium processing, Night, Portrait, Pro controls, every photo and video format
 - 0.3.0: Heavy and Models, Astro, Long exposure, Panorama, Time-lapse, Slow motion, dual exposure, framing help
 
 ## Open questions
+- 0.2.0 plan: PhotonCamera is Camera2/GL/Halide based and doesn't lift out cleanly. Need Declan's choice of approach.
+- Shared Make-it-yours: About spacing and Names under the tabs did nothing on the tablet check (plenty-apps).
 - Thumbnail opens "Just taken" (with an Open in Gallery button), not the Gallery directly. Say if you'd rather it went straight to Gallery.
