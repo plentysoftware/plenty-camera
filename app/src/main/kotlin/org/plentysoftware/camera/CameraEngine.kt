@@ -138,6 +138,24 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
         try { Camera2CameraControl.from(camera?.cameraControl ?: return).clearCaptureRequestOptions() } catch (_: Throwable) {}
     }
 
+    /** How wide the open camera sees across a picture held upright, in degrees. 50 when the phone doesn't say. */
+    fun fieldOfView(): Float = try {
+        val info = Camera2CameraInfo.from(camera?.cameraInfo ?: return 50f)
+        val focal = info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull() ?: 0f
+        val size = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)
+        if (focal <= 0f || size == null) 50f
+        else Math.toDegrees(2.0 * Math.atan((minOf(size.width, size.height) / (2f * focal)).toDouble())).toFloat()
+    } catch (_: Throwable) { 50f }
+
+    /** Lets go of the camera so something else (Slow motion) can use it. */
+    fun release() {
+        try { recording?.stop() } catch (_: Exception) {}
+        recording = null
+        provider?.unbindAll()
+        camera = null
+        capture = null; video = null; analysis = null
+    }
+
     fun hasFlashUnit() = camera?.cameraInfo?.hasFlashUnit() == true
 
     /** Starts CameraX; [ready] runs when it's up. */
