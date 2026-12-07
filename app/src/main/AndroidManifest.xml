@@ -14,8 +14,6 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- only to use a Bluetooth microphone for video (Nearby devices) -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <!-- Plenty Connect settings sync, and models only when someone taps Download -->
-    <uses-permission android:name="android.permission.INTERNET" />
     <!-- saving into the phone's camera folder on Android 8 and 9 (later versions need no permission) -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" />

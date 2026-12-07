@@ -63,6 +63,8 @@ object Pictures {
             var saved: Storage.Saved? = null
             try {
                 saved = process(app, job)
+                // the RAW (DNG) file that came with the picture is saved beside it under the same name
+                job.rawTemp?.let { raw -> try { store(app, raw, job.name.substringBeforeLast('.') + ".dng") } catch (_: Throwable) {} }
             } catch (_: Throwable) {
                 // out of memory or an unreadable file: keep the picture exactly as the camera made it
                 saved = try { store(app, job.temp, job.name) } catch (_: Throwable) { null }

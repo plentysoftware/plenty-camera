@@ -135,7 +135,9 @@ open class MainActivity : CameraBaseActivity() {
     private var levelOn = false
     private var locationOn = false
     private var soundOn = false
-    private var rawOn = false
+    private var rawOn: Boolean
+        get() = prefs.alsoRaw
+        set(v) { prefs.alsoRaw = v }
 
     /** Another app asked for a picture or a video (Wallet, Plants...): the one asked for, and where to put it. */
     private var requested: String? = null
@@ -1034,6 +1036,7 @@ open class MainActivity : CameraBaseActivity() {
             return
         }
         val file = cacheFile("shot_")
+        val rawFile = if (engine.rawActive && !secure && requested != "image") File(cacheDir, "raw_" + System.nanoTime() + ".dng") else null
         val where = if (locationOn) Where.lastKnown(this) else null
         if (shutterSoundOn()) sounds.shutter()
         flashShutter()
@@ -1044,10 +1047,10 @@ open class MainActivity : CameraBaseActivity() {
                 runOnUiThread { lastShape = takenShape }
                 if (requested == "image") { runOnUiThread { deliverRequested(file) }; return }
                 if (secure) { Pictures.enqueue(this@MainActivity, Pictures.Job(file, level, name, jpegQuality(), prefs.keepOriginal, asIs = engine.ultraHdr)) { s -> if (s != null) SecureSession.add(this@MainActivity, s.uri) }; return }
-                Pictures.enqueue(this@MainActivity, Pictures.Job(file, level, name, jpegQuality(), prefs.keepOriginal, asIs = engine.ultraHdr))
+                Pictures.enqueue(this@MainActivity, Pictures.Job(file, level, name, jpegQuality(), prefs.keepOriginal, rawTemp = rawFile, asIs = engine.ultraHdr))
             }
-            override fun failed(message: String) { file.delete(); runOnUiThread { toast(R.string.cam_photo_failed) } }
-        })
+            override fun failed(message: String) { file.delete(); rawFile?.delete(); runOnUiThread { toast(R.string.cam_photo_failed) } }
+        }, rawFile)
     }
 
     // ---------------------------------------------------------------- Long exposure, Astro and Time-lapse
@@ -1409,7 +1412,7 @@ open class MainActivity : CameraBaseActivity() {
             }
             override fun sound(on: Boolean) { soundOn = on; saveQuick(); drawBars() }
             override fun volumeKeys(v: String) { prefs.volumeKeys = v }
-            override fun raw(on: Boolean) { rawOn = on; prefs.alsoRaw = on }
+            override fun raw(on: Boolean) { rawOn = on }
             override fun allSettings() { closeSheet(); startActivity(Intent(this@MainActivity, CameraSettingsActivity::class.java)) }
             override fun close() { closeSheet() }
         }, caps, ::dp)

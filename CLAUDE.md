@@ -10,7 +10,7 @@ _Loaded automatically at the start of every session. Kept short on purpose. The 
 - **Colours:** app #000000 (true black bar) · accent #F5B33A
 - **Bottom bar:** Photo / Video / Scan / Pro (Pro only on phones that allow manual control)
 - **Built on:** Plenty Apps commons (Fossify Commons fork) and CameraX; zxing-cpp for codes, Tesseract for text
-- **Plenty Connect syncs:** Camera's settings only (`PlentySync.settingsSource()`). Photos and videos never leave the phone.
+- **Plenty Connect:** none. Removed in 0.3.1 (no sync, no internet permission). Settings move by Your data and phone-to-phone. Photos and videos never leave the phone.
 - **Where things are:**
   - main screen: `app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt` (the lock-screen camera is `SecureCameraActivity`, same screen)
   - settings sections: `CameraSettingsActivity.kt`

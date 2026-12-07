@@ -241,14 +241,12 @@
     <string name="cam_folder_usual">Use the usual folder</string>
     <string name="cam_folder_chosen">Chosen folder</string>
     <string name="cam_folder_note">Scanned PDFs go in Documents/Scans.</string>
-    <string name="cam_sync_settings">Camera settings</string>
-    <string name="cam_connect_note">Only Camera\'s settings sync. Photos and videos never leave this phone.</string>
     <string name="cam_add_place">Add where photos were taken</string>
     <string name="cam_add_place_info">Puts the place in each photo. Off by default. Camera never tracks you: it only looks when you take a photo.</string>
     <string name="cam_remove_place">Remove the place when sharing</string>
     <string name="cam_remove_place_info">Photos you share from Camera have the place taken out. The copy on your phone keeps it.</string>
     <string name="cam_privacy_title">Your photos stay here</string>
-    <string name="cam_privacy_note">Photos, videos and scans never leave this phone. Camera has no ads and doesn\'t track you. It only syncs its settings, and only if you turn on Plenty Connect.</string>
+    <string name="cam_privacy_note">Photos, videos and scans never leave this phone. Camera has no ads and doesn\'t track you. It has no accounts and sends nothing anywhere.</string>
     <string name="cam_why_camera">To show you the picture and take photos and video.</string>
     <string name="cam_why_microphone">To record sound with your videos.</string>
     <string name="cam_why_location">Only to put the place in a photo, if you turn that on.</string>

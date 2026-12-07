@@ -74,6 +74,10 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
     var ultraHdr = false
         private set
 
+    /** True when each picture also comes with a RAW (DNG) file. */
+    var rawActive = false
+        private set
+
     /** True when the video is being filmed in HDR (10-bit). */
     var hdrVideo = false
         private set
@@ -298,6 +302,13 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
                     if (formats.contains(ImageCapture.OUTPUT_FORMAT_JPEG_ULTRA_HDR)) { b.setOutputFormat(ImageCapture.OUTPUT_FORMAT_JPEG_ULTRA_HDR); ultraHdr = true }
                 } catch (_: Exception) {}
             }
+            rawActive = false
+            if (prefs.alsoRaw && !ultraHdr && Build.VERSION.SDK_INT >= 26 && !(withExtension && photoExtension != null)) {
+                try {
+                    val formats = ImageCapture.getImageCaptureCapabilities(p.getCameraInfo(selector())).supportedOutputFormats
+                    if (formats.contains(ImageCapture.OUTPUT_FORMAT_RAW_JPEG)) { b.setOutputFormat(ImageCapture.OUTPUT_FORMAT_RAW_JPEG); rawActive = true }
+                } catch (_: Exception) {}
+            }
             return b.build()
         }
 
@@ -419,16 +430,36 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
      * Takes one still picture into [file] (a plain JPEG in Camera's cache folder; the caller moves or processes it). [mirror]
      * flips a front-camera picture the way the screen showed it. [where] is added only if location is on and known.
      */
-    fun takePhoto(file: File, mirror: Boolean, where: Location?, result: PhotoResult) {
+    fun takePhoto(file: File, mirror: Boolean, where: Location?, result: PhotoResult, rawFile: File? = null) {
         val c = capture ?: return result.failed("no camera")
         val meta = ImageCapture.Metadata().apply {
             isReversedHorizontal = front && mirror
             if (where != null) location = where
         }
         val options = ImageCapture.OutputFileOptions.Builder(file).setMetadata(meta).build()
-        c.takePicture(options, worker, object : ImageCapture.OnImageSavedCallback {
-            override fun onImageSaved(output: ImageCapture.OutputFileResults) = result.saved()
-            override fun onError(e: ImageCaptureException) = result.failed(e.message ?: "")
+        if (!rawActive) {
+            c.takePicture(options, worker, object : ImageCapture.OnImageSavedCallback {
+                override fun onImageSaved(output: ImageCapture.OutputFileResults) = result.saved()
+                override fun onError(e: ImageCaptureException) = result.failed(e.message ?: "")
+            })
+            return
+        }
+        // RAW and JPEG together: the camera reports each file as it is saved, so it's done when both have been
+        val raw = rawFile ?: File(context.cacheDir, "dropraw_" + System.nanoTime() + ".dng")
+        val rawOptions = ImageCapture.OutputFileOptions.Builder(raw).build()
+        var saved = 0
+        var failed = false
+        c.takePicture(rawOptions, options, worker, object : ImageCapture.OnImageSavedCallback {
+            override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                synchronized(this) { saved++; if (saved < 2 || failed) return }
+                if (rawFile == null) raw.delete()
+                result.saved()
+            }
+            override fun onError(e: ImageCaptureException) {
+                synchronized(this) { if (failed) return; failed = true }
+                if (rawFile == null) raw.delete()
+                result.failed(e.message ?: "")
+            }
         })
     }
 

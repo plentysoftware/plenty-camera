@@ -13,13 +13,13 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Plenty Camera's application. Photos and videos never leave the phone and never go to Plenty Connect: it keeps
- * only Camera's settings (the shared settings-only sync). Your other phone, or a folder, gets the same settings.
+ * Plenty Camera's application. Photos and videos never leave the phone. Camera has no Plenty Connect sync: a new phone
+ * gets Camera's settings from Your data (a settings file) or phone-to-phone.
  */
 class CameraApp : org.fossify.commons.FossifyApp() {
     override fun onCreate() {
         super.onCreate()
-        // every setting with its default, so settings files, Move your data and phone sync give a new phone all of them
+        // every setting with its default, so settings files and Move your data give a new phone all of them
         PlentySettingsFile.addDefaults(PlentySettingsFile.MAIN_FILE, CameraPrefs.DEFAULTS)
         PlentySettingsRules.appTextRules = PlentySettingsRules.appTextRules + CameraPrefs.TEXTS
         // this phone's own: a folder, the time the model list was last looked at
@@ -33,8 +33,6 @@ class CameraApp : org.fossify.commons.FossifyApp() {
             PlentyPermissions.NEARBY to getString(R.string.cam_why_nearby),
             PlentyPermissions.STORAGE to getString(R.string.cam_why_storage),
         )
-        // Plenty Connect keeps only Camera's settings (never a photo or a video), and so does phone-to-phone and folder sync
-        org.plentysoftware.sync.PlentySync.register(this, org.plentysoftware.sync.PlentySync.settingsSource())
         // First open: the privacy promise is Camera's own
         org.plentysoftware.welcome.PlentyWelcome.privacyNote = getString(R.string.cam_privacy_title) to getString(R.string.cam_privacy_note)
         // The recycle bin: a deleted photo waits 30 days and goes back where it was
