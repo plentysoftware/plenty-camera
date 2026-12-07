@@ -648,7 +648,7 @@ open class MainActivity : CameraBaseActivity() {
     /** Opens the camera for the tab that's showing. */
     private fun bindCamera() {
         if (!started) return
-        engine.flash = captureFlash()
+        engine.setFlash(captureFlash())
         val analyser = if (tab == Tab.SCAN) scanner().analyser() else null
         engine.bind(if (tab == Tab.PRO && proVideo()) Tab.VIDEO else tab, prefs, analyser) { ok ->
             if (!ok) { toast(R.string.cam_cant_open); return@bind }
