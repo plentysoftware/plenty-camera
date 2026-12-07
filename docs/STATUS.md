@@ -21,6 +21,10 @@
 - Models page is empty until Heavy; Pro is brightness only
 - Formats beyond JPEG/MP4 (Ultra HDR, HEIC, AVIF, RAW, H.265)
 
+## Ecosystem (done)
+- In plenty-fdroid, the org profile, plentysoftware.org and plenty-apps (e566351). Camera moves to that commit in its next release.
+- Server side and other chats: see the handover doc.
+
 ## Next
 - 0.2.0: Medium processing, Night, Portrait, Pro controls, every photo and video format
 - 0.3.0: Heavy and Models, Astro, Long exposure, Panorama, Time-lapse, Slow motion, dual exposure, framing help
