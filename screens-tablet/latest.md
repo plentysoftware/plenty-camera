@@ -1,20 +1,15 @@
 # screens-tablet: success
 
-- commit: 6d3fc760af9d13e070ca9405bc79f574efedbf43
+- commit: 1e7d1857ce38a8507fd0802cb001d6cb5d164cf8
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47804623293
-- time: 2026-12-07T11:48:30Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47937568629
+- time: 2026-12-07T23:38:23Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Picture processing > About Never make me wait: opened a dialog
-- Settings > Picture processing > Keep the original too: changed something on the page
-- Settings > Picture processing > About Keep the original too: opened a dialog
-- Settings > Models: opened a new screen
-- Settings > Videos: opened a new screen
 - Settings > Videos > Frames per second, 30: opened a dialog
 - Settings > Videos > About Frames per second: opened a dialog
 - Settings > Videos > About Format: opened a dialog
@@ -69,21 +64,26 @@
 - Settings > Make it yours > About Spacing: **nothing happened**
 - Settings > Make it yours > Names under the tabs, Always: **nothing happened**
 - Settings > Make it yours > About Names under the tabs: opened a dialog
-- Settings > Accessibility: opened another app (com.android.chrome)
+- Settings > Accessibility: opened a new screen
+- Settings > Accessibility > Bold text: changed something on the page
+- Settings > Accessibility > About Bold text: opened a dialog
+- Settings > Accessibility > High contrast: changed something on the page
+- Settings > Accessibility > About High contrast: opened a dialog
+- Settings > Accessibility > Easier reading spacing: changed something on the page
+- Settings > Accessibility > About Easier reading spacing: opened a dialog
+- Settings > Accessibility > Show ticks on switches: changed something on the page
+- Settings > Accessibility > About Show ticks on switches: opened a dialog
+- Settings > Accessibility > Bigger buttons: changed something on the page
+- Settings > Accessibility > About Bigger buttons: opened a dialog
+- Settings > Accessibility > No swiping: changed something on the page
+- Settings > Accessibility > About No swiping: opened a dialog
+- Settings > Accessibility > Less motion: changed something on the page
+- Settings > Accessibility > About Less motion: opened a dialog
+- Settings > Accessibility > Messages stay longer: changed something on the page
+- Settings > Accessibility > About Messages stay longer: opened a dialog
+- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
 - Settings > Language and region: opened another app (com.android.chrome)
-- Settings > Format: opened a new screen
-- Settings > Format > Units, Region default: Imperial: opened a dialog
-- Settings > Format > About Units: opened a dialog
-- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
-- Settings > Format > About Temperature: opened a dialog
-- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
-- Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
-- Settings > Format > About Date format: opened a dialog
-- Settings > Format > Time format, Region default: 12-hour: opened a dialog
-- Settings > Format > About Time format: opened a dialog
-- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
-- Settings > Format > About First day of the week: opened a dialog
+- Settings > Format: opened another app (com.android.chrome)
 - Settings > Privacy and security: opened a new screen
 - Settings > Privacy and security > App lock, Off: opened a dialog
 - Settings > Privacy and security > About App lock: opened a dialog
@@ -93,13 +93,14 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.3.0 (2): changed something on the page
+- Settings > About > Version, 0.3.1 (3): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
@@ -107,7 +108,6 @@
 ## dark (true black)
 
 - Settings > Plenty Connect: opened a new screen
-- Settings > Other ways to sync: opened a new screen
 - Settings > Your data: opened a new screen
 - Settings > Recycle bin: opened a new screen
 - Settings > Photos: opened a new screen
@@ -120,14 +120,14 @@
 - Settings > Where photos are saved: opened a new screen
 - Settings > Permissions: opened a new screen
 - Settings > Make it yours: opened a new screen
-- Settings > Accessibility: opened another app (com.android.chrome)
+- Settings > Accessibility: opened a new screen
 - Settings > Language and region: opened another app (com.android.chrome)
-- Settings > Format: opened a new screen
+- Settings > Format: opened another app (com.android.chrome)
 - Settings > Privacy and security: opened a new screen
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
 
 ## The icon on the home screen
 
-2 problems
+3 problems
 ```
