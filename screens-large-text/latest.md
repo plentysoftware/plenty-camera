@@ -1,9 +1,9 @@
 # screens-large-text: success
 
-- commit: e9db44d7154e9da963d426ef365f2863ad05f2a8
+- commit: dadaf3e1fd22bc39de8cbc94e5d1b5d55bf2e6ec
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47747750913
-- time: 2026-12-07T05:04:39Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47748614779
+- time: 2026-12-07T05:08:26Z
 
 ## Errors
 ```
