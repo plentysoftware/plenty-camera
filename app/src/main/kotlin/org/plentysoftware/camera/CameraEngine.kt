@@ -61,6 +61,7 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
     var lensId: String? = null
 
     var flash = ImageCapture.FLASH_MODE_AUTO
+        private set
     var torch = false
         private set
 
