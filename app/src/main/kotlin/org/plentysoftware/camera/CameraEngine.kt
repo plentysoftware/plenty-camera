@@ -1,12 +1,16 @@
 package org.plentysoftware.camera
 
 import android.content.Context
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CaptureRequest
 import android.location.Location
 import android.util.Range
 import android.util.Size
 import android.view.OrientationEventListener
 import android.view.Surface
+import androidx.camera.camera2.interop.Camera2CameraControl
 import androidx.camera.camera2.interop.Camera2CameraInfo
+import androidx.camera.camera2.interop.CaptureRequestOptions
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraFilter
@@ -105,6 +109,34 @@ class CameraEngine(private val context: Context, private val owner: LifecycleOwn
     fun exposureIndex(): Int = camera?.cameraInfo?.exposureState?.exposureCompensationIndex ?: 0
 
     fun setExposure(index: Int) { camera?.cameraControl?.setExposureCompensationIndex(index) }
+
+    /** What the open camera allows for fixed exposure: the shortest and longest time (nanoseconds) and the lowest and highest ISO. Null when it can't. */
+    class ExposureLimits(val minNs: Long, val maxNs: Long, val minIso: Int, val maxIso: Int)
+
+    fun exposureLimits(): ExposureLimits? = try {
+        val info = Camera2CameraInfo.from(camera?.cameraInfo ?: return null)
+        val t = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE)
+        val iso = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE)
+        if (t == null || iso == null) null else ExposureLimits(t.lower, t.upper, iso.lower, iso.upper)
+    } catch (_: Throwable) { null }
+
+    /** Fixes the exposure time and ISO (and, for the night sky, the focus at infinity) until [clearManualExposure]. */
+    fun setManualExposure(ns: Long, iso: Int, focusInfinity: Boolean) {
+        val control = try { Camera2CameraControl.from(camera?.cameraControl ?: return) } catch (_: Throwable) { return }
+        val b = CaptureRequestOptions.Builder()
+            .setCaptureRequestOption(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF)
+            .setCaptureRequestOption(CaptureRequest.SENSOR_EXPOSURE_TIME, ns)
+            .setCaptureRequestOption(CaptureRequest.SENSOR_SENSITIVITY, iso)
+        if (focusInfinity) {
+            b.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+            b.setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, 0f)
+        }
+        try { control.setCaptureRequestOptions(b.build()) } catch (_: Throwable) {}
+    }
+
+    fun clearManualExposure() {
+        try { Camera2CameraControl.from(camera?.cameraControl ?: return).clearCaptureRequestOptions() } catch (_: Throwable) {}
+    }
 
     fun hasFlashUnit() = camera?.cameraInfo?.hasFlashUnit() == true
 
