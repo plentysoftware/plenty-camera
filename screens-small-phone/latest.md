@@ -1,9 +1,9 @@
 # screens-small-phone: success
 
-- commit: e92afacc381648f5e2f259394875a8c4e18d51dd
+- commit: 6d3fc760af9d13e070ca9405bc79f574efedbf43
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47749055894
-- time: 2026-12-07T05:53:27Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47804623293
+- time: 2026-12-07T11:45:55Z
 
 ## Errors
 ```
@@ -93,7 +93,7 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.1.0 (1): changed something on the page
+- Settings > About > Version, 0.3.0 (2): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
