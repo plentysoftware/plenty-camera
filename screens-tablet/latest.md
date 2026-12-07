@@ -1,9 +1,9 @@
 # screens-tablet: success
 
-- commit: dadaf3e1fd22bc39de8cbc94e5d1b5d55bf2e6ec
+- commit: e92afacc381648f5e2f259394875a8c4e18d51dd
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47748614779
-- time: 2026-12-07T05:04:07Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47749055894
+- time: 2026-12-07T05:48:46Z
 
 ## Errors
 ```
@@ -67,7 +67,7 @@
 - Settings > Make it yours > About Corners: opened a dialog
 - Settings > Make it yours > Spacing, Normal: opened another app (com.android.chrome)
 - Settings > Make it yours > About Spacing: **nothing happened**
-- Settings > Make it yours > Names under the tabs, Always: opened another app (com.android.chrome)
+- Settings > Make it yours > Names under the tabs, Always: **nothing happened**
 - Settings > Make it yours > About Names under the tabs: opened a dialog
 - Settings > Accessibility: opened another app (com.android.chrome)
 - Settings > Language and region: opened another app (com.android.chrome)
@@ -129,5 +129,5 @@
 
 ## The icon on the home screen
 
-1 problems
+2 problems
 ```
