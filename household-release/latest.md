@@ -1,15 +1,18 @@
 # household-release: cancelled
 
-- commit: e9db44d7154e9da963d426ef365f2863ad05f2a8
+- commit: dadaf3e1fd22bc39de8cbc94e5d1b5d55bf2e6ec
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47747750711
-- time: 2026-12-07T04:21:08Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47748614889
+- time: 2026-12-07T04:24:59Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :plenty-apps:commons:bundleLibRuntimeToJarRelease
+
+> Task :app:compileFossReleaseKotlin
 w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/CameraEngine.kt:45:8 Annotation 'androidx.camera.camera2.interop.ExperimentalCamera2Interop' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
 w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:788:48 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
 w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/plentysoftware/camera/MainActivity.kt:896:42 'fun announceForAccessibility(p0: CharSequence!): Unit' is deprecated. Deprecated in Java.
@@ -27,7 +30,7 @@ w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/
 > Task :app:packageFossRelease
 > Task :app:createFossReleaseApkListingFileRedirect
 > Task :app:assembleFossRelease
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796616843578.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796617295758.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/build/reports/problems/problems-report.html
 
@@ -37,7 +40,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 5m 22s
+BUILD SUCCESSFUL in 2m 54s
 69 actionable tasks: 69 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
@@ -58,20 +61,18 @@ Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradl
 
 > Task :app:preBuild UP-TO-DATE
 > Task :plenty-apps:commons:preBuild UP-TO-DATE
-> Task :app:preFossReleaseBuild UP-TO-DATE
 > Task :plenty-apps:commons:preReleaseBuild UP-TO-DATE
+> Task :app:preFossReleaseBuild UP-TO-DATE
 > Task :app:mergeFossReleaseJniLibFolders
 > Task :plenty-apps:commons:mergeReleaseJniLibFolders
 > Task :plenty-apps:commons:mergeReleaseNativeLibs NO-SOURCE
-> Task :plenty-apps:commons:dataBindingMergeDependencyArtifactsRelease
-> Task :plenty-apps:commons:generateReleaseResources
 > Task :plenty-apps:commons:copyReleaseJniLibsProjectOnly
+> Task :plenty-apps:commons:generateReleaseResources
 > Task :plenty-apps:commons:packageReleaseResources
 > Task :plenty-apps:commons:processReleaseNavigationResources
-> Task :app:checkFossReleaseDuplicateClasses
+> Task :plenty-apps:commons:dataBindingMergeDependencyArtifactsRelease
 > Task :plenty-apps:commons:prepareReleaseArtProfile
 > Task :plenty-apps:commons:javaPreCompileRelease
-> Task :plenty-apps:commons:writeReleaseAarMetadata
 > Task :plenty-apps:commons:extractDeepLinksRelease
 > Task :plenty-apps:commons:mapReleaseSourceSetPaths
 
@@ -84,30 +85,32 @@ Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradl
 	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:111 to replace other declarations but no other declaration present
 
 > Task :plenty-apps:commons:generateReleaseAssets UP-TO-DATE
-> Task :plenty-apps:commons:parseReleaseLocalResources
 > Task :plenty-apps:commons:mergeReleaseAssets
-> Task :app:dataBindingMergeDependencyArtifactsFossRelease
+> Task :plenty-apps:commons:parseReleaseLocalResources
+> Task :plenty-apps:commons:writeReleaseAarMetadata
+> Task :plenty-apps:commons:compileReleaseLibraryResources
+> Task :app:checkFossReleaseDuplicateClasses
+> Task :plenty-apps:commons:dataBindingGenBaseClassesRelease
+> Task :plenty-apps:commons:generateReleaseRFile
 > Task :app:mergeFossReleaseNativeLibs
-> Task :app:generateFossReleaseResources
+> Task :app:dataBindingMergeDependencyArtifactsFossRelease
 
 > Task :app:stripFossReleaseDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
 
-> Task :plenty-apps:commons:compileReleaseLibraryResources
-> Task :plenty-apps:commons:dataBindingGenBaseClassesRelease
-> Task :plenty-apps:commons:generateReleaseRFile
+> Task :app:generateFossReleaseResources
 > Task :app:extractFossReleaseNativeSymbolTables
-> Task :app:packageFossReleaseResources
 > Task :app:mergeFossReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:mergeFossReleaseResources
+> Task :app:packageFossReleaseResources
 > Task :app:processFossReleaseNavigationResources
-> Task :app:generateFossReleaseBuildConfig
-> Task :app:javaPreCompileFossRelease
 > Task :app:parseFossReleaseLocalResources
-> Task :app:mergeFossReleaseArtProfile
-> Task :app:dataBindingGenBaseClassesFossRelease
+> Task :app:generateFossReleaseBuildConfig
 > Task :app:generateFossReleaseRFile
+> Task :app:javaPreCompileFossRelease
+> Task :app:mergeFossReleaseArtProfile
+> Task :app:mergeFossReleaseResources
 > Task :app:checkFossReleaseAarMetadata
+> Task :app:dataBindingGenBaseClassesFossRelease
 > Task :app:mapFossReleaseSourceSetPaths
 > Task :app:compileFossReleaseNavigationResources
 > Task :app:createFossReleaseCompatibleScreenManifests
@@ -123,11 +126,8 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :app:generateFossReleaseAssets UP-TO-DATE
 > Task :app:mergeFossReleaseAssets
 > Task :app:compressFossReleaseAssets
+> Task :app:processFossReleaseManifestForPackage
 > Task :app:extractFossReleaseVersionControlInfo
 > Task :app:writeFossReleaseAppMetadata
 > Task :app:writeFossReleaseSigningConfigVersions
-> Task :app:processFossReleaseManifestForPackage
-> Task :app:processFossReleaseResources
-> Task :plenty-apps:commons:kspReleaseKotlin
-> Task :plenty-apps:commons:compileReleaseKotlin
 ```
