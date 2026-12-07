@@ -98,7 +98,6 @@ dependencies {
     implementation(libs.camera.view)
     implementation(libs.camera.video)
     implementation(libs.camera.extensions)
-    implementation(libs.opencv)
     implementation(libs.exifinterface)
     implementation(libs.zxing.cpp)
     implementation(libs.tesseract)
