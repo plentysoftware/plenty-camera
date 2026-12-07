@@ -28,7 +28,7 @@ class CodeKindsTest {
     }
 
     @Test fun wifiParsing() {
-        val w = CodeKinds.parseWifi("WIFI:T:WPA;S:My\;Home;P:pass\\\\word;H:true;;")!!
+        val w = CodeKinds.parseWifi("WIFI:T:WPA;S:My\\;Home;P:pass\\\\word;H:true;;")!!
         assertEquals("My;Home", w.name)
         assertEquals("pass\\word", w.password)
         assertEquals("WPA", w.security)
