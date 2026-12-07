@@ -7,7 +7,7 @@ app-build-targetSDK = "36"
 app-build-minimumSDK = "26"
 app-build-javaVersion = "VERSION_17"
 app-build-kotlinJVMTarget = "17"
-camerax = "1.4.2"
+camerax = "1.5.1"
 
 [libraries]
 fossify-commons = { module = "org.fossify:commons", version.ref = "commons" }

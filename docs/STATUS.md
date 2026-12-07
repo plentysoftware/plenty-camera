@@ -1,11 +1,15 @@
 # Plenty Camera status
 
-**Version:** 0.1.0 (beta) released; 0.3.0 ready on lens-and-modes.
+**Version:** 0.3.0 (beta) released; 0.3.1 on lens-and-modes.
 
 ## Released
 - 0.1.0 (beta): see the list below. Build, tests and screens checks (phone, tablet, dark) pass.
 
-## In this build (0.3.0, on branch lens-and-modes, checks pass)
+## In this build (0.3.1, on branch lens-and-modes)
+- Plenty Connect removed (sync, its settings page, and the INTERNET permission); settings still move by Your data and phone-to-phone
+- Ultra HDR photos, HDR video, RAW (DNG) beside each photo (CameraX 1.5.1)
+
+## In 0.3.0 (released)
 - Real lens buttons; hold and slide to zoom
 - Modes: Panorama, Portrait, Night (phone's own, when turned on), Astro, Long exposure, Time-lapse (+Walking), Slow motion
 - Medium and Heavy burst merge; full Pro (ISO, shutter, focus, white balance); HEIC saving
@@ -19,11 +23,11 @@
 - First-open privacy promise
 
 ## Held (waiting for go)
-- Take Plenty Connect out of Camera (settings are per phone; Your data and phone-to-phone cover moving). Waiting for Declan's go.
+- Nothing.
 
 ## Not built yet
-- Ultra HDR, RAW/DNG, AVIF, H.265, AV1, HDR video
-- AI parts of Heavy, Plenty Night and Depth Portrait models (Models page still empty; needs F-Droid-safe model research)
+- AVIF, AV1, a separate SDR H.265 setting (CameraX can't pick it; HDR video records H.265)
+- AI parts of Heavy, Plenty Night and Depth Portrait models (Models page still empty)
 - Dual exposure, framing help, palm timer
 - Walking time-lapse has no stabilising; slow-motion preview untested on a phone
 

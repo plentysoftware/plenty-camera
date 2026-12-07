@@ -6,7 +6,6 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import org.fossify.commons.extensions.toast
-import org.plentysoftware.settings.ConnectPage
 import org.plentysoftware.settings.PlentySettingsScreen
 import org.plentysoftware.settings.SettingsPage
 import org.plentysoftware.settings.SettingsRow
@@ -58,13 +57,6 @@ class CameraSettingsActivity : CameraBaseActivity() {
         BUTTONS -> buttons()
         OPENING -> opening()
         SAVED -> saved()
-        ConnectPage.ID -> ConnectPage.page(
-            activity = this,
-            kinds = listOf("settings" to s(R.string.cam_sync_settings)),
-            syncNow = { screen.draw() },
-            redraw = { screen.draw() },
-            note = s(R.string.cam_connect_note),
-        )
         SharedPages.PRIVACY -> SharedPages.privacy(this, { screen.draw() }, more = listOf(
             SettingsSection(
                 s(R.string.cam_section_pictures), listOf(
@@ -108,6 +100,7 @@ class CameraSettingsActivity : CameraBaseActivity() {
                 whatsNewUrl = "$REPO/releases",
                 credits = listOf(
                     "CameraX (Apache 2.0)" to "https://developer.android.com/jetpack/androidx/releases/camera",
+                    "AndroidX HeifWriter (Apache 2.0)" to "https://developer.android.com/jetpack/androidx/releases/heifwriter",
                     "zxing-cpp (Apache 2.0)" to "https://github.com/zxing-cpp/zxing-cpp",
                     "Tesseract (Apache 2.0)" to "https://github.com/tesseract-ocr/tesseract",
                     "Tesseract4Android (Apache 2.0)" to "https://github.com/adaptech-cz/Tesseract4Android",

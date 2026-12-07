@@ -1,11 +1,8 @@
-Plenty Camera 0.3.0 (beta).
+Plenty Camera 0.3.1 (beta).
 
-- Lens buttons show only the lenses your phone really has. Hold a lens button and slide to zoom smoothly
-- New mode strip: Panorama, Portrait, Photo, Night, Astro and Long exposure; Slow motion, Video and Time-lapse (with a Walking speed-up)
-- Panorama stitches on your phone, with no outside library
-- Astro and Long exposure stack frames; Time-lapse speed follows real time
-- Slow motion records at your phone's high frame rate and slows it down without re-encoding
-- Medium and Heavy processing merge a quick burst for less grain, with no ghosts from things that moved
-- Pro: brightness, ISO, shutter, focus and white balance, only where your phone allows
-- Save pictures as HEIC (Android 9 and newer); JPEG stays the default
-- Still to come: Ultra HDR, RAW, AVIF, H.265, AI night and depth portrait models, dual exposure, framing help and the palm timer
+- Plenty Connect is gone from Camera. There is no sync and Camera no longer asks for internet access at all. To move Camera's settings to a new phone, use Your data (a settings file) or phone-to-phone
+- Ultra HDR photos on phones that support them (Photos settings, Format)
+- HDR video on phones that can film in 10-bit HDR (Videos settings)
+- RAW: turn on RAW in quick settings and each photo is saved with a matching .dng file, on phones that support it
+- Everything in 0.3.0: real lens buttons, hold and slide to zoom, Panorama, Astro, Long exposure, Time-lapse, Slow motion, full Pro, Medium and Heavy burst merge, HEIC
+- Still to come: AVIF, AI night and depth portrait models, dual exposure, framing help and the palm timer
