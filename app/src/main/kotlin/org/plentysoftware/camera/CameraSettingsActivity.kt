@@ -95,6 +95,7 @@ class CameraSettingsActivity : CameraBaseActivity() {
                 ),
             ),
             notifications = false,
+            connect = false,
             about = SharedPages.AboutInfo(
                 sourceUrl = REPO,
                 whatsNewUrl = "$REPO/releases",
