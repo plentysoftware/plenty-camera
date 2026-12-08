@@ -1,9 +1,9 @@
 # household: success
 
-- commit: 1e7d1857ce38a8507fd0802cb001d6cb5d164cf8
+- commit: 586e21de4671bfb08da501a0820a16fd12c72126
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47937568794
-- time: 2026-12-08T00:05:22Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47983443192
+- time: 2026-12-08T04:52:29Z
 
 ## Errors
 ```
@@ -85,7 +85,7 @@
 - Settings > Language and region > Format > About Temperature: opened a dialog
 - Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Language and region > Format > About Currency: opened a dialog
-- Settings > Language and region > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/08/2026: opened a dialog
 - Settings > Language and region > Format > About Date format: opened a dialog
 - Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Language and region > Format > About Time format: opened a dialog
@@ -98,7 +98,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -113,7 +113,7 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.3.1 (3): changed something on the page
+- Settings > About > Version, 0.3.2 (4): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
@@ -127,7 +127,7 @@
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:ni78CRG5rXmKXm8iP9lYGPs39KpRcmoTscza354IN4TOyCgJrCYMcatJVaToBX079wG8MAbZ", "dev_LDbhIPkM.", "on", null]], "records": {}}
-- uninstalled and installed again: {"devices": [["s1:ni78CRG5rXmKXm8iP9lYGPs39KpRcmoTscza354IN4TOyCgJrCYMcatJVaToBX079wG8MAbZ", "dev_LDbhIPkM.", "removed", "dev_UjJ7u1FIAvGn"], ["s1:ni78CRG5rXmKXm8iP9lYGPs39KpRcmoTscza354IN4TOyCgJrCYMcatJVaToBX079wG8MAbZ", "dev_UjJ7u1FI.", "on", null]], "records": {}}
-2 problems
+- first install, after the Plenty Connect app: {"devices": [["s1:JaLsbUj5hi40kaVAIbCfOi0HTnYu8hVJnrsl9Ua_mO8R7unASLJG1a2fnzk0d-vDjgur5fPw", "dev_5QVBU5pi.", "on", null]], "records": {}}
+- uninstalled and installed again: {"devices": [["s1:JaLsbUj5hi40kaVAIbCfOi0HTnYu8hVJnrsl9Ua_mO8R7unASLJG1a2fnzk0d-vDjgur5fPw", "dev_5QVBU5pi.", "removed", "dev__qODZ3iHJEi7"], ["s1:JaLsbUj5hi40kaVAIbCfOi0HTnYu8hVJnrsl9Ua_mO8R7unASLJG1a2fnzk0d-vDjgur5fPw", "dev__qODZ3iH.", "on", null]], "records": {}}
+1 problems
 ```
