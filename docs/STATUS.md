@@ -1,11 +1,14 @@
 # Plenty Camera status
 
-**Version:** 0.3.0 (beta) released; 0.3.1 on lens-and-modes.
+**Version:** 0.3.1 (beta) released. 0.3.2 next: no Plenty Connect row in Settings.
+
+## 0.3.2 (in progress)
+- Settings no longer offers a Plenty Connect row (`connect = false`), since Camera has no sync.
 
 ## Released
 - 0.1.0 (beta): see the list below. Build, tests and screens checks (phone, tablet, dark) pass.
 
-## In this build (0.3.1, on branch lens-and-modes)
+## In 0.3.1 (released)
 - Plenty Connect removed (sync, its settings page, and the INTERNET permission); settings still move by Your data and phone-to-phone
 - Ultra HDR photos, HDR video, RAW (DNG) beside each photo (CameraX 1.5.1)
 
