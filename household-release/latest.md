@@ -1,9 +1,9 @@
 # household-release: success
 
-- commit: 6d3fc760af9d13e070ca9405bc79f574efedbf43
+- commit: 1e7d1857ce38a8507fd0802cb001d6cb5d164cf8
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47804623443
-- time: 2026-12-07T11:50:12Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47937568794
+- time: 2026-12-08T00:13:15Z
 
 ## Errors
 ```
@@ -85,7 +85,7 @@
 - Settings > Language and region > Format > About Temperature: opened a dialog
 - Settings > Language and region > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Language and region > Format > About Currency: opened a dialog
-- Settings > Language and region > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Language and region > Format > Date format, Region default: 12/08/2026: opened a dialog
 - Settings > Language and region > Format > About Date format: opened a dialog
 - Settings > Language and region > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Language and region > Format > About Time format: opened a dialog
@@ -98,7 +98,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -113,21 +113,21 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.3.0 (2): changed something on the page
+- Settings > About > Version, 0.3.1 (3): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:7PmkGJSzKp59da4MQKclycET_Em6EmH35gK0TICLKazH4xcbwEmLo-N9UQfwRunyHbH2edmQ", "dev_F7Id3jxP.", "on", null]], "records": {}}
-- uninstalled and installed again: {"devices": [["s1:7PmkGJSzKp59da4MQKclycET_Em6EmH35gK0TICLKazH4xcbwEmLo-N9UQfwRunyHbH2edmQ", "dev_F7Id3jxP.", "removed", "dev_Kt1cKz6lN2hY"], ["s1:7PmkGJSzKp59da4MQKclycET_Em6EmH35gK0TICLKazH4xcbwEmLo-N9UQfwRunyHbH2edmQ", "dev_Kt1cKz6l.", "on", null]], "records": {}}
-- left and joined again: {"devices": [["s1:7PmkGJSzKp59da4MQKclycET_Em6EmH35gK0TICLKazH4xcbwEmLo-N9UQfwRunyHbH2edmQ", "dev_F7Id3jxP.", "removed", "dev_Kt1cKz6lN2hY"], ["s1:7PmkGJSzKp59da4MQKclycET_Em6EmH35gK0TICLKazH4xcbwEmLo-N9UQfwRunyHbH2edmQ", "dev_Kt1cKz6l.", "on", null]], "records": {}}
-1 problems
+- first install, after the Plenty Connect app: {"devices": [["s1:2Jlgpjqqxeh4UdfVxfqw3YvZ2TFeQd23ynj6PwuG_Kji7dBWVs5NyVYMaBLqEet13iduZEk4", "dev_PUlI2wFX.", "on", null]], "records": {}}
+- uninstalled and installed again: {"devices": [["s1:2Jlgpjqqxeh4UdfVxfqw3YvZ2TFeQd23ynj6PwuG_Kji7dBWVs5NyVYMaBLqEet13iduZEk4", "dev_PUlI2wFX.", "removed", "dev_JgWcyKW7pgu5"], ["s1:2Jlgpjqqxeh4UdfVxfqw3YvZ2TFeQd23ynj6PwuG_Kji7dBWVs5NyVYMaBLqEet13iduZEk4", "dev_JgWcyKW7.", "on", null]], "records": {}}
+2 problems
 ```
