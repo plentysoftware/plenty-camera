@@ -1,25 +1,15 @@
 # screens-tablet: success
 
-- commit: 1e7d1857ce38a8507fd0802cb001d6cb5d164cf8
+- commit: 586e21de4671bfb08da501a0820a16fd12c72126
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47937568629
-- time: 2026-12-07T23:38:23Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47983443138
+- time: 2026-12-08T04:44:35Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Videos > Frames per second, 30: opened a dialog
-- Settings > Videos > About Frames per second: opened a dialog
-- Settings > Videos > About Format: opened a dialog
-- Settings > Videos > About Why are some options missing?: opened a dialog
-- Settings > Scanning: opened a new screen
-- Settings > Scanning > Start Scan in, Auto: opened a dialog
-- Settings > Scanning > About Start Scan in: opened a dialog
-- Settings > Scanning > Open safe links straight away: changed something on the page
-- Settings > Scanning > About Open safe links straight away: opened a dialog
-- Settings > Buttons and gestures: opened a new screen
 - Settings > Buttons and gestures > Volume buttons, Shutter: opened a dialog
 - Settings > Buttons and gestures > About Volume buttons: opened a dialog
 - Settings > Buttons and gestures > Bluetooth shutter buttons: changed something on the page
@@ -82,18 +72,29 @@
 - Settings > Accessibility > Messages stay longer: changed something on the page
 - Settings > Accessibility > About Messages stay longer: opened a dialog
 - Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
-- Settings > Language and region: opened another app (com.android.chrome)
-- Settings > Format: opened another app (com.android.chrome)
-- Settings > Privacy and security: opened a new screen
-- Settings > Privacy and security > App lock, Off: opened a dialog
-- Settings > Privacy and security > About App lock: opened a dialog
-- Settings > Privacy and security > Hide from screenshots: changed something on the page
-- Settings > Privacy and security > About Hide from screenshots: opened a dialog
-- Settings > Privacy and security > Add where photos were taken: changed something on the page
-- Settings > Privacy and security > About Add where photos were taken: opened a dialog
+- Settings > Language and region: opened a new screen
+- Settings > Language and region > Language, English: opened a dialog
+- Settings > Language and region > About Language: opened a dialog
+- Settings > Language and region > Region, As the phone: United States: opened a dialog
+- Settings > Language and region > About Region: opened a dialog
+- Settings > Language and region > Format: opened a new screen
+- Settings > Format: opened a new screen
+- Settings > Format > Units, Region default: Imperial: opened a dialog
+- Settings > Format > About Units: opened a dialog
+- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
+- Settings > Format > About Temperature: opened a dialog
+- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
+- Settings > Format > About Currency: opened a dialog
+- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
+- Settings > Format > About Date format: opened a dialog
+- Settings > Format > Time format, Region default: 12-hour: opened a dialog
+- Settings > Format > About Time format: opened a dialog
+- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
+- Settings > Format > About First day of the week: opened a dialog
+- Settings > Privacy and security: opened another app (com.android.chrome)
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.3.1 (3): changed something on the page
+- Settings > About > Version, 0.3.2 (4): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
@@ -107,7 +108,6 @@
 
 ## dark (true black)
 
-- Settings > Plenty Connect: opened a new screen
 - Settings > Your data: opened a new screen
 - Settings > Recycle bin: opened a new screen
 - Settings > Photos: opened a new screen
@@ -121,13 +121,13 @@
 - Settings > Permissions: opened a new screen
 - Settings > Make it yours: opened a new screen
 - Settings > Accessibility: opened a new screen
-- Settings > Language and region: opened another app (com.android.chrome)
-- Settings > Format: opened another app (com.android.chrome)
-- Settings > Privacy and security: opened a new screen
+- Settings > Language and region: opened a new screen
+- Settings > Format: opened a new screen
+- Settings > Privacy and security: opened another app (com.android.chrome)
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
 
 ## The icon on the home screen
 
-3 problems
+2 problems
 ```
