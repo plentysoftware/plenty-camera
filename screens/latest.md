@@ -1,15 +1,16 @@
 # screens: success
 
-- commit: 1e7d1857ce38a8507fd0802cb001d6cb5d164cf8
+- commit: 586e21de4671bfb08da501a0820a16fd12c72126
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47937568629
-- time: 2026-12-07T23:45:23Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47983443138
+- time: 2026-12-08T04:57:26Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+- Settings > When Camera opens: opened a new screen
 - Settings > When Camera opens > Remember quick settings: changed something on the page
 - Settings > When Camera opens > About Remember quick settings: opened a dialog
 - Settings > When Camera opens > Remember the last tab: changed something on the page
@@ -78,7 +79,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/07/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -93,7 +94,7 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.3.1 (3): changed something on the page
+- Settings > About > Version, 0.3.2 (4): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
@@ -107,7 +108,6 @@
 
 ## dark (true black)
 
-- Settings > Plenty Connect: opened a new screen
 - Settings > Your data: opened a new screen
 - Settings > Recycle bin: opened a new screen
 - Settings > Photos: opened a new screen
@@ -129,5 +129,5 @@
 
 ## The icon on the home screen
 
-1 problems
+0 problems
 ```
