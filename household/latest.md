@@ -1,9 +1,9 @@
 # household: success
 
-- commit: 6d3fc760af9d13e070ca9405bc79f574efedbf43
+- commit: 1e7d1857ce38a8507fd0802cb001d6cb5d164cf8
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47804623443
-- time: 2026-12-07T11:50:42Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47937568794
+- time: 2026-12-08T00:05:22Z
 
 ## Errors
 ```
@@ -113,21 +113,21 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.3.0 (2): changed something on the page
+- Settings > About > Version, 0.3.1 (3): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
 - Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 
 ## Scenarios (checked on the server)
 
-- first install, after the Plenty Connect app: {"devices": [["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_NAxouC7d.", "on", null]], "records": {}}
-- uninstalled and installed again: {"devices": [["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_NAxouC7d.", "removed", "dev_VF2FNq7o5bfN"], ["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_VF2FNq7o.", "on", null]], "records": {}}
-- left and joined again: {"devices": [["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_NAxouC7d.", "removed", "dev_VF2FNq7o5bfN"], ["s1:TNvuKbOZQIP8gtextIy3n6iOzlT5G7CZMbqvqKX9tBdUbBi-aH6GH16B_1yo-eFku2WMXlvX", "dev_VF2FNq7o.", "on", null]], "records": {}}
-1 problems
+- first install, after the Plenty Connect app: {"devices": [["s1:ni78CRG5rXmKXm8iP9lYGPs39KpRcmoTscza354IN4TOyCgJrCYMcatJVaToBX079wG8MAbZ", "dev_LDbhIPkM.", "on", null]], "records": {}}
+- uninstalled and installed again: {"devices": [["s1:ni78CRG5rXmKXm8iP9lYGPs39KpRcmoTscza354IN4TOyCgJrCYMcatJVaToBX079wG8MAbZ", "dev_LDbhIPkM.", "removed", "dev_UjJ7u1FIAvGn"], ["s1:ni78CRG5rXmKXm8iP9lYGPs39KpRcmoTscza354IN4TOyCgJrCYMcatJVaToBX079wG8MAbZ", "dev_UjJ7u1FI.", "on", null]], "records": {}}
+2 problems
 ```
