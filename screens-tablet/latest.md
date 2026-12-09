@@ -1,17 +1,15 @@
 # screens-tablet: success
 
-- commit: 586e21de4671bfb08da501a0820a16fd12c72126
+- commit: a05954a058583f3225366d7b18fcb36d3741e58d
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47983443138
-- time: 2026-12-08T04:44:35Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/48279863100
+- time: 2026-12-09T12:30:15Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > Buttons and gestures > Volume buttons, Shutter: opened a dialog
-- Settings > Buttons and gestures > About Volume buttons: opened a dialog
 - Settings > Buttons and gestures > Bluetooth shutter buttons: changed something on the page
 - Settings > Buttons and gestures > About Bluetooth shutter buttons: opened a dialog
 - Settings > Buttons and gestures > Hold the shutter for a burst: changed something on the page
@@ -52,7 +50,7 @@
 - Settings > Make it yours > About Corners: opened a dialog
 - Settings > Make it yours > Spacing, Normal: opened another app (com.android.chrome)
 - Settings > Make it yours > About Spacing: **nothing happened**
-- Settings > Make it yours > Names under the tabs, Always: **nothing happened**
+- Settings > Make it yours > Names under the tabs, Always: opened another app (com.android.chrome)
 - Settings > Make it yours > About Names under the tabs: opened a dialog
 - Settings > Accessibility: opened a new screen
 - Settings > Accessibility > Bold text: changed something on the page
@@ -85,7 +83,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -94,9 +92,11 @@
 - Settings > Privacy and security: opened another app (com.android.chrome)
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.3.2 (4): changed something on the page
+- Settings > About > Version, 0.3.3 (5): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
+- Settings > About > Privacy: opened another app (com.android.chrome)
+- Settings > About > About Privacy: opened a dialog
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
@@ -129,5 +129,5 @@
 
 ## The icon on the home screen
 
-2 problems
+1 problems
 ```
