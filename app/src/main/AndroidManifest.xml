@@ -151,5 +151,21 @@
             </intent-filter>
         </service>
 
+        <!-- Plenty Camera has no Plenty Connect (0.3.1): no join links from a server's QR code, nothing for other Plenty
+             apps to ask (join once), and the Plenty Connect app can't hand it a code. Pair once stays: settings move
+             phone to phone. -->
+        <activity
+            android:name="org.plentysoftware.connect.ConnectJoinActivity"
+            android:exported="false"
+            tools:replace="android:exported">
+            <intent-filter tools:node="removeAll" />
+        </activity>
+        <activity
+            android:name="org.plentysoftware.connect.ConnectAutoJoinActivity"
+            tools:node="remove" />
+        <provider
+            android:name="org.plentysoftware.connect.ConnectFamilyProvider"
+            android:authorities="${applicationId}.plentyconnect"
+            tools:node="remove" />
     </application>
 </manifest>
