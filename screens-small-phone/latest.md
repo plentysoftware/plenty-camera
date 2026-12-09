@@ -1,17 +1,15 @@
 # screens-small-phone: success
 
-- commit: 586e21de4671bfb08da501a0820a16fd12c72126
+- commit: a05954a058583f3225366d7b18fcb36d3741e58d
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/47983443138
-- time: 2026-12-08T04:50:53Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/48279863100
+- time: 2026-12-09T12:41:23Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > When Camera opens: opened a new screen
-- Settings > When Camera opens > Remember quick settings: changed something on the page
 - Settings > When Camera opens > About Remember quick settings: opened a dialog
 - Settings > When Camera opens > Remember the last tab: changed something on the page
 - Settings > When Camera opens > About Remember the last tab: opened a dialog
@@ -79,7 +77,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -94,13 +92,15 @@
 - Settings > Privacy and security > About Add where photos were taken: opened a dialog
 - Settings > Help: opened another app (com.android.chrome)
 - Settings > About: opened a new screen
-- Settings > About > Version, 0.3.2 (4): changed something on the page
+- Settings > About > Version, 0.3.3 (5): changed something on the page
 - Settings > About > About Version: opened a dialog
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
-- Settings > About > What's new: opened a web page in the browser
+- Settings > About > Privacy: opened another app (com.android.chrome)
+- Settings > About > About Privacy: opened a dialog
+- Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
-- Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > CameraX (Apache 2.0): opened a web page in the browser
 - Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
