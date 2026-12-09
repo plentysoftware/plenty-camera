@@ -559,10 +559,10 @@ Settings > Format > About Currency
 
 - Settings > Format > About Currency: opened a dialog
 
-![Settings > Format > Date format, Region default: 12/08/2026](shots/111-settings-format-date-format-region-default-12-08-2026.png)  
-Settings > Format > Date format, Region default: 12/08/2026
+![Settings > Format > Date format, Region default: 12/09/2026](shots/111-settings-format-date-format-region-default-12-09-2026.png)  
+Settings > Format > Date format, Region default: 12/09/2026
 
-- Settings > Format > Date format, Region default: 12/08/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
 
 ![Settings > Format > About Date format](shots/112-settings-format-about-date-format.png)  
 Settings > Format > About Date format
@@ -631,10 +631,10 @@ Settings > About
 
 - Settings > About: opened a new screen
 
-- Settings > About > Version, 0.3.2 (4): changed something on the page
+- Settings > About > Version, 0.3.3 (5): changed something on the page
 
-![Settings > About > Version, 0.3.2 (4) (changed)](shots/125-settings-about-version-0-3-2-4-changed.png)  
-Settings > About > Version, 0.3.2 (4) (changed)
+![Settings > About > Version, 0.3.3 (5) (changed)](shots/125-settings-about-version-0-3-3-5-changed.png)  
+Settings > About > Version, 0.3.3 (5) (changed)
 
 ![Settings > About > About Version](shots/126-settings-about-about-version.png)  
 Settings > About > About Version
@@ -643,18 +643,25 @@ Settings > About > About Version
 
 - Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
 
+- Settings > About > Privacy: opened another app (com.android.chrome)
+
+![Settings > About > About Privacy](shots/127-settings-about-about-privacy.png)  
+Settings > About > About Privacy
+
+- Settings > About > About Privacy: opened a dialog
+
 - Settings > About > What's new: opened another app (com.android.chrome)
 
 - Settings > About > Fossify: opened another app (com.android.chrome)
 
-![Settings > About > About Fossify](shots/127-settings-about-about-fossify.png)  
+![Settings > About > About Fossify](shots/128-settings-about-about-fossify.png)  
 Settings > About > About Fossify
 
 - Settings > About > About Fossify: opened a dialog
 
 - Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
 
-- Settings > About > AndroidX HeifWriter (Apache 2.0): opened a web page in the browser
+- Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
 
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 
@@ -666,116 +673,116 @@ Settings > About > About Fossify
 ## dark (true black)
 
 
-![dark (true black): first open 1](shots/128-dark-true-black-first-open-1.png)  
+![dark (true black): first open 1](shots/129-dark-true-black-first-open-1.png)  
 dark (true black): first open 1
 
-![dark (true black): first open 2](shots/129-dark-true-black-first-open-2.png)  
+![dark (true black): first open 2](shots/130-dark-true-black-first-open-2.png)  
 dark (true black): first open 2
 
-![dark (true black): first open 3](shots/130-dark-true-black-first-open-3.png)  
+![dark (true black): first open 3](shots/131-dark-true-black-first-open-3.png)  
 dark (true black): first open 3
 
-![dark (true black): first open 4](shots/131-dark-true-black-first-open-4.png)  
+![dark (true black): first open 4](shots/132-dark-true-black-first-open-4.png)  
 dark (true black): first open 4
 
-![dark (true black): main screen](shots/132-dark-true-black-main-screen.png)  
+![dark (true black): main screen](shots/133-dark-true-black-main-screen.png)  
 dark (true black): main screen
 
-![dark (true black): tab Photo, tab 1 of 3](shots/133-dark-true-black-tab-photo-tab-1-of-3.png)  
+![dark (true black): tab Photo, tab 1 of 3](shots/134-dark-true-black-tab-photo-tab-1-of-3.png)  
 dark (true black): tab Photo, tab 1 of 3
 
-![dark (true black): tab Video, tab 2 of 3](shots/134-dark-true-black-tab-video-tab-2-of-3.png)  
+![dark (true black): tab Video, tab 2 of 3](shots/135-dark-true-black-tab-video-tab-2-of-3.png)  
 dark (true black): tab Video, tab 2 of 3
 
-![dark (true black): tab Scan, tab 3 of 3](shots/135-dark-true-black-tab-scan-tab-3-of-3.png)  
+![dark (true black): tab Scan, tab 3 of 3](shots/136-dark-true-black-tab-scan-tab-3-of-3.png)  
 dark (true black): tab Scan, tab 3 of 3
 
-![dark (true black): settings](shots/136-dark-true-black-settings.png)  
+![dark (true black): settings](shots/137-dark-true-black-settings.png)  
 dark (true black): settings
 
-![Settings > Your data](shots/137-settings-your-data.png)  
+![Settings > Your data](shots/138-settings-your-data.png)  
 Settings > Your data
 
 - Settings > Your data: opened a new screen
 
-![Settings > Recycle bin](shots/138-settings-recycle-bin.png)  
+![Settings > Recycle bin](shots/139-settings-recycle-bin.png)  
 Settings > Recycle bin
 
 - Settings > Recycle bin: opened a new screen
 
-![Settings > Photos](shots/139-settings-photos.png)  
+![Settings > Photos](shots/140-settings-photos.png)  
 Settings > Photos
 
 - Settings > Photos: opened a new screen
 
-![Settings > Picture processing](shots/140-settings-picture-processing.png)  
+![Settings > Picture processing](shots/141-settings-picture-processing.png)  
 Settings > Picture processing
 
 - Settings > Picture processing: opened a new screen
 
-![Settings > Models](shots/141-settings-models.png)  
+![Settings > Models](shots/142-settings-models.png)  
 Settings > Models
 
 - Settings > Models: opened a new screen
 
-![Settings > Videos](shots/142-settings-videos.png)  
+![Settings > Videos](shots/143-settings-videos.png)  
 Settings > Videos
 
 - Settings > Videos: opened a new screen
 
-![Settings > Scanning](shots/143-settings-scanning.png)  
+![Settings > Scanning](shots/144-settings-scanning.png)  
 Settings > Scanning
 
 - Settings > Scanning: opened a new screen
 
-![Settings > Buttons and gestures](shots/144-settings-buttons-and-gestures.png)  
+![Settings > Buttons and gestures](shots/145-settings-buttons-and-gestures.png)  
 Settings > Buttons and gestures
 
 - Settings > Buttons and gestures: opened a new screen
 
-![Settings > When Camera opens](shots/145-settings-when-camera-opens.png)  
+![Settings > When Camera opens](shots/146-settings-when-camera-opens.png)  
 Settings > When Camera opens
 
 - Settings > When Camera opens: opened a new screen
 
-![Settings > Where photos are saved](shots/146-settings-where-photos-are-saved.png)  
+![Settings > Where photos are saved](shots/147-settings-where-photos-are-saved.png)  
 Settings > Where photos are saved
 
 - Settings > Where photos are saved: opened a new screen
 
-![Settings > Permissions](shots/147-settings-permissions.png)  
+![Settings > Permissions](shots/148-settings-permissions.png)  
 Settings > Permissions
 
 - Settings > Permissions: opened a new screen
 
-![Settings > Make it yours](shots/148-settings-make-it-yours.png)  
+![Settings > Make it yours](shots/149-settings-make-it-yours.png)  
 Settings > Make it yours
 
 - Settings > Make it yours: opened a new screen
 
-![Settings > Accessibility](shots/149-settings-accessibility.png)  
+![Settings > Accessibility](shots/150-settings-accessibility.png)  
 Settings > Accessibility
 
 - Settings > Accessibility: opened a new screen
 
-![Settings > Language and region](shots/150-settings-language-and-region.png)  
+![Settings > Language and region](shots/151-settings-language-and-region.png)  
 Settings > Language and region
 
 - Settings > Language and region: opened a new screen
 
-![Settings > Format](shots/151-settings-format.png)  
+![Settings > Format](shots/152-settings-format.png)  
 Settings > Format
 
 - Settings > Format: opened a new screen
 
-![Settings > Privacy and security](shots/152-settings-privacy-and-security.png)  
+![Settings > Privacy and security](shots/153-settings-privacy-and-security.png)  
 Settings > Privacy and security
 
 - Settings > Privacy and security: opened a new screen
 
 - Settings > Help: opened another app (com.android.chrome)
 
-![Settings > About](shots/153-settings-about.png)  
+![Settings > About](shots/154-settings-about.png)  
 Settings > About
 
 - Settings > About: opened a new screen
@@ -784,5 +791,5 @@ Settings > About
 ## The icon on the home screen
 
 
-![app drawer](shots/154-app-drawer.png)  
+![app drawer](shots/155-app-drawer.png)  
 app drawer
