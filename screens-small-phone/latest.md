@@ -1,9 +1,9 @@
 # screens-small-phone: success
 
-- commit: a05954a058583f3225366d7b18fcb36d3741e58d
+- commit: eb4e4addca04516b7325ebc3c982e5d854b10856
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/48279863100
-- time: 2026-12-09T12:41:23Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49176159868
+- time: 2026-12-14T04:13:57Z
 
 ## Errors
 ```
@@ -77,7 +77,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -100,7 +100,7 @@
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
-- Settings > About > CameraX (Apache 2.0): opened a web page in the browser
+- Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
