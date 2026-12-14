@@ -1,9 +1,9 @@
 # screens-tablet: success
 
-- commit: a05954a058583f3225366d7b18fcb36d3741e58d
+- commit: eb4e4addca04516b7325ebc3c982e5d854b10856
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/48279863100
-- time: 2026-12-09T12:30:15Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49176159868
+- time: 2026-12-14T04:47:02Z
 
 ## Errors
 ```
@@ -50,7 +50,7 @@
 - Settings > Make it yours > About Corners: opened a dialog
 - Settings > Make it yours > Spacing, Normal: opened another app (com.android.chrome)
 - Settings > Make it yours > About Spacing: **nothing happened**
-- Settings > Make it yours > Names under the tabs, Always: opened another app (com.android.chrome)
+- Settings > Make it yours > Names under the tabs, Always: **nothing happened**
 - Settings > Make it yours > About Names under the tabs: opened a dialog
 - Settings > Accessibility: opened a new screen
 - Settings > Accessibility > Bold text: changed something on the page
@@ -83,7 +83,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -129,5 +129,5 @@
 
 ## The icon on the home screen
 
-1 problems
+2 problems
 ```
