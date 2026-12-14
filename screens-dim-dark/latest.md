@@ -1,9 +1,9 @@
 # screens-dim-dark: success
 
-- commit: a05954a058583f3225366d7b18fcb36d3741e58d
+- commit: eb4e4addca04516b7325ebc3c982e5d854b10856
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/48279863100
-- time: 2026-12-09T12:06:30Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49176159868
+- time: 2026-12-14T04:34:52Z
 
 ## Errors
 ```
@@ -91,7 +91,7 @@ w: file:///home/runner/work/plenty-camera/plenty-camera/app/src/main/kotlin/org/
 > Task :app:packageFossDebug
 > Task :app:createFossDebugApkListingFileRedirect
 > Task :app:assembleFossDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796816397474.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1797204027133.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/build/reports/problems/problems-report.html
 
@@ -101,7 +101,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 39s
+BUILD SUCCESSFUL in 2m 40s
 62 actionable tasks: 62 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 Screen: dim-dark, 1080x2400, text 1x
