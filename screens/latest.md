@@ -1,32 +1,32 @@
 # screens: success
 
-- commit: a05954a058583f3225366d7b18fcb36d3741e58d
+- commit: eb4e4addca04516b7325ebc3c982e5d854b10856
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/48279863100
-- time: 2026-12-09T12:34:29Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49176159868
+- time: 2026-12-14T02:14:31Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+- Settings > Scanning > About Open safe links straight away: opened a dialog
+- Settings > Buttons and gestures: opened a new screen
+- Settings > Buttons and gestures > Volume buttons, Shutter: opened a dialog
+- Settings > Buttons and gestures > About Volume buttons: opened a dialog
+- Settings > Buttons and gestures > Bluetooth shutter buttons: changed something on the page
+- Settings > Buttons and gestures > About Bluetooth shutter buttons: opened a dialog
+- Settings > Buttons and gestures > Hold the shutter for a burst: changed something on the page
+- Settings > Buttons and gestures > About Hold the shutter for a burst: opened a dialog
+- Settings > When Camera opens: opened a new screen
+- Settings > When Camera opens > Remember quick settings: changed something on the page
 - Settings > When Camera opens > About Remember quick settings: opened a dialog
 - Settings > When Camera opens > Remember the last tab: changed something on the page
 - Settings > When Camera opens > About Remember the last tab: opened a dialog
 - Settings > Where photos are saved: opened a new screen
 - Settings > Where photos are saved > Folder, DCIM/Camera: opened another app (com.google.android.documentsui)
 - Settings > Where photos are saved > About Folder: opened a dialog
-- Settings > Permissions: opened a new screen
-- Settings > Permissions > Microphone, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Microphone: opened a dialog
-- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Camera: opened a dialog
-- Settings > Permissions > Location, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Location: opened a dialog
-- Settings > Permissions > Nearby devices, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Nearby devices: opened a dialog
-- Settings > Permissions > App permissions: opened another app (com.android.settings)
-- Settings > Permissions > About App permissions: opened a dialog
+- Settings > Permissions: opened another app (com.google.android.apps.nexuslauncher)
 - Settings > Make it yours: opened a new screen
 - Settings > Make it yours > Light or dark, Follow phone: opened a dialog
 - Settings > Make it yours > About Light or dark: opened a dialog
@@ -77,7 +77,7 @@
 - Settings > Format > About Temperature: opened a dialog
 - Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
 - Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/09/2026: opened a dialog
+- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
 - Settings > Format > About Date format: opened a dialog
 - Settings > Format > Time format, Region default: 12-hour: opened a dialog
 - Settings > Format > About Time format: opened a dialog
@@ -100,7 +100,7 @@
 - Settings > About > What's new: opened another app (com.android.chrome)
 - Settings > About > Fossify: opened another app (com.android.chrome)
 - Settings > About > About Fossify: opened a dialog
-- Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
+- Settings > About > CameraX (Apache 2.0): opened a web page in the browser
 - Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
 - Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
