@@ -1,0 +1,87 @@
+# Plenty Camera in Rust: the screens (Slint on plenty-ui), the phone and the camera (plenty-shell). Its own workspace:
+# it builds against Slint's screen-reader branch (the pinned download in ~/plenty/trial-deps, and in GitHub Actions),
+# as Plenty Core's sample and the other released apps do, until those changes are released.
+[package]
+name = "plenty-camera"
+version = "0.21.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+name = "plenty_camera"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+camera = { path = "../camera" }
+camera-logic = { path = "../logic" }
+plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
+plenty-shell = { path = "../../plenty-core/crates/plenty-shell" }
+plenty-store = { path = "../../plenty-core/crates/plenty-store" }
+plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features = false }
+plenty-backup = { path = "../../plenty-core/crates/plenty-backup" }
+plenty-codes = { path = "../../plenty-core/crates/plenty-codes" }
+plenty-ocr = { path = "../../plenty-core/crates/plenty-ocr" }
+plenty-pdf = { path = "../../plenty-core/crates/plenty-pdf" }
+serde_json = { version = "1", features = ["preserve_order"] }
+slint = { path = "/home/plentydev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/slint", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "renderer-femtovg"] }
+
+[build-dependencies]
+slint-build = { path = "/home/plentydev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/build" }
+plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# picture work and the text reader are far too slow made small: they alone are built for speed
+[profile.release.package.camera]
+opt-level = 3
+[profile.release.package.image]
+opt-level = 3
+[profile.release.package.zune-jpeg]
+opt-level = 3
+[profile.release.package.rxing]
+opt-level = 3
+[profile.release.package.ocrs]
+opt-level = 3
+[profile.release.package.rten]
+opt-level = 3
+[profile.release.package.rten-gemm]
+opt-level = 3
+[profile.release.package.rten-simd]
+opt-level = 3
+[profile.release.package.rten-vecmath]
+opt-level = 3
+[profile.release.package.rten-tensor]
+opt-level = 3
+[profile.release.package.rten-imageproc]
+opt-level = 3
+[profile.release.package.rten-base]
+opt-level = 3
+[profile.dev.package.camera]
+opt-level = 3
+[profile.dev.package.image]
+opt-level = 3
+[profile.dev.package.ocrs]
+opt-level = 3
+[profile.dev.package.rten]
+opt-level = 3
+
+[workspace]
+
+# Plenty Core 0.11.0: AccessKit with the clickable fix (plenty-core/vendor/accesskit_android-0.9.1/PLENTY-CHANGE.md)
+[patch.crates-io]
+accesskit_android = { path = "../../plenty-core/vendor/accesskit_android-0.9.1" }

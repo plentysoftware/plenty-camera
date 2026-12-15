@@ -1,0 +1,662 @@
+// Plenty Camera in Rust: every screen (design handover 1.0.0 §5, §7), on Plenty Core's plenty-ui pieces only. The live
+// picture is the shell's, under this window: the viewfinder paints nothing where the picture goes (see-through).
+// The Rust in src/ fills the properties and answers the callbacks; nothing here decides anything.
+
+import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, QuickPanel, QuickRowData, ActionCard, PlentySlider, TopBar, ScreenshotBlocked } from "@plenty/plenty.slint";
+import { ScrollView } from "std-widgets.slint";
+export { PlentyTheme, SettingsSectionData, SettingsRowData, BinItem, Tab, QuickRowData }
+
+// an icon on the viewfinder's top bar
+export struct CamIcon { id: string, icon: image, spoken: string, lit: bool }
+// a mode on the strip
+export struct CamMode { name: string, chosen: bool }
+// a lens button
+export struct CamLens { label: string, chosen: bool, spoken: string }
+// a Pro tab: its name and value
+export struct ProTab { name: string, value: string }
+
+// A round button over the picture (48dp), dark behind so it reads on any picture.
+component Round inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <bool> lit;
+    callback clicked;
+    width: PlentyTheme.touch;
+    height: PlentyTheme.touch;
+    border-radius: self.width / 2;
+    background: #00000066;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    Image { source: root.icon; colorize: root.lit ? PlentyTheme.accent : #FFFFFF; width: 24px; height: 24px; accessible-role: none; }
+    TouchArea { clicked => { root.clicked(); } }
+}
+
+// A pill of words over the picture (the time while filming, a hint, the mode's chip).
+component Pill inherits Rectangle {
+    in property <string> text;
+    in property <bool> dot;
+    in property <bool> tappable;
+    callback clicked;
+    height: max(32px, words.preferred-height + 12px);
+    width: min(parent.width - 32px, row.preferred-width);
+    border-radius: self.height / 2;
+    background: #000000A0;
+    accessible-role: root.tappable ? button : text;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    row := HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 8px;
+        alignment: center;
+        if root.dot: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: #E53935; y: (parent.height - self.height) / 2; }
+        words := Text { text: root.text; color: #FFFFFF; font-size: 1rem; font-weight: 600; vertical-alignment: center; wrap: word-wrap; horizontal-alignment: center; }
+    }
+    if root.tappable: TouchArea { clicked => { root.clicked(); } }
+}
+
+export component CameraWindow inherits PlentyWindow {
+    title: "Plenty Camera";
+    see-through: root.screen == 0 && root.cam-live;
+    background: root.screen == 0 && root.cam-live ? transparent : #000000;
+    // Back: a dialog, the quick panel, the action card, filming's own; then the screen
+    depth: (root.dialog != 0 ? 1 : 0) + (root.quick-open ? 1 : 0) + (root.card-shown ? 1 : 0)
+        + (root.screen == 1 || root.screen == 4 || root.screen == 5 ? 1 : 0)
+        + (root.screen == 0 && root.tab != 0 && !root.locked ? 1 : 0);
+    go-back => {
+        if (root.dialog != 0) { root.dialog = 0; root.chose(-1); }
+        else if (root.quick-open) { root.quick-open = false; root.quick-closed(); }
+        else if (root.card-shown) { root.card-closed(); }
+        else if (root.screen == 1) { root.settings-back(); }
+        else if (root.screen == 4) { root.taken-back(); }
+        else if (root.screen == 5) { root.screen = 1; }
+        else if (root.screen == 0) { root.tab-chosen(0); }
+    }
+    changed screen => { self.take-back-focus(); root.screen-changed(root.screen); }
+
+    // 0 the viewfinder, 1 settings, 2 first open, 4 just taken, 5 the bin, 9 blocked for privacy
+    in-out property <int> screen: 0;
+    callback screen-changed(int);
+    // 0 none, 1 a choice, 5 confirm
+    in-out property <int> dialog;
+    in-out property <string> message;
+    in property <bool> message-undo;
+    in property <bool> long-messages;
+    callback undo();
+
+    // ---------------------------------------------------------------- the viewfinder
+    in property <bool> cam-live;
+    in property <bool> allowed: true;
+    in property <bool> locked;
+    in property <string> allow-title;
+    in property <string> allow-body;
+    in property <string> allow-button;
+    callback allow-pressed();
+    in property <string> vf-title;
+    in property <[CamIcon]> icons;
+    callback icon-tapped(string);
+    in property <[Tab]> tabs;
+    in-out property <int> tab;
+    callback tab-chosen(int);
+    in property <[CamMode]> modes;
+    callback mode-chosen(int);
+    in property <[CamLens]> lenses;
+    callback lens-chosen(int);
+    callback lens-slid(int, length);
+    in property <string> zoom-big;
+    in property <string> chip;
+    callback chip-tapped();
+    in property <string> hint;
+    in property <string> status;
+    in property <string> time-pill;
+    in property <bool> filming;
+    in property <string> countdown;
+    in property <bool> grid;
+    in property <float> level-angle;
+    in property <bool> level-on;
+    // the shutter: 0 photo (white), 1 record (red), 2 stop, 3 scan (accent), 4 hidden
+    in property <int> shutter-kind;
+    in property <string> shutter-spoken;
+    callback shutter-pressed();
+    callback shutter-held();
+    callback shutter-let-go();
+    in property <image> thumb;
+    in property <bool> has-thumb;
+    in property <string> thumb-spoken;
+    in property <string> badge;
+    in property <string> badge-spoken;
+    callback thumb-tapped();
+    // the right of the shutter: 0 switch camera, 1 pause, 2 carry on, 3 torch, 4 none
+    in property <int> right-kind;
+    in property <string> right-spoken;
+    callback right-pressed();
+    in property <bool> torch-on;
+    // where the picture is (Rust works it out from the room between the bars and the shape)
+    in property <length> pic-x;
+    in property <length> pic-y;
+    in property <length> pic-w;
+    in property <length> pic-h;
+    out property <length> room-top: top.height;
+    out property <length> room-bottom: root.height - controls.height;
+    changed room-top => { root.room-changed(); }
+    changed room-bottom => { root.room-changed(); }
+    changed width => { root.room-changed(); }
+    callback room-changed();
+    callback picture-tapped(length, length);
+    callback picture-double-tapped();
+    callback swiped(int);
+    in property <length> ring-x: -100px;
+    in property <length> ring-y: -100px;
+    // Scan
+    in property <bool> scanning;
+    in property <string> from-photo-label;
+    callback from-photo();
+    in property <bool> card-shown;
+    in property <string> card-kind;
+    in property <string> card-big;
+    in property <string> card-small;
+    in property <string> card-warning;
+    in property <[string]> card-buttons;
+    callback card-pressed(int);
+    callback card-closed();
+    in property <string> close-label;
+    // the dual exposure's first picture over the live one
+    in property <image> ghost;
+    in property <bool> has-ghost;
+    in property <string> dual-again;
+    callback dual-again-pressed();
+    // Pro
+    in property <bool> pro-shown;
+    in property <[ProTab]> pro-tabs;
+    in-out property <int> pro-tab;
+    in property <float> pro-value;
+    in property <float> pro-max;
+    in property <string> pro-auto;
+    callback pro-tab-chosen(int);
+    callback pro-moved(float);
+    callback pro-auto-pressed();
+    // Quick settings
+    in-out property <bool> quick-open;
+    in property <string> quick-title;
+    in property <[QuickRowData]> quick-rows;
+    in property <string> quick-link;
+    callback quick-chip(int, int);
+    callback quick-switched(int);
+    callback quick-link-tapped();
+    callback quick-closed();
+
+    // ---------------------------------------------------------------- settings
+    in property <string> settings-title;
+    in property <string> settings-header;
+    in property <string> settings-line;
+    in property <image> settings-header-icon;
+    in property <bool> settings-has-header-icon;
+    in property <bool> settings-header-is-app;
+    in property <[SettingsSectionData]> settings-sections;
+    callback settings-back();
+    callback settings-searched(string);
+    callback settings-tapped(int, int);
+    callback settings-toggled(int, int, bool);
+    in property <string> choice-title;
+    in property <[string]> choice-options;
+    in-out property <int> choice-index;
+    in property <string> w-use;
+    callback chose(int);
+    in property <string> confirm-title;
+    in property <string> confirm-body;
+    in property <string> confirm-button;
+    in property <bool> confirm-danger;
+    callback confirmed();
+
+    // ---------------------------------------------------------------- first open
+    in property <string> fo-title;
+    in property <string> fo-body;
+    in property <string> fo-main;
+    in property <string> fo-second;
+    in property <string> fo-link;
+    callback fo-start();
+    callback fo-backup();
+    callback fo-privacy();
+
+    // ---------------------------------------------------------------- just taken
+    in property <string> jt-title;
+    in property <image> jt-picture;
+    in property <string> jt-line;
+    in property <bool> jt-video;
+    in property <[string]> jt-send;
+    in property <string> jt-send-label;
+    in property <string> jt-gallery;
+    in property <string> jt-share-label;
+    in property <string> jt-delete-label;
+    in property <string> jt-previous-label;
+    in property <string> jt-next-label;
+    callback taken-back();
+    callback taken-share();
+    callback taken-delete();
+    callback taken-send(int);
+    callback taken-gallery();
+    callback taken-step(int);
+
+    // ---------------------------------------------------------------- the bin
+    in property <string> bin-title;
+    in property <string> bin-explain;
+    in property <string> bin-nothing;
+    in property <string> bin-empty-label;
+    in property <string> bin-restore;
+    in property <[BinItem]> bin-items;
+    in-out property <bool> bin-use: true;
+    in property <string> bin-use-label;
+    in property <string> bin-use-info;
+    in property <string> bin-export-label;
+    callback bin-use-toggled(bool);
+    callback bin-export();
+    callback bin-restored(int);
+    callback bin-empty();
+
+    // ---------------------------------------------------------------- blocked for privacy
+    in property <string> ss-body;
+    in property <string> ss-question;
+    in property <string> ss-question-body;
+    callback ss-allowed();
+    callback ss-kept-off();
+
+    // ================================================================ the viewfinder
+    if root.screen == 0: Rectangle {
+        // black everywhere but the picture
+        Rectangle { x: 0; y: 0; width: parent.width; height: root.pic-y; background: #000000; }
+        Rectangle { x: 0; y: root.pic-y + root.pic-h; width: parent.width; height: max(0px, parent.height - root.pic-y - root.pic-h); background: #000000; }
+        Rectangle { x: 0; y: root.pic-y; width: root.pic-x; height: root.pic-h; background: #000000; }
+        Rectangle { x: root.pic-x + root.pic-w; y: root.pic-y; width: max(0px, parent.width - root.pic-x - root.pic-w); height: root.pic-h; background: #000000; }
+        if !root.cam-live: Rectangle { x: root.pic-x; y: root.pic-y; width: root.pic-w; height: root.pic-h; background: #000000; }
+
+        // the picture: taps focus, a double tap switches camera, swipes change mode (sideways) or open Quick settings (up)
+        pic := TouchArea {
+            x: root.pic-x;
+            y: root.pic-y;
+            width: root.pic-w;
+            height: root.pic-h;
+            property <length> down-x;
+            property <length> down-y;
+            property <bool> moved-far;
+            pointer-event(e) => {
+                if (e.kind == PointerEventKind.down) { self.down-x = self.mouse-x; self.down-y = self.mouse-y; self.moved-far = false; }
+                if (e.kind == PointerEventKind.up) {
+                    if (self.mouse-x - self.down-x > 80px && abs(self.mouse-y - self.down-y) < 80px) { self.moved-far = true; root.swiped(-1); }
+                    else if (self.down-x - self.mouse-x > 80px && abs(self.mouse-y - self.down-y) < 80px) { self.moved-far = true; root.swiped(1); }
+                    else if (self.down-y - self.mouse-y > 100px) { self.moved-far = true; root.swiped(2); }
+                }
+            }
+            clicked => { if (!self.moved-far) { root.picture-tapped(self.mouse-x, self.mouse-y); } }
+            double-clicked => { root.picture-double-tapped(); }
+        }
+        if root.has-ghost: Image { x: root.pic-x; y: root.pic-y; width: root.pic-w; height: root.pic-h; source: root.ghost; image-fit: cover; opacity: 0.5; accessible-role: none; }
+        // the grid: thirds
+        if root.grid: Rectangle {
+            x: root.pic-x; y: root.pic-y; width: root.pic-w; height: root.pic-h;
+            Rectangle { x: parent.width / 3; width: 1px; background: #FFFFFF80; }
+            Rectangle { x: parent.width * 2 / 3; width: 1px; background: #FFFFFF80; }
+            Rectangle { y: parent.height / 3; height: 1px; background: #FFFFFF80; }
+            Rectangle { y: parent.height * 2 / 3; height: 1px; background: #FFFFFF80; }
+        }
+        // the spirit level: a line that turns, accent when level
+        if root.level-on: Rectangle {
+            x: root.pic-x + root.pic-w / 2 - 60px; y: root.pic-y + root.pic-h / 2; width: 120px; height: 2px;
+            background: abs(root.level-angle) < 1 ? PlentyTheme.accent : #FFFFFF;
+            transform-rotation: root.level-angle * 1deg;
+        }
+        // the focus ring where the picture was tapped
+        Rectangle { x: root.ring-x - 32px; y: root.ring-y - 32px; width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: #FFFFFF; visible: root.ring-x >= 0px; }
+        if root.scanning && !root.card-shown: Rectangle {
+            x: root.pic-x + root.pic-w * 0.15; y: root.pic-y + (root.pic-h - root.pic-w * 0.7) / 2; width: root.pic-w * 0.7; height: root.pic-w * 0.7;
+            border-radius: 24px; border-width: 3px; border-color: #FFFFFFC0;
+        }
+        if root.countdown != "": Text { x: 0; y: root.pic-y + root.pic-h / 2 - 60px; width: parent.width; text: root.countdown; color: #FFFFFF; font-size: 6rem; font-weight: 700; horizontal-alignment: center; }
+        if root.zoom-big != "": Text { x: 0; y: root.pic-y + root.pic-h / 2 - 40px; width: parent.width; text: root.zoom-big; color: #FFFFFF; font-size: 4rem; font-weight: 700; horizontal-alignment: center; }
+        // over the picture, at the top: filming's time, a hint, the status of a run
+        VerticalLayout {
+            x: 0; y: root.pic-y + 12px; width: parent.width;
+            spacing: 8px;
+            alignment: start;
+            if root.time-pill != "": HorizontalLayout { alignment: center; Pill { text: root.time-pill; dot: root.filming; } }
+            if root.hint != "": HorizontalLayout { alignment: center; Pill { text: root.hint; } }
+            if root.status != "": HorizontalLayout { alignment: center; Pill { text: root.status; } }
+        }
+        // over the picture, at the foot: Pro's panel at the top instead; the chip, the lenses, From a photo, ✕ for dual
+        VerticalLayout {
+            x: 0; y: root.pic-y + root.pic-h - self.preferred-height - 12px; width: parent.width;
+            spacing: 10px;
+            if root.chip != "": HorizontalLayout { alignment: center; Pill { text: root.chip; tappable: true; clicked => { root.chip-tapped(); } } }
+            if root.has-ghost: HorizontalLayout { alignment: center; Chip { label: root.dual-again; clicked => { root.dual-again-pressed(); } } }
+            if root.lenses.length > 1: HorizontalLayout {
+                alignment: center;
+                spacing: 8px;
+                for l[i] in root.lenses: Rectangle {
+                    width: PlentyTheme.touch; height: PlentyTheme.touch; border-radius: self.width / 2;
+                    background: l.chosen ? #000000C0 : #00000066;
+                    accessible-role: button;
+                    accessible-label: l.spoken;
+                    accessible-action-default => { root.lens-chosen(i); }
+                    Text { text: l.label; color: l.chosen ? PlentyTheme.accent : #FFFFFF; font-size: 0.929rem; font-weight: 700; }
+                    TouchArea {
+                        property <length> start;
+                        pointer-event(e) => { if (e.kind == PointerEventKind.down) { self.start = self.mouse-x; } }
+                        moved => { if (abs(self.mouse-x - self.start) > 12px) { root.lens-slid(i, self.mouse-x - self.start); } }
+                        clicked => { root.lens-chosen(i); }
+                    }
+                }
+            }
+            if root.scanning: HorizontalLayout { padding-left: 16px; alignment: start; Round { icon: @image-url("icons/cam_photo_lib.svg"); label: root.from-photo-label; clicked => { root.from-photo(); } } }
+        }
+        if root.pro-shown: Rectangle {
+            x: 0; y: root.pic-y; width: parent.width; height: pro-box.preferred-height;
+            background: #000000A0;
+            pro-box := VerticalLayout {
+                padding: 10px;
+                spacing: 8px;
+                HorizontalLayout {
+                    spacing: 6px;
+                    alignment: center;
+                    for t[i] in root.pro-tabs: Rectangle {
+                        height: PlentyTheme.touch; width: tab-words.preferred-width + 16px; border-radius: 12px;
+                        background: root.pro-tab == i ? #FFFFFF33 : transparent;
+                        accessible-role: button;
+                        accessible-label: t.name + ": " + t.value;
+                        accessible-action-default => { root.pro-tab-chosen(i); }
+                        tab-words := VerticalLayout {
+                            alignment: center;
+                            Text { text: t.name; color: #FFFFFFB0; font-size: 0.786rem; horizontal-alignment: center; }
+                            Text { text: t.value; color: #FFFFFF; font-size: 0.929rem; font-weight: 700; horizontal-alignment: center; }
+                        }
+                        TouchArea { clicked => { root.pro-tab-chosen(i); } }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 10px;
+                    PlentySlider { minimum: 0; maximum: root.pro-max; value: root.pro-value; label: root.pro-tabs[root.pro-tab].name; value-text: root.pro-tabs[root.pro-tab].value; moved(v) => { root.pro-moved(v); } horizontal-stretch: 1; }
+                    Button { label: root.pro-auto; clicked => { root.pro-auto-pressed(); } }
+                }
+            }
+        }
+        if root.card-shown: ActionCard {
+            x: 16px; width: parent.width - 32px; y: root.room-bottom - self.height - 12px;
+            kind: root.card-kind; big: root.card-big; small: root.card-small; warning: root.card-warning; buttons: root.card-buttons;
+            close-label: root.close-label;
+            pressed(i) => { root.card-pressed(i); }
+            closed => { root.card-closed(); }
+        }
+
+        // the top bar: the tab's name, then only what applies
+        top := Rectangle {
+            x: 0; y: 0; width: parent.width;
+            height: PlentyTheme.inset-top + 56px;
+            background: #000000;
+            border-bottom-left-radius: PlentyTheme.bar-corner;
+            border-bottom-right-radius: PlentyTheme.bar-corner;
+            HorizontalLayout {
+                padding-top: PlentyTheme.inset-top;
+                padding-left: 16px;
+                padding-right: 4px;
+                Text { text: root.vf-title; color: #FFFFFF; font-size: 1.429rem; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; accessible-role: AccessibleRole.text; }
+                for ic in root.icons: IconButton { icon: ic.icon; label: ic.spoken; tint: ic.lit ? PlentyTheme.accent : #FFFFFF; clicked => { root.icon-tapped(ic.id); } }
+            }
+        }
+        // under the picture: the mode strip, the shutter row and the bottom bar
+        controls := VerticalLayout {
+            x: 0; y: parent.height - self.preferred-height; width: parent.width;
+            Flickable {
+                height: 48px;
+                viewport-width: max(self.width, strip.preferred-width);
+                strip := HorizontalLayout {
+                    alignment: center;
+                    spacing: 4px;
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    for m[i] in root.modes: Rectangle {
+                        height: 40px; width: mode-words.preferred-width + 24px; y: 4px;
+                        border-radius: 20px;
+                        background: m.chosen ? #FFFFFF2E : transparent;
+                        accessible-role: button;
+                        accessible-label: m.name;
+                        accessible-action-default => { root.mode-chosen(i); }
+                        mode-words := Text { text: m.name; color: m.chosen ? PlentyTheme.accent : #FFFFFFC0; font-size: 1rem; font-weight: m.chosen ? 700 : 500; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.mode-chosen(i); } }
+                    }
+                }
+            }
+            HorizontalLayout {
+                padding: 12px;
+                padding-left: 28px;
+                padding-right: 28px;
+                height: 104px;
+                // the last picture, with its count of photos still being finished
+                Rectangle {
+                    width: 56px; height: 56px; y: (parent.height - self.height) / 2;
+                    border-radius: 12px; clip: true;
+                    background: #FFFFFF22;
+                    accessible-role: button;
+                    accessible-label: root.badge-spoken != "" ? root.thumb-spoken + ". " + root.badge-spoken : root.thumb-spoken;
+                    accessible-action-default => { root.thumb-tapped(); }
+                    if root.has-thumb: Image { source: root.thumb; width: parent.width; height: parent.height; image-fit: cover; }
+                    TouchArea { clicked => { root.thumb-tapped(); } }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                // the shutter
+                shutter := Rectangle {
+                    width: 80px; height: 80px; y: (parent.height - self.height) / 2;
+                    visible: root.shutter-kind != 4;
+                    border-radius: 40px;
+                    border-width: 4px;
+                    border-color: #FFFFFF;
+                    background: transparent;
+                    accessible-role: button;
+                    accessible-label: root.shutter-spoken;
+                    accessible-action-default => { root.shutter-pressed(); }
+                    Rectangle {
+                        width: root.shutter-kind == 2 ? 30px : 64px; height: self.width;
+                        border-radius: root.shutter-kind == 2 ? 6px : 32px;
+                        background: root.shutter-kind == 1 || root.shutter-kind == 2 ? #E53935 : root.shutter-kind == 3 ? PlentyTheme.accent : (shutter-area.pressed ? #DDDDDD : #FFFFFF);
+                    }
+                    property <bool> was-held;
+                    shutter-area := TouchArea {
+                        clicked => { if (!shutter.was-held) { root.shutter-pressed(); } shutter.was-held = false; }
+                        pointer-event(e) => {
+                            if (e.kind == PointerEventKind.down) { shutter.was-held = false; hold.running = true; }
+                            if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                                hold.running = false;
+                                if (shutter.was-held) { root.shutter-let-go(); }
+                            }
+                        }
+                    }
+                    hold := Timer { interval: 450ms; running: false; triggered => { self.running = false; shutter.was-held = true; root.shutter-held(); } }
+                }
+                Rectangle { horizontal-stretch: 1; }
+                Rectangle {
+                    width: 56px; height: 56px; y: (parent.height - self.height) / 2;
+                    if root.right-kind != 4: Round {
+                        width: 56px; height: 56px;
+                        icon: root.right-kind == 0 ? @image-url("icons/cam_flip.svg") : root.right-kind == 1 ? @image-url("icons/cam_pause.svg") : root.right-kind == 2 ? @image-url("icons/cam_video.svg") : @image-url("icons/cam_torch.svg");
+                        lit: root.right-kind == 3 && root.torch-on;
+                        label: root.right-spoken;
+                        clicked => { root.right-pressed(); }
+                    }
+                }
+            }
+            if !root.locked || root.tabs.length > 1: BottomBar {
+                tabs: root.tabs;
+                current <=> root.tab;
+                chosen(i) => { root.tab-chosen(i); }
+            }
+            if root.locked && root.tabs.length <= 1: Rectangle { height: PlentyTheme.inset-bottom; }
+        }
+        if root.badge != "": Rectangle {
+            x: 28px + 56px - 12px; y: root.room-bottom + 48px + 12px + (104px - 24px - 56px) / 2 - 6px;
+            width: max(24px, badge-words.preferred-width + 10px); height: 24px; border-radius: 12px;
+            background: PlentyTheme.accent;
+            badge-words := Text { text: root.badge; color: PlentyTheme.on-accent; font-size: 0.857rem; font-weight: 700; }
+        }
+        // asked when the viewfinder first opens, never on first open (handover §4 #11)
+        if !root.allowed: Rectangle {
+            x: 0; y: root.room-top; width: parent.width; height: root.room-bottom - root.room-top;
+            background: #000000;
+            VerticalLayout {
+                padding: 32px;
+                spacing: 16px;
+                alignment: center;
+                Image { source: @image-url("icons/cam_photo.svg"); colorize: PlentyTheme.accent; width: 56px; height: 56px; x: (parent.width - self.width) / 2; }
+                Text { text: root.allow-title; color: #FFFFFF; font-size: 1.571rem; font-weight: 700; horizontal-alignment: center; wrap: word-wrap; }
+                Text { text: root.allow-body; color: #FFFFFFC0; font-size: 1.071rem; horizontal-alignment: center; wrap: word-wrap; }
+                Button { label: root.allow-button; main: true; clicked => { root.allow-pressed(); } }
+            }
+        }
+        if root.quick-open: QuickPanel {
+            title: root.quick-title;
+            rows: root.quick-rows;
+            link: root.quick-link;
+            close-label: root.close-label;
+            chip(r, c) => { root.quick-chip(r, c); }
+            switched(r) => { root.quick-switched(r); }
+            link-tapped => { root.quick-open = false; root.quick-link-tapped(); }
+            closed => { root.quick-open = false; root.quick-closed(); }
+        }
+    }
+
+    // ================================================================ settings
+    if root.screen == 1: SettingsPage {
+        title: root.settings-title;
+        header: root.settings-header;
+        header-line: root.settings-line;
+        header-icon: root.settings-header-icon;
+        has-header-icon: root.settings-has-header-icon;
+        header-is-app: root.settings-header-is-app;
+        message <=> root.message;
+        stays: root.long-messages ? 10s : 4s;
+        go-back => { root.settings-back(); }
+        searched(text) => { root.settings-searched(text); }
+        SettingsList {
+            sections: root.settings-sections;
+            tapped(s, r) => { root.settings-tapped(s, r); }
+            toggled(s, r, on) => { root.settings-toggled(s, r, on); }
+        }
+    }
+
+    // ================================================================ first open
+    if root.screen == 2: FirstOpen {
+        icon: @image-url("logo.svg");
+        show-icon: true;
+        whole-icon: true;
+        title: root.fo-title;
+        body: root.fo-body;
+        main: root.fo-main;
+        second: root.fo-second;
+        link: root.fo-link;
+        steps: 1;
+        main-pressed => { root.fo-start(); }
+        second-pressed => { root.fo-backup(); }
+        link-pressed => { root.fo-privacy(); }
+    }
+
+    // ================================================================ just taken (and its locked form)
+    if root.screen == 4: Rectangle {
+        background: PlentyTheme.page;
+        VerticalLayout {
+            TopBar {
+                title: root.jt-title;
+                back: true;
+                go-back => { root.taken-back(); }
+                if !root.locked: IconButton { icon: @image-url("icons/cam_share.svg"); label: root.jt-share-label; clicked => { root.taken-share(); } }
+                if !root.locked: IconButton { icon: @image-url("icons/cam_delete.svg"); label: root.jt-delete-label; clicked => { root.taken-delete(); } }
+            }
+            VerticalLayout {
+                padding: 16px;
+                spacing: 12px;
+                vertical-stretch: 1;
+                Rectangle {
+                    vertical-stretch: 1;
+                    border-radius: 18px * PlentyTheme.corner;
+                    clip: true;
+                    background: PlentyTheme.card;
+                    Image { source: root.jt-picture; width: parent.width; height: parent.height; image-fit: contain; accessible-role: image; accessible-label: root.jt-line; }
+                    if root.jt-video: Image { source: @image-url("icons/cam_video.svg"); colorize: #FFFFFF; width: 56px; height: 56px; }
+                    TouchArea {
+                        property <length> start;
+                        pointer-event(e) => {
+                            if (e.kind == PointerEventKind.down) { self.start = self.mouse-x; }
+                            if (e.kind == PointerEventKind.up && self.mouse-x - self.start > 80px) { root.taken-step(-1); }
+                            if (e.kind == PointerEventKind.up && self.start - self.mouse-x > 80px) { root.taken-step(1); }
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/chevron-back.svg"); label: root.jt-previous-label; tint: PlentyTheme.text; clicked => { root.taken-step(-1); } }
+                    Text { text: root.jt-line; color: PlentyTheme.quiet; font-size: 0.929rem; wrap: word-wrap; vertical-alignment: center; horizontal-alignment: center; horizontal-stretch: 1; }
+                    IconButton { icon: @image-url("../../../plenty-core/crates/plenty-ui/ui/icons/chevron.svg"); label: root.jt-next-label; tint: PlentyTheme.text; clicked => { root.taken-step(1); } }
+                }
+                if !root.locked && root.jt-send.length > 0: VerticalLayout {
+                    spacing: 6px;
+                    Text { text: root.jt-send-label; color: PlentyTheme.quiet; font-size: 0.929rem; font-weight: 600; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: start;
+                        for s[i] in root.jt-send: Chip { label: s; clicked => { root.taken-send(i); } }
+                    }
+                }
+                if !root.locked: Button { label: root.jt-gallery; main: true; clicked => { root.taken-gallery(); } }
+            }
+            Rectangle { height: PlentyTheme.inset-bottom; }
+        }
+    }
+
+    // ================================================================ the bin
+    if root.screen == 5: RecycleBin {
+        title: root.bin-title;
+        explain: root.bin-explain;
+        nothing: root.bin-nothing;
+        empty-label: root.bin-empty-label;
+        restore-label: root.bin-restore;
+        items: root.bin-items;
+        use-bin <=> root.bin-use;
+        use-label: root.bin-use-label;
+        use-info: root.bin-use-info;
+        export-label: root.bin-export-label;
+        use-toggled(on) => { root.bin-use-toggled(on); }
+        export => { root.bin-export(); }
+        go-back => { root.screen = 1; }
+        restored(i) => { root.bin-restored(i); }
+        empty => { root.bin-empty(); }
+    }
+
+    if root.screen == 9: ScreenshotBlocked {
+        body: root.ss-body;
+        question: root.ss-question;
+        question-body: root.ss-question-body;
+        allowed => { root.ss-allowed(); }
+        kept-off => { root.ss-kept-off(); }
+    }
+
+    // ================================================================ dialogs and the message
+    if root.dialog == 1: Dialog {
+        title: root.choice-title;
+        main-label: root.w-use;
+        for name[i] in root.choice-options: Choice { label: name; chosen: root.choice-index == i; clicked => { root.choice-index = i; } }
+        main => { root.dialog = 0; root.chose(root.choice-index); }
+        cancel => { root.dialog = 0; root.chose(-1); }
+    }
+    if root.dialog == 5: Dialog {
+        title: root.confirm-title;
+        main-label: root.confirm-button;
+        main-danger: root.confirm-danger;
+        Text { text: root.confirm-body; color: PlentyTheme.text; font-size: 1.071rem; wrap: word-wrap; }
+        main => { root.dialog = 0; root.confirmed(); }
+        cancel => { root.dialog = 0; }
+    }
+    if root.message != "" && root.screen != 1: Message {
+        y: parent.height - self.height - 220px;
+        text: root.message;
+        can-undo: root.message-undo;
+        stays: root.long-messages ? 10s : 4s;
+        undo => { root.undo(); }
+        gone => { root.message = ""; }
+    }
+}
