@@ -1,0 +1,2649 @@
+//! Plenty Camera in Rust (design handover 1.0.0): the screens wired to the engine (`camera`), the app logic
+//! (`camera-logic`) and Plenty Core (`plenty-ui`, and the camera in `plenty-shell`). The live picture is the shell's,
+//! under the see-through viewfinder; Rust decides what's shown, asks for pictures and does the work after the
+//! shutter on its own thread.
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::path::PathBuf;
+use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+#[cfg(target_os = "android")]
+mod android;
+pub mod phone;
+pub mod work;
+
+use camera::caps::Caps;
+use camera::lenses::{self, Lens, LensKind};
+use camera::names::{self, Stamp};
+use camera::plan::{self, LONG};
+use camera::settings::{self as cs, key, Processing};
+use camera::visit::{Taken, Visit};
+use camera_logic::keep::{self, Kept};
+use camera_logic::pages::{self, Allowed, Needs};
+use camera_logic::scan::{self, Found, Step};
+use camera_logic::view::{self, Filming, Framing, Opened, Shutter, View};
+use camera_logic::words::{count, fill, w};
+use phone::{Phone, Pick};
+use plenty_shell::camera::{Event, Manual, Open};
+use plenty_store::takeover::BinEntry;
+use plenty_ui::quick::{Quick, QuickRow};
+use plenty_ui::settings::{ids, Page, Value};
+use plenty_ui::shared::{Ctx, Nav, Shared, Tapped};
+use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
+use work::{Done, Job, Worker};
+
+slint::include_modules!();
+plenty_ui::slint_glue!(CameraWindow, app_icon);
+
+/// The app's own icons (from 0.3.3's, `ui/icons`).
+fn app_icon(name: &str) -> Option<&'static [u8]> {
+    Some(match name {
+        "cam_photo" => include_bytes!("../ui/icons/cam_photo.svg"),
+        "cam_video" => include_bytes!("../ui/icons/cam_video.svg"),
+        "cam_scan" => include_bytes!("../ui/icons/cam_scan.svg"),
+        "cam_pro" => include_bytes!("../ui/icons/cam_pro.svg"),
+        "cam_gallery" => include_bytes!("../ui/icons/cam_gallery.svg"),
+        "cam_sparkle" => include_bytes!("../ui/icons/cam_sparkle.svg"),
+        "cam_tune" => include_bytes!("../ui/icons/cam_tune.svg"),
+        "cam_volume_keys" => include_bytes!("../ui/icons/cam_volume_keys.svg"),
+        "cam_flash_auto" => include_bytes!("../ui/icons/cam_flash_auto.svg"),
+        "cam_flash_on" => include_bytes!("../ui/icons/cam_flash_on.svg"),
+        "cam_flash_off" => include_bytes!("../ui/icons/cam_flash_off.svg"),
+        "cam_timer" => include_bytes!("../ui/icons/cam_timer.svg"),
+        "cam_settings" => include_bytes!("../ui/icons/cam_settings.svg"),
+        _ => return None,
+    })
+}
+
+const APP_LOGO: &[u8] = include_bytes!("../ui/logo.svg");
+
+/// The app's own colours: a true black bar, the gold accent.
+const BAR: u32 = 0x000000;
+const ACCENT: u32 = 0xF5B33A;
+
+/// Camera is in front (Android's start and stop): the camera closes when it isn't.
+static LIVE: AtomicBool = AtomicBool::new(true);
+
+/// Android's start and stop.
+pub fn lifecycle(on: bool) {
+    LIVE.store(on, Ordering::SeqCst);
+}
+
+/// What the next photo the shell hands back is for.
+#[derive(Debug, Clone, PartialEq)]
+enum For {
+    Photo,
+    Burst,
+    DualFirst,
+    DualSecond,
+    Frame,
+    Pano,
+    Page,
+    Text,
+    Answer,
+}
+
+/// A run of pictures (Long exposure, Astro, Panorama).
+#[derive(Debug, Clone)]
+struct Run {
+    kind: &'static str,
+    frames: Vec<PathBuf>,
+    until_ms: i64,
+    gap_ms: i64,
+    next_ms: i64,
+    last_bearing: Option<f32>,
+}
+
+/// What Undo puts back.
+#[derive(Debug, Clone)]
+enum Undo {
+    Deleted {
+        at: usize,
+        taken: Taken,
+        entry: BinEntry,
+    },
+    Pages(Vec<plenty_ui::picture::Picture>),
+}
+
+/// Pro's choices (None is Auto).
+#[derive(Debug, Clone, Default)]
+struct Pro {
+    tab: usize,
+    ev: i32,
+    iso: Option<usize>,
+    shutter: Option<usize>,
+    focus: Option<i32>,
+    wb: usize,
+}
+
+/// Everything on screen and kept.
+struct Ui {
+    phone: Arc<dyn Phone>,
+    k: Kept,
+    files: Option<PathBuf>,
+    caps: Caps,
+    facts: plenty_shell::camera::Facts,
+    view: View,
+    visit: Visit,
+    nav: Nav,
+    shown: usize,
+    cam_open: bool,
+    allowed: bool,
+    found: Option<Found>,
+    pages: Vec<plenty_ui::picture::Picture>,
+    undo: Option<Undo>,
+    confirming: Option<String>,
+    expecting: VecDeque<For>,
+    burst: Vec<PathBuf>,
+    bursting: bool,
+    dual_first: Option<PathBuf>,
+    run: Option<Run>,
+    pro: Pro,
+    framing: Framing,
+    buttons: Vec<f32>,
+    zoom_range: (f32, f32),
+    law: bool,
+    worker: Worker,
+    tree: Arc<Mutex<String>>,
+    last_code: Option<(String, i64)>,
+    countdown_at: Option<i64>,
+    ring_until: i64,
+    ocr: Option<Arc<plenty_ocr::TextReader>>,
+    picked: Arc<Mutex<Vec<(String, Option<String>)>>>,
+    read_text: Arc<Mutex<Option<Option<String>>>>,
+    thumb: Option<slint::Image>,
+    choosing_own: Option<String>,
+}
+
+impl Ui {
+    fn now(&self) -> i64 {
+        self.phone.now_ms()
+    }
+
+    fn stamp(&self) -> Stamp {
+        let now = self.now();
+        Stamp::from_ms(now + self.phone.offset_ms(now))
+    }
+
+    fn keep(&mut self) {
+        self.view.keep(&mut self.k.prefs);
+        if let Some(f) = &self.files {
+            keep::save(f, &self.k);
+        }
+        if let Ok(mut t) = self.tree.lock() {
+            *t = self.k.prefs.text(key::SAVE_FOLDER);
+        }
+    }
+
+    fn shared(&self) -> Shared {
+        Shared::from_prefs(&self.k.prefs.plain())
+    }
+
+    fn cache_file(&self, what: &str) -> Option<PathBuf> {
+        let dir = self.phone.cache()?.join("camera");
+        let _ = std::fs::create_dir_all(&dir);
+        Some(dir.join(format!("{what}-{}.jpg", self.now())))
+    }
+
+    fn tabs(&self) -> Vec<&'static str> {
+        self.caps.tabs(self.view.opened.limited())
+    }
+
+    fn palm_model(&self) -> bool {
+        false
+    }
+
+    fn heavy_model(&self) -> bool {
+        false
+    }
+}
+
+thread_local! {
+    static STATE: RefCell<Option<Rc<RefCell<Ui>>>> = const { RefCell::new(None) };
+}
+
+fn strings(v: Vec<String>) -> ModelRc<SharedString> {
+    ModelRc::new(VecModel::from(
+        v.into_iter().map(SharedString::from).collect::<Vec<_>>(),
+    ))
+}
+
+fn icon(svg: &[u8]) -> slint::Image {
+    slint::Image::load_from_svg_data(svg).unwrap_or_default()
+}
+
+fn named_icon(name: &str) -> slint::Image {
+    app_icon(name)
+        .or_else(|| plenty_ui::icons::svg(name))
+        .map(icon)
+        .unwrap_or_default()
+}
+
+/// The facts as the engine's rules read them.
+fn caps_of(f: &plenty_shell::camera::Facts, own: &[String]) -> Caps {
+    let back: Vec<&plenty_shell::camera::CameraFacts> =
+        f.cameras.iter().filter(|c| c.facing == "back").collect();
+    let front = f.front();
+    let mm = |c: &plenty_shell::camera::CameraFacts| {
+        lenses::equivalent_mm(c.focal, c.sensor.0, c.sensor.1)
+    };
+    let kinds: Vec<(String, f32, LensKind)> = back
+        .iter()
+        .map(|c| {
+            (
+                c.id.clone(),
+                mm(c),
+                lenses::kind_of_back(mm(c), c.closest, c.mp),
+            )
+        })
+        .collect();
+    let main_mm = kinds
+        .iter()
+        .find(|k| k.2 == LensKind::Main)
+        .map_or(0.0, |k| k.1);
+    let mut list: Vec<Lens> = kinds
+        .iter()
+        .map(|(id, m, k)| Lens {
+            id: id.clone(),
+            kind: *k,
+            mm: *m,
+            zoom: lenses::zoom_for(*k, *m, main_mm),
+        })
+        .collect();
+    if let Some(c) = front {
+        list.push(Lens {
+            id: c.id.clone(),
+            kind: LensKind::Front,
+            mm: mm(c),
+            zoom: 1.0,
+        });
+    }
+    // a logical camera that zooms out below 1 is the ultra-wide too
+    if let Some(main) = f.back() {
+        if main.zoom.0 < 0.95 && !list.iter().any(|l| l.kind == LensKind::UltraWide) {
+            list.push(Lens {
+                id: main.id.clone(),
+                kind: LensKind::UltraWide,
+                mm: 0.0,
+                zoom: lenses::round_zoom(main.zoom.0),
+            });
+        }
+    }
+    let m = f.back();
+    Caps {
+        lenses: list,
+        back: m.is_some(),
+        front: front.is_some(),
+        // RAW (DNG) and slow motion need shell pieces not in this version: hidden, never greyed
+        raw: false,
+        manual: m.is_some_and(|c| c.manual),
+        max_mp: m.map_or(0.0, |c| c.max_mp),
+        high_speed: false,
+        slow_rates: Vec::new(),
+        video_sizes: m.map(|c| c.videos.clone()).unwrap_or_default(),
+        hdr10: false,
+        ultra_hdr: m.is_some_and(|c| c.ultra_hdr),
+        flash: m.is_some_and(|c| c.flash),
+        portrait: own.iter().any(|o| o == "portrait"),
+        night: own.iter().any(|o| o == "night"),
+        faces: m.is_some_and(|c| c.faces),
+        fov: m.map_or(65.0, |c| if c.fov > 1.0 { c.fov } else { 65.0 }),
+        // HEIC needs the shell's HeifWriter, not in this version: only JPEG and Ultra HDR are offered
+        sdk: f.sdk.min(27),
+    }
+}
+
+// ============================================================================ start
+
+/// Starts Camera on its window.
+pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
+    phone.log("start");
+    let files = phone.files();
+    let (mut k, report) = files.as_deref().map(keep::load).unwrap_or_default();
+    if let Some(r) = &report {
+        phone.log(&format!(
+            "takeover: {} settings, {} in the bin",
+            r.settings, r.binned
+        ));
+    }
+    let now = phone.now_ms();
+    for f in k.sweep_bin(now) {
+        if let Some(dir) = &files {
+            let _ = std::fs::remove_file(dir.join(camera::data::BIN_DIR).join(f));
+        }
+    }
+    let action = phone.opened_action().unwrap_or_default();
+    let opened = match action.as_str() {
+        "android.media.action.STILL_IMAGE_CAMERA_SECURE"
+        | "android.media.action.IMAGE_CAPTURE_SECURE" => Opened::Locked,
+        "android.media.action.IMAGE_CAPTURE" => Opened::AskedPhoto,
+        "android.media.action.VIDEO_CAPTURE" => Opened::AskedVideo,
+        _ => Opened::Normal,
+    };
+    let start = match action.as_str() {
+        "android.media.action.VIDEO_CAMERA" => Some("video"),
+        "org.plentysoftware.camera.SCAN" => Some("scan"),
+        _ => None,
+    };
+    let facts = phone.facts();
+    let caps = caps_of(&facts, &[]);
+    let view = View::new(&k.prefs, &caps, opened, start);
+    let law = cs::shutter_sound_required(
+        &phone
+            .countries()
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>(),
+    );
+    let tree = Arc::new(Mutex::new(k.prefs.text(key::SAVE_FOLDER)));
+    let worker = Worker::start(phone.clone(), tree.clone());
+    // the chosen folder must still be ours; else DCIM/Camera, said once
+    let folder = k.prefs.text(key::SAVE_FOLDER);
+    let mut folder_note = false;
+    if !folder.is_empty() && !phone.folder_ok(&folder) {
+        k.prefs.set_text(key::SAVE_FOLDER, "");
+        if !k.folder_told {
+            k.folder_told = true;
+            folder_note = true;
+        }
+    }
+    let st = Rc::new(RefCell::new(Ui {
+        phone: phone.clone(),
+        k,
+        files,
+        caps,
+        facts,
+        view,
+        visit: Visit::new(opened == Opened::Locked),
+        nav: Nav::default(),
+        shown: 0,
+        cam_open: false,
+        allowed: phone.has(plenty_shell::permission::CAMERA),
+        found: None,
+        pages: Vec::new(),
+        undo: None,
+        confirming: None,
+        expecting: VecDeque::new(),
+        burst: Vec::new(),
+        bursting: false,
+        dual_first: None,
+        run: None,
+        pro: Pro::default(),
+        framing: Framing::default(),
+        buttons: vec![1.0],
+        zoom_range: (1.0, 1.0),
+        law,
+        worker,
+        tree,
+        last_code: None,
+        countdown_at: None,
+        ring_until: 0,
+        ocr: None,
+        picked: Arc::new(Mutex::new(Vec::new())),
+        read_text: Arc::new(Mutex::new(None)),
+        thumb: None,
+        choosing_own: None,
+    }));
+    STATE.with(|s| *s.borrow_mut() = Some(st.clone()));
+    {
+        let mut s = st.borrow_mut();
+        s.buttons = lenses::buttons(&s.caps.lenses);
+        s.keep();
+        apply_look(win, &s);
+        words(win, &s);
+        if s.shared().hide_screens && opened != Opened::Locked {
+            s.phone.secure(true);
+        }
+        if opened == Opened::Locked {
+            s.phone.over_lock(true);
+        }
+        win.set_locked(opened.limited());
+        if !s.k.first_done && opened == Opened::Normal {
+            win.set_screen(2);
+        } else {
+            win.set_screen(0);
+            show_view(win, &mut s);
+        }
+        if folder_note {
+            win.set_message(w("cam_nt_folder_gone").into());
+        }
+    }
+    wire(win, &st);
+    // Android's "app settings" link opens Settings
+    if action == "android.intent.action.APPLICATION_PREFERENCES" {
+        if let Ok(mut s) = st.try_borrow_mut() {
+            open_settings(win, &mut s);
+        }
+    }
+    // the camera's events, the work done, frames, the countdown, the level: read ten times a second
+    let timer = slint::Timer::default();
+    let weak = win.as_weak();
+    let st2 = st.clone();
+    timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_millis(100),
+        move || {
+            if let Some(win) = weak.upgrade() {
+                if let Ok(mut s) = st2.try_borrow_mut() {
+                    tick(&win, &mut s);
+                }
+            }
+        },
+    );
+    std::mem::forget(timer);
+}
+
+fn apply_look(win: &CameraWindow, s: &Ui) {
+    let sh = s.shared();
+    apply_theme(win, &sh.choices, true, BAR, ACCENT);
+    win.set_long_messages(sh.choices.long_messages);
+}
+
+fn words(win: &CameraWindow, s: &Ui) {
+    win.set_allow_title(w("cam_nt_allow_title").into());
+    win.set_allow_body(w("cam_nt_allow_body").into());
+    win.set_allow_button(w("cam_allow_camera").into());
+    win.set_from_photo_label(w("cam_scan_from_photo").into());
+    win.set_close_label(w("cam_close").into());
+    win.set_dual_again(w("cam_nt_dual_again").into());
+    win.set_w_use(w("plenty_core_lock_ok").into());
+    win.set_fo_title(w("app_launcher_name").into());
+    win.set_fo_body(w("cam_nt_promise").into());
+    win.set_fo_main(w("cam_nt_start_fresh").into());
+    win.set_fo_second(w("cam_nt_bring_backup").into());
+    win.set_fo_link(w("cam_nt_read_privacy").into());
+    win.set_jt_send_label(w("cam_send_to").into());
+    win.set_jt_gallery(w("cam_open_in_gallery").into());
+    win.set_jt_share_label(w("cam_share").into());
+    win.set_jt_delete_label(w("cam_delete").into());
+    win.set_jt_previous_label(w("cam_previous").into());
+    win.set_jt_next_label(w("cam_next").into());
+    let tabs: Vec<Tab> = s
+        .tabs()
+        .iter()
+        .map(|t| {
+            let (word, ic) = match *t {
+                "video" => ("cam_tab_video", "cam_video"),
+                "scan" => ("cam_tab_scan", "cam_scan"),
+                "pro" => ("cam_tab_pro", "cam_pro"),
+                _ => ("cam_tab_photo", "cam_photo"),
+            };
+            Tab {
+                label: w(word).into(),
+                icon: named_icon(ic),
+                action: false,
+            }
+        })
+        .collect();
+    win.set_tabs(ModelRc::new(VecModel::from(tabs)));
+}
+
+// ============================================================================ the viewfinder
+
+/// The camera opens (or opens again) for the tab and mode on screen.
+fn open_camera(win: &CameraWindow, s: &mut Ui) {
+    if !s.allowed || win.get_screen() != 0 || !LIVE.load(Ordering::SeqCst) {
+        return;
+    }
+    place_picture(win, s);
+    let p = &s.k.prefs;
+    let video = s.view.is_video();
+    let scan = s.view.tab == "scan";
+    let ext = match (s.view.tab.as_str(), s.view.photo_mode.as_str()) {
+        ("photo", "night") => "night",
+        ("photo", "portrait") => "portrait",
+        _ => "",
+    };
+    let (x, y, wd, h) = physical(win);
+    let o = Open {
+        front: s.view.front,
+        what: if video {
+            "video"
+        } else if scan {
+            "scan"
+        } else {
+            "photo"
+        }
+        .into(),
+        place: (x, y, wd, h),
+        frames: scan || (s.view.quick.timer == "palm" && s.view.front && s.palm_model()),
+        frame_gap_ms: 200,
+        quality: cs::jpeg_quality(p.int(key::PHOTO_QUALITY)),
+        ultra_hdr: p.text(key::PHOTO_FORMAT) == "ultrahdr" && s.caps.ultra_hdr && !video,
+        extension: ext.into(),
+        video: s.caps.video_size_for(&p.text(key::VIDEO_RES)),
+        faces: p.on(key::FRAMING_HELP) && s.caps.faces && !video,
+        flash: s.view.quick.flash.clone(),
+    };
+    s.phone.cam_open(&o);
+    s.phone
+        .sense(s.view.quick.level || s.view.photo_mode == "panorama");
+    s.cam_open = true;
+    win.set_cam_live(true);
+    let hand = p.text(key::VOLUME_KEYS) != "off";
+    s.phone.volume_keys(hand);
+}
+
+fn close_camera(win: &CameraWindow, s: &mut Ui) {
+    if s.cam_open {
+        s.phone.cam_close();
+        s.phone.sense(false);
+        s.phone.volume_keys(false);
+        s.cam_open = false;
+    }
+    win.set_cam_live(false);
+}
+
+/// The picture's place in physical pixels (the shell's).
+fn physical(win: &CameraWindow) -> (i32, i32, i32, i32) {
+    let f = win.window().scale_factor();
+    let px = |v: f32| (v * f).round() as i32;
+    (
+        px(win.get_pic_x()),
+        px(win.get_pic_y()),
+        px(win.get_pic_w()),
+        px(win.get_pic_h()),
+    )
+}
+
+/// Where the picture goes for the shape, between the top bar and the controls.
+fn place_picture(win: &CameraWindow, s: &Ui) {
+    let top = win.get_room_top();
+    let bottom = win.get_room_bottom();
+    let width = win.window().size().width as f32 / win.window().scale_factor().max(0.1);
+    let room = (0.0, top, width, (bottom - top).max(1.0));
+    let shape = if s.view.tab == "photo" || s.view.tab == "pro" {
+        s.view.quick.shape.as_str()
+    } else {
+        "full"
+    };
+    // the full shape fills the room between the bars
+    let (x, y, wd, h) = view::picture_place(shape, room);
+    win.set_pic_x(x);
+    win.set_pic_y(y);
+    win.set_pic_w(wd);
+    win.set_pic_h(h);
+}
+
+fn show_view(win: &CameraWindow, s: &mut Ui) {
+    let v = &s.view;
+    win.set_allowed(s.allowed);
+    win.set_vf_title(v.title().into());
+    let icons: Vec<CamIcon> = v
+        .bar_icons(&s.caps)
+        .into_iter()
+        .map(|b| CamIcon {
+            id: b.id.into(),
+            icon: named_icon(b.icon),
+            spoken: b.spoken.into(),
+            lit: b.lit,
+        })
+        .collect();
+    win.set_icons(ModelRc::new(VecModel::from(icons)));
+    let tab_index = s.tabs().iter().position(|t| *t == v.tab).unwrap_or(0) as i32;
+    win.set_tab(tab_index);
+    let modes: Vec<CamMode> = v
+        .modes(&s.k.prefs, &s.caps)
+        .into_iter()
+        .map(|m| CamMode {
+            name: View::mode_name(m).into(),
+            chosen: m == v.mode(),
+        })
+        .collect();
+    win.set_modes(ModelRc::new(VecModel::from(modes)));
+    let lens_on = !v.front && (v.tab == "photo" || v.tab == "video" || v.tab == "pro");
+    let chosen = lenses::lens_for(&s.buttons, v.zoom);
+    let lens_list: Vec<CamLens> = if lens_on {
+        s.buttons
+            .iter()
+            .map(|b| {
+                let on = (*b - chosen).abs() < 0.01;
+                let label = if on && (v.zoom - b).abs() > 0.05 {
+                    lenses::label(v.zoom, true)
+                } else {
+                    lenses::label(*b, on)
+                };
+                CamLens {
+                    label: label.into(),
+                    chosen: on,
+                    spoken: fill("cam_zoom_to", &[&lenses::label(*b, false)]).into(),
+                }
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+    win.set_lenses(ModelRc::new(VecModel::from(lens_list)));
+    win.set_chip(v.chip().unwrap_or_default().into());
+    win.set_hint(v.hint().unwrap_or_default().into());
+    win.set_time_pill(v.time_pill().unwrap_or_default().into());
+    win.set_filming(v.filming.is_some_and(|f| !f.paused));
+    win.set_grid(v.quick.grid);
+    win.set_level_on(v.quick.level && s.phone.pointing().is_some());
+    win.set_scanning(v.tab == "scan");
+    win.set_shutter_kind(match v.shutter() {
+        Shutter::Photo => 0,
+        Shutter::Record => 1,
+        Shutter::Stop => 2,
+        Shutter::Scan => 3,
+        Shutter::Hidden => 4,
+    });
+    win.set_shutter_spoken(v.shutter_spoken().into());
+    let (right, spoken) = if v.tab == "scan" {
+        (3, w("cam_torch"))
+    } else if let Some(f) = v.filming {
+        if f.paused {
+            (2, w("cam_nt_carry_on"))
+        } else {
+            (1, w("cam_nt_pause_recording"))
+        }
+    } else if s.caps.both_sides() {
+        (0, w("cam_flip"))
+    } else {
+        (4, String::new())
+    };
+    win.set_right_kind(right);
+    win.set_right_spoken(spoken.into());
+    win.set_torch_on(v.torch);
+    let badge = v.badge();
+    win.set_badge(
+        if v.pending > 0 {
+            v.pending.to_string()
+        } else {
+            String::new()
+        }
+        .into(),
+    );
+    win.set_badge_spoken(badge.unwrap_or_default().into());
+    win.set_thumb_spoken(
+        w(if s.visit.list.is_empty() {
+            "cam_nothing_yet"
+        } else {
+            "cam_last_photo"
+        })
+        .into(),
+    );
+    match &s.thumb {
+        Some(t) => {
+            win.set_thumb(t.clone());
+            win.set_has_thumb(true);
+        }
+        None => win.set_has_thumb(false),
+    }
+    win.set_pro_shown(v.tab == "pro" && !v.is_video());
+    show_pro(win, s);
+    match &s.found {
+        Some(f) => {
+            win.set_card_shown(true);
+            win.set_card_kind(f.card.kind.clone().into());
+            win.set_card_big(f.card.big.clone().into());
+            win.set_card_small(f.card.small.clone().into());
+            win.set_card_warning(f.card.warning.clone().unwrap_or_default().into());
+            win.set_card_buttons(strings(f.card.labels()));
+        }
+        None => win.set_card_shown(false),
+    }
+    if !s.pages.is_empty() && s.found.is_none() {
+        win.set_card_shown(true);
+        win.set_card_kind(scan::pages_title(s.pages.len()).into());
+        win.set_card_big(w("cam_pages_body").into());
+        win.set_card_small("".into());
+        win.set_card_warning("".into());
+        win.set_card_buttons(strings(vec![
+            w("cam_save_pdf"),
+            w("cam_add_page"),
+            w("cam_start_again"),
+        ]));
+    }
+    win.set_has_ghost(s.dual_first.is_some() && v.photo_mode == "dual" && v.tab == "photo");
+}
+
+fn show_pro(win: &CameraWindow, s: &Ui) {
+    let Some(c) = s.facts.back() else {
+        return;
+    };
+    let (lo, hi, step) = s.phone.exposure_range();
+    let isos = camera::pro::iso_steps(c.iso.0, c.iso.1);
+    let shutters = camera::pro::shutter_steps(c.shutter.0, c.shutter.1);
+    let auto = w("cam_auto");
+    let tabs = vec![
+        ProTab {
+            name: w("cam_pro_ev").into(),
+            value: camera::pro::brightness_label(s.pro.ev, step).into(),
+        },
+        ProTab {
+            name: w("cam_pro_iso").into(),
+            value: s
+                .pro
+                .iso
+                .and_then(|i| isos.get(i))
+                .map_or(auto.clone(), |v| v.to_string())
+                .into(),
+        },
+        ProTab {
+            name: w("cam_pro_shutter").into(),
+            value: s
+                .pro
+                .shutter
+                .and_then(|i| shutters.get(i))
+                .map_or(auto.clone(), |v| camera::pro::shutter_label(*v))
+                .into(),
+        },
+        ProTab {
+            name: w("cam_pro_focus").into(),
+            value: s
+                .pro
+                .focus
+                .map_or(auto.clone(), |p| {
+                    camera::pro::focus_label(camera::pro::focus_diopters(p, c.closest))
+                })
+                .into(),
+        },
+        ProTab {
+            name: w("cam_nt_white_balance").into(),
+            value: camera::pro::WHITE_BALANCE
+                .get(s.pro.wb)
+                .map_or(auto.clone(), |(n, _)| (*n).to_string())
+                .into(),
+        },
+    ];
+    win.set_pro_tabs(ModelRc::new(VecModel::from(tabs)));
+    win.set_pro_tab(s.pro.tab as i32);
+    win.set_pro_auto(auto.into());
+    let (value, max) = match s.pro.tab {
+        0 => ((s.pro.ev - lo) as f32, (hi - lo).max(1) as f32),
+        1 => (
+            s.pro.iso.unwrap_or(0) as f32,
+            isos.len().saturating_sub(1).max(1) as f32,
+        ),
+        2 => (
+            s.pro.shutter.unwrap_or(0) as f32,
+            shutters.len().saturating_sub(1).max(1) as f32,
+        ),
+        3 => (s.pro.focus.unwrap_or(0) as f32, 100.0),
+        _ => (
+            s.pro.wb as f32,
+            (camera::pro::WHITE_BALANCE.len() - 1) as f32,
+        ),
+    };
+    win.set_pro_value(value);
+    win.set_pro_max(max);
+}
+
+fn apply_pro(s: &Ui) {
+    let Some(c) = s.facts.back() else {
+        return;
+    };
+    let isos = camera::pro::iso_steps(c.iso.0, c.iso.1);
+    let shutters = camera::pro::shutter_steps(c.shutter.0, c.shutter.1);
+    let m = Manual {
+        iso: s
+            .pro
+            .iso
+            .and_then(|i| isos.get(i).copied())
+            .or(s.pro.shutter.map(|_| isos.first().copied().unwrap_or(100))),
+        shutter_ns: s
+            .pro
+            .shutter
+            .and_then(|i| shutters.get(i).copied())
+            .or(s.pro.iso.map(|_| 16_666_667)),
+        focus: s
+            .pro
+            .focus
+            .map(|p| camera::pro::focus_diopters(p, c.closest)),
+        awb: (s.pro.wb > 0).then(|| {
+            camera::pro::WHITE_BALANCE
+                .get(s.pro.wb)
+                .map_or(1, |(_, m)| *m)
+        }),
+    };
+    s.phone.manual(&m);
+    s.phone.exposure(s.pro.ev);
+}
+
+/// The shutter (the screen's button, the volume keys, a Bluetooth button).
+fn shutter(win: &CameraWindow, s: &mut Ui) {
+    if !s.cam_open {
+        return;
+    }
+    if s.view.countdown.is_some() {
+        return;
+    }
+    match s.view.shutter() {
+        Shutter::Stop => {
+            s.phone.stop();
+            return;
+        }
+        Shutter::Record => {
+            if !s.phone.has("android.permission.RECORD_AUDIO") {
+                // the microphone is asked for the first time someone films; this time it films without sound
+                s.phone.ask(&["android.permission.RECORD_AUDIO"]);
+            }
+            let name = names::file_name("VID", "mp4", &s.stamp(), 0);
+            let tree = s.k.prefs.text(key::SAVE_FOLDER);
+            let path = if tree.is_empty() {
+                String::new()
+            } else {
+                s.cache_file("video")
+                    .map(|p| p.with_extension("mp4").to_string_lossy().into_owned())
+                    .unwrap_or_default()
+            };
+            s.phone
+                .record(&name, &path, s.phone.has("android.permission.RECORD_AUDIO"));
+            s.view.filming = Some(Filming {
+                ms: 0,
+                paused: false,
+            });
+            show_view(win, s);
+            return;
+        }
+        Shutter::Hidden => return,
+        Shutter::Scan => {
+            let what = if s.view.scan_mode == "text" {
+                For::Text
+            } else {
+                For::Page
+            };
+            take(s, what);
+            return;
+        }
+        Shutter::Photo => {}
+    }
+    let secs = s.view.timer_secs();
+    if secs > 0 {
+        s.view.countdown = Some(secs);
+        s.countdown_at = Some(s.now() + 1000);
+        win.set_countdown(secs.to_string().into());
+        return;
+    }
+    fire(win, s);
+}
+
+/// The picture is taken now (after any timer).
+fn fire(win: &CameraWindow, s: &mut Ui) {
+    let mode = s.view.photo_mode.clone();
+    if s.view.opened == Opened::AskedPhoto {
+        take(s, For::Answer);
+        return;
+    }
+    if s.view.tab == "photo" {
+        match mode.as_str() {
+            "dual" => {
+                take(
+                    s,
+                    if s.dual_first.is_none() {
+                        For::DualFirst
+                    } else {
+                        For::DualSecond
+                    },
+                );
+                return;
+            }
+            "long" | "astro" => {
+                let now = s.now();
+                let (secs, gap) = if mode == "long" {
+                    let c = LONG.get(s.view.long_choice).copied().unwrap_or(LONG[1]);
+                    (i64::from(c.seconds), 500)
+                } else {
+                    (
+                        i64::from(plan::astro_seconds(
+                            plan::ASTRO.get(s.view.astro_choice).copied().unwrap_or(0),
+                        )),
+                        4000,
+                    )
+                };
+                s.run = Some(Run {
+                    kind: if mode == "long" { "long" } else { "astro" },
+                    frames: Vec::new(),
+                    until_ms: now + secs * 1000,
+                    gap_ms: gap,
+                    next_ms: now,
+                    last_bearing: None,
+                });
+                win.set_status(w("cam_seq_saving").into());
+                return;
+            }
+            "panorama" => {
+                if s.run.is_some() {
+                    finish_run(win, s);
+                } else {
+                    let now = s.now();
+                    s.run = Some(Run {
+                        kind: "pano",
+                        frames: Vec::new(),
+                        until_ms: now + 120_000,
+                        gap_ms: 0,
+                        next_ms: now,
+                        last_bearing: None,
+                    });
+                    take(s, For::Pano);
+                }
+                return;
+            }
+            _ => {}
+        }
+    }
+    take(s, For::Photo);
+    // screen flash for a selfie in the dark: the screen lights for the moment of the picture
+    if s.view.front && s.view.quick.flash == "on" && s.k.prefs.on(key::SCREEN_FLASH) {
+        s.ring_until = s.now() + 300;
+    }
+}
+
+fn take(s: &mut Ui, what: For) {
+    let Some(path) = s.cache_file("shot") else {
+        return;
+    };
+    let place = if s.view.quick.location && s.view.opened != Opened::Locked {
+        s.phone.location()
+    } else {
+        None
+    };
+    let mirror = s.view.front && s.k.prefs.on(key::MIRROR);
+    let flash = if s.view.front {
+        "off".to_string()
+    } else {
+        s.view.quick.flash.clone()
+    };
+    s.phone.take(&path.to_string_lossy(), &flash, mirror, place);
+    s.expecting.push_back(what);
+}
+
+fn finish_run(win: &CameraWindow, s: &mut Ui) {
+    let Some(r) = s.run.take() else {
+        return;
+    };
+    win.set_status("".into());
+    let q = cs::jpeg_quality(s.k.prefs.int(key::PHOTO_QUALITY));
+    let name = names::file_name("IMG", "jpg", &s.stamp(), 0);
+    let job = match r.kind {
+        "pano" => Job::Pano {
+            paths: r.frames,
+            fov: s.caps.fov,
+            step: plan::pano::step_degrees(s.caps.fov),
+            name,
+            quality: q,
+        },
+        "astro" => Job::Stack {
+            paths: r.frames,
+            kind: plan::StackKind::Average,
+            gain: plan::ASTRO_GAIN,
+            name,
+            quality: q,
+        },
+        _ => {
+            let c = LONG.get(s.view.long_choice).copied().unwrap_or(LONG[1]);
+            Job::Stack {
+                paths: r.frames,
+                kind: c.kind,
+                gain: 1.0,
+                name,
+                quality: q,
+            }
+        }
+    };
+    s.view.pending = s.worker.queue(job);
+    show_view(win, s);
+}
+
+/// A photo the shell took is whole.
+fn photo_taken(win: &CameraWindow, s: &mut Ui, path: String) {
+    let p = PathBuf::from(&path);
+    let what = s.expecting.pop_front().unwrap_or(For::Photo);
+    let prefs = &s.k.prefs;
+    let q = cs::jpeg_quality(prefs.int(key::PHOTO_QUALITY));
+    let chosen = Processing::of(&prefs.text(key::PROCESSING));
+    match what {
+        For::Photo => {
+            let level = cs::level_for(
+                chosen,
+                s.view.pending,
+                prefs.on(key::NEVER_WAIT),
+                s.heavy_model(),
+            );
+            let ext = names::photo_ext(&prefs.text(key::PHOTO_FORMAT), s.caps.sdk);
+            let name = names::file_name("IMG", ext, &s.stamp(), 0);
+            let as_is = prefs.text(key::PHOTO_FORMAT) == "ultrahdr";
+            s.view.pending = s.worker.queue(Job::Photo {
+                path: p,
+                name,
+                level,
+                quality: q,
+                keep_original: prefs.on(key::KEEP_ORIGINAL),
+                as_is,
+            });
+        }
+        For::Burst => {
+            s.burst.push(p);
+            if s.bursting && s.burst.len() < 20 {
+                take(s, For::Burst);
+                win.set_status(fill("cam_burst_count", &[&s.burst.len().to_string()]).into());
+            } else {
+                end_burst(win, s);
+            }
+        }
+        For::DualFirst => {
+            if let Some((wd, h, rgba)) = std::fs::read(&p)
+                .ok()
+                .and_then(|b| camera::pictures::decode(&b, camera::pictures::LIGHT_MAX_PIXELS).ok())
+                .map(|r| camera::pictures::ghost(&r, 720))
+            {
+                let buf =
+                    slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&rgba, wd, h);
+                win.set_ghost(slint::Image::from_rgba8(buf));
+            }
+            s.dual_first = Some(p);
+            s.view.dual_first = true;
+        }
+        For::DualSecond => {
+            if let Some(first) = s.dual_first.take() {
+                let name = names::dual_name(&s.stamp(), "jpg");
+                s.view.pending = s.worker.queue(Job::Dual {
+                    first,
+                    second: p,
+                    name,
+                    quality: q,
+                    keep: prefs.on(key::KEEP_ORIGINAL),
+                });
+            }
+            s.view.dual_first = false;
+        }
+        For::Frame | For::Pano => {
+            if let Some(r) = s.run.as_mut() {
+                r.frames.push(p);
+                if r.frames.len() >= plan::MAX_FRAMES
+                    || (r.kind == "pano" && r.frames.len() >= plan::pano::MAX_SHOTS)
+                {
+                    finish_run(win, s);
+                }
+            } else {
+                let _ = std::fs::remove_file(&p);
+            }
+        }
+        For::Page => page_taken(win, s, &p),
+        For::Text => text_taken(s, &p),
+        For::Answer => {
+            s.phone.answer(&path, "");
+        }
+    }
+    show_view(win, s);
+}
+
+fn end_burst(win: &CameraWindow, s: &mut Ui) {
+    s.bursting = false;
+    win.set_status("".into());
+    let paths = std::mem::take(&mut s.burst);
+    if paths.is_empty() {
+        return;
+    }
+    let prefs = &s.k.prefs;
+    let level = cs::level_for(
+        Processing::of(&prefs.text(key::PROCESSING)),
+        s.view.pending,
+        prefs.on(key::NEVER_WAIT),
+        false,
+    );
+    let job = Job::Burst {
+        paths,
+        stamp: s.stamp().text(),
+        level,
+        quality: cs::jpeg_quality(prefs.int(key::PHOTO_QUALITY)),
+    };
+    s.view.pending = s.worker.queue(job);
+}
+
+fn page_taken(win: &CameraWindow, s: &mut Ui, p: &std::path::Path) {
+    let read = plenty_ui::picture::Read {
+        max_side: 2400,
+        upright: true,
+    };
+    let pic = std::fs::read(p)
+        .ok()
+        .and_then(|b| plenty_ui::picture::decode(&b, &read).ok());
+    let _ = std::fs::remove_file(p);
+    let Some(pic) = pic else {
+        win.set_message(w("cam_scan_nothing").into());
+        return;
+    };
+    if s.pages.len() >= scan::MAX_PAGES {
+        win.set_message(w("cam_scan_max_pages").into());
+        return;
+    }
+    let page = match plenty_ui::scan::find_edges(&pic) {
+        Some(q) => plenty_ui::scan::straighten(&pic, &q, 0),
+        None => pic,
+    };
+    s.pages.push(plenty_ui::scan::clean(&page, false));
+}
+
+fn text_reader(s: &mut Ui) -> Option<Arc<plenty_ocr::TextReader>> {
+    if s.ocr.is_none() {
+        let (d, r) = s.phone.ocr_models()?;
+        s.ocr = plenty_ocr::TextReader::new(d, r).ok().map(Arc::new);
+    }
+    s.ocr.clone()
+}
+
+/// Reads the words in a photo on its own thread; the timer shows the card.
+fn text_taken(s: &mut Ui, p: &std::path::Path) {
+    let bytes = std::fs::read(p).ok();
+    let _ = std::fs::remove_file(p);
+    read_words(s, bytes);
+}
+
+fn read_words(s: &mut Ui, bytes: Option<Vec<u8>>) {
+    let Some(reader) = text_reader(s) else {
+        if let Ok(mut r) = s.read_text.lock() {
+            *r = Some(None);
+        }
+        return;
+    };
+    let out = s.read_text.clone();
+    std::thread::spawn(move || {
+        let read = plenty_ui::picture::Read {
+            max_side: 1600,
+            upright: true,
+        };
+        let text = bytes
+            .and_then(|b| plenty_ui::picture::decode(&b, &read).ok())
+            .and_then(|pic| {
+                reader
+                    .read_rgba(
+                        &pic.to_rgba(),
+                        pic.width,
+                        pic.height,
+                        plenty_ocr::Layout::Blocks,
+                    )
+                    .ok()
+            })
+            .map(|t| scan::join_lines(&t.lines().map(str::to_string).collect::<Vec<_>>()))
+            .filter(|t| !t.trim().is_empty());
+        if let Ok(mut r) = out.lock() {
+            *r = Some(text);
+        }
+    });
+}
+
+fn saved_pdf(win: &CameraWindow, s: &mut Ui) {
+    let settings = plenty_ui::scan::Settings {
+        max_pages: scan::MAX_PAGES,
+        makes: plenty_ui::scan::Makes::Pdf,
+        grey: false,
+        longest_side: 0,
+        read_after: false,
+        find_edges: true,
+    };
+    let base = format!("SCAN_{}", s.stamp().text());
+    let made = plenty_ui::scan::finish(&s.pages, &settings, &base);
+    let Ok(made) = made else {
+        win.set_message(w("cam_cant_save").into());
+        return;
+    };
+    let Some(file) = made.first() else {
+        return;
+    };
+    let name = format!("{base}.pdf");
+    let saved = s.phone.shared_path(&name).and_then(|path| {
+        std::fs::write(&path, &file.bytes).ok()?;
+        Some(path)
+    });
+    // the PDF goes into Documents/Scans: through the share sheet's file for now (the shell saves into DCIM only)
+    match saved {
+        Some(path) => {
+            s.phone.share_file(&path, "application/pdf");
+            s.pages.clear();
+            win.set_message(fill("cam_pdf_saved_body", &[&name]).into());
+        }
+        None => win.set_message(w("cam_cant_save").into()),
+    }
+}
+
+/// What a frame from the camera shows (Scan: codes, read live).
+fn read_frame(win: &CameraWindow, s: &mut Ui) {
+    let Some(f) = s.phone.frame() else {
+        return;
+    };
+    if s.view.tab != "scan"
+        || s.found.is_some()
+        || !s.pages.is_empty()
+        || s.view.scan_mode == "documents"
+        || s.view.scan_mode == "text"
+    {
+        return;
+    }
+    let up = f.upright();
+    let Some(code) = plenty_codes::find_luma(&up.luma, up.w, up.h) else {
+        return;
+    };
+    let now = s.now();
+    // the same code seen again within two seconds is the same find
+    if s.last_code
+        .as_ref()
+        .is_some_and(|(t, at)| *t == code.text && now - at < 2000)
+    {
+        return;
+    }
+    s.last_code = Some((code.text.clone(), now));
+    show_code(win, s, &code.text, &code.format);
+}
+
+fn show_code(win: &CameraWindow, s: &mut Ui, text: &str, format: &str) {
+    let wallet = s.phone.installed("org.plentysoftware.wallet");
+    let found = scan::card_for(
+        text,
+        format,
+        s.phone.sdk(),
+        wallet,
+        s.k.prefs.on(key::SCAN_OPEN_LINKS),
+    );
+    if let Some(link) = &found.open_now {
+        s.phone.open_link(link);
+        return;
+    }
+    s.found = Some(found);
+    show_view(win, s);
+}
+
+fn do_step(win: &CameraWindow, s: &mut Ui, step: &Step) {
+    let ph = s.phone.clone();
+    match step {
+        Step::Open(l) => {
+            ph.open_link(l);
+        }
+        Step::Copy { text, .. } => {
+            ph.copy(text);
+            win.set_message(w("cam_copied").into());
+        }
+        Step::Share(t) | Step::Notes(t) => ph.share_text(t),
+        Step::Connect(wf) => {
+            let link = format!("WIFI:T:{};S:{};P:{};;", wf.security, wf.name, wf.password);
+            if !ph.open_link(&link) {
+                win.set_message(w("cam_cant_connect").into());
+            }
+        }
+        Step::AddContact(c) => {
+            ph.share_text(&format!("{}\n{}\n{}\n{}", c.name, c.phone, c.email, c.org))
+        }
+        Step::AddEvent(e) => ph.share_text(&format!("{}\n{}", e.title, e.location)),
+        Step::Map(g) => {
+            ph.open_link(g);
+        }
+        Step::Email(a) => {
+            ph.open_link(&format!("mailto:{a}"));
+        }
+        Step::Call(n) => {
+            ph.open_link(&format!("tel:{n}"));
+        }
+        Step::Message(n, m) => {
+            ph.open_link(&format!("smsto:{n}?body={m}"));
+        }
+        Step::Wallet(n, f) => {
+            ph.open_link(&format!("plentywallet://add?number={n}&format={f}"));
+        }
+    }
+    s.found = None;
+    show_view(win, s);
+}
+
+fn tick(win: &CameraWindow, s: &mut Ui) {
+    let now = s.now();
+    // Android stopped Camera: the camera closes; back in front, it opens again
+    let live = LIVE.load(Ordering::SeqCst);
+    if !live && s.cam_open {
+        if s.view.filming.is_some() {
+            s.phone.stop();
+        }
+        close_camera(win, s);
+    } else if live && !s.cam_open && win.get_screen() == 0 && s.allowed {
+        open_camera(win, s);
+        show_view(win, s);
+    }
+    if !s.allowed && s.phone.has(plenty_shell::permission::CAMERA) {
+        s.allowed = true;
+        open_camera(win, s);
+        show_view(win, s);
+    }
+    while let Some(e) = s.phone.event() {
+        match e {
+            Event::Photo(p) => photo_taken(win, s, p),
+            Event::PhotoFailed => {
+                s.expecting.pop_front();
+                win.set_message(w("cam_photo_failed").into());
+            }
+            Event::VideoTime(ms) => {
+                if let Some(f) = s.view.filming.as_mut() {
+                    f.ms = ms;
+                }
+                win.set_time_pill(s.view.time_pill().unwrap_or_default().into());
+            }
+            Event::VideoSaved(uri) => {
+                s.view.filming = None;
+                video_saved(win, s, uri);
+            }
+            Event::VideoFailed => {
+                s.view.filming = None;
+                win.set_message(w("cam_video_failed").into());
+                show_view(win, s);
+            }
+            Event::OpenFailed => {
+                win.set_message(w("cam_cant_open").into());
+            }
+            Event::Opened => {
+                s.zoom_range = s.phone.zoom_range();
+                if s.caps.portrait == s.caps.night && !s.caps.portrait {
+                    let own = s.phone.own_modes();
+                    if !own.is_empty() {
+                        s.caps = caps_of(&s.facts, &own);
+                    }
+                }
+                if s.view.tab == "pro" {
+                    apply_pro(s);
+                }
+                show_view(win, s);
+            }
+            Event::FramesOff | Event::Turned(_) => {}
+        }
+    }
+    // what the worker finished
+    for d in s.worker.take() {
+        match d {
+            Done::Saved(uri, name, mime, size) => {
+                let t = Taken {
+                    uri: uri.clone(),
+                    name,
+                    mime,
+                    at: now,
+                    size,
+                };
+                s.visit.add(t);
+                s.thumb = thumbnail(s, &uri);
+            }
+            Done::Failed => win.set_message(w("cam_cant_save").into()),
+            Done::Pending(n) => s.view.pending = n,
+        }
+        show_view(win, s);
+    }
+    // words read
+    let read = s.read_text.lock().ok().and_then(|mut r| r.take());
+    if let Some(text) = read {
+        match text {
+            Some(t) => {
+                s.found = Some(scan::text_card(
+                    &t,
+                    s.phone.installed("org.plentysoftware.notes"),
+                ));
+                show_view(win, s);
+            }
+            None => win.set_message(w("cam_scan_no_text").into()),
+        }
+    }
+    // pickers' answers
+    let picked: Vec<(String, Option<String>)> = s
+        .picked
+        .lock()
+        .map(|mut p| std::mem::take(&mut *p))
+        .unwrap_or_default();
+    for (what, answer) in picked {
+        picked_answer(win, s, &what, answer);
+    }
+    if s.cam_open {
+        read_frame(win, s);
+        // the timer counting down
+        if let (Some(left), Some(at)) = (s.view.countdown, s.countdown_at) {
+            if now >= at {
+                if left <= 1 {
+                    s.view.countdown = None;
+                    s.countdown_at = None;
+                    win.set_countdown("".into());
+                    fire(win, s);
+                } else {
+                    s.view.countdown = Some(left - 1);
+                    s.countdown_at = Some(at + 1000);
+                    win.set_countdown((left - 1).to_string().into());
+                }
+            }
+        }
+        // a run of pictures: the next frame
+        let mut next = false;
+        let mut done = false;
+        let bearing = s.phone.pointing().map(|p| p.0);
+        if let Some(r) = s.run.as_mut() {
+            match r.kind {
+                "pano" => {
+                    let step = plan::pano::step_degrees(s.caps.fov);
+                    if let (Some(b), Some(last)) = (bearing, r.last_bearing) {
+                        if plan::pano::due(last, b, step) {
+                            r.last_bearing = Some(b);
+                            next = true;
+                        }
+                    } else if r.last_bearing.is_none() {
+                        r.last_bearing = bearing;
+                    }
+                    done = now > r.until_ms;
+                }
+                _ => {
+                    if now >= r.until_ms {
+                        done = true;
+                    } else if now >= r.next_ms {
+                        r.next_ms = now + r.gap_ms;
+                        next = true;
+                    }
+                }
+            }
+        }
+        if next {
+            let what = if s.run.as_ref().is_some_and(|r| r.kind == "pano") {
+                For::Pano
+            } else {
+                For::Frame
+            };
+            take(s, what);
+        }
+        if done && s.expecting.is_empty() {
+            finish_run(win, s);
+        }
+        // the spirit level, and spoken framing help
+        if s.view.quick.level {
+            if let Some((_, _, roll)) = s.phone.pointing() {
+                win.set_level_on(true);
+                win.set_level_angle(roll);
+            }
+        }
+        if s.k.prefs.on(key::FRAMING_HELP) && (s.view.tab == "photo" || s.view.tab == "pro") {
+            let level = s.view.quick.level && s.phone.pointing().is_some_and(|p| p.2.abs() < 1.0);
+            let words = Framing::words(s.phone.faces(), level, false);
+            if let Some(say) = s.framing.say(words, now) {
+                s.phone.speak(&say);
+            }
+        }
+        // the volume keys and a Bluetooth or headset button
+        while let Some(up) = s.phone.volume_key() {
+            match s.k.prefs.text(key::VOLUME_KEYS).as_str() {
+                "zoom" => {
+                    let z = (s.view.zoom * if up { 1.25 } else { 0.8 })
+                        .clamp(s.zoom_range.0, s.zoom_range.1.max(1.0));
+                    s.view.zoom = z;
+                    s.phone.zoom(z);
+                    show_view(win, s);
+                }
+                "shutter" => shutter(win, s),
+                _ => {}
+            }
+        }
+    }
+    if s.ring_until > 0 && now > s.ring_until {
+        s.ring_until = 0;
+        win.set_ring_x(-100.0);
+    }
+    s.visit.expire(now);
+}
+
+fn video_saved(win: &CameraWindow, s: &mut Ui, uri: String) {
+    let tree = s.k.prefs.text(key::SAVE_FOLDER);
+    let name = names::file_name("VID", "mp4", &s.stamp(), 0);
+    // with a chosen folder the shell filmed into a file: now it goes into that folder
+    let address = if uri.starts_with("file:") || uri.starts_with('/') {
+        let path = uri.trim_start_matches("file://").to_string();
+        let a = s.phone.save(&path, &name, "video/mp4", &tree);
+        let _ = std::fs::remove_file(&path);
+        a
+    } else {
+        Some(uri)
+    };
+    match address {
+        Some(a) => {
+            if s.view.opened == Opened::AskedVideo {
+                s.phone.answer("", &a);
+            }
+            s.visit.add(Taken {
+                uri: a,
+                name,
+                mime: "video/mp4".into(),
+                at: s.now(),
+                size: (0, 0),
+            });
+        }
+        None => win.set_message(w("cam_video_failed").into()),
+    }
+    show_view(win, s);
+}
+
+/// The thumbnail: a small copy of the newest picture.
+fn thumbnail(s: &Ui, uri: &str) -> Option<slint::Image> {
+    let tmp = s.cache_file("thumb")?;
+    s.phone.copy_out(uri, &tmp.to_string_lossy())?;
+    let bytes = std::fs::read(&tmp).ok();
+    let _ = std::fs::remove_file(&tmp);
+    let read = plenty_ui::picture::Read {
+        max_side: 160,
+        upright: true,
+    };
+    let pic = plenty_ui::picture::decode(&bytes?, &read).ok()?;
+    let rgba = pic.to_rgba();
+    let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+        &rgba, pic.width, pic.height,
+    );
+    Some(slint::Image::from_rgba8(buf))
+}
+
+fn picked_answer(win: &CameraWindow, s: &mut Ui, what: &str, answer: Option<String>) {
+    let Some(a) = answer else {
+        return;
+    };
+    match what {
+        "from_photo" => {
+            let Some(bytes) = s.phone.read(&a) else {
+                win.set_message(w("cam_scan_nothing").into());
+                return;
+            };
+            let read = plenty_ui::picture::Read {
+                max_side: 2000,
+                upright: true,
+            };
+            let Ok(pic) = plenty_ui::picture::decode(&bytes, &read) else {
+                win.set_message(w("cam_scan_nothing").into());
+                return;
+            };
+            let codes =
+                plenty_codes::find_argb(&pic.pixels, pic.width as usize, pic.height as usize);
+            match codes.first() {
+                Some(c) => {
+                    let (t, f) = (c.text.clone(), c.format.clone());
+                    show_code(win, s, &t, &f);
+                }
+                None if s.view.scan_mode == "codes" => {
+                    win.set_message(w("cam_scan_no_code").into())
+                }
+                None => read_words(s, Some(bytes)),
+            }
+        }
+        "export" => {
+            let bytes = camera::data::export(&s.k.prefs);
+            if !s.phone.write(&a, &bytes) {
+                win.set_message(w("cam_cant_save").into());
+            }
+        }
+        "import" => {
+            let bytes = s.phone.read(&a).unwrap_or_default();
+            match camera::data::import(&mut s.k.prefs, &bytes) {
+                Ok(n) => {
+                    s.keep();
+                    apply_look(win, s);
+                    win.set_message(fill("cam_imported_settings", &[&n.to_string()]).into());
+                }
+                Err(_) => win.set_message(w("cam_import_not_camera").into()),
+            }
+            show_settings(win, s);
+        }
+        "folder" => {
+            s.k.prefs.set_text(key::SAVE_FOLDER, &a);
+            s.keep();
+            show_settings(win, s);
+        }
+        _ => {}
+    }
+}
+
+fn pick(s: &Ui, what: Pick, tag: &str) {
+    let out = s.picked.clone();
+    let tag = tag.to_string();
+    s.phone.pick(
+        what,
+        Box::new(move |answer| {
+            if let Ok(mut p) = out.lock() {
+                p.push((tag, answer));
+            }
+        }),
+    );
+}
+
+// ============================================================================ Quick settings
+
+fn quick(s: &Ui) -> Quick {
+    s.view
+        .quick_panel(&s.k.prefs, s.law, s.palm_model(), s.heavy_model())
+}
+
+fn show_quick(win: &CameraWindow, s: &Ui) {
+    let q = quick(s);
+    let rows: Vec<QuickRowData> = q
+        .rows
+        .iter()
+        .map(|r| match r {
+            QuickRow::Chips { label, options, .. } => QuickRowData {
+                kind: 0,
+                label: label.into(),
+                line: "".into(),
+                chips: strings(options.iter().map(|(_, w)| w.clone()).collect()),
+                chosen: r.chosen_index().map_or(-1, |i| i as i32),
+                on: false,
+                locked: false,
+            },
+            QuickRow::Switch {
+                label,
+                line,
+                on,
+                locked,
+                ..
+            } => QuickRowData {
+                kind: 1,
+                label: label.into(),
+                line: line.into(),
+                chips: ModelRc::default(),
+                chosen: -1,
+                on: *on,
+                locked: *locked,
+            },
+        })
+        .collect();
+    win.set_quick_title(q.title.into());
+    win.set_quick_rows(ModelRc::new(VecModel::from(rows)));
+    win.set_quick_link(q.link.unwrap_or_default().into());
+}
+
+// ============================================================================ Just taken
+
+fn show_taken(win: &CameraWindow, s: &mut Ui) {
+    let n = s.visit.list.len();
+    if n == 0 {
+        win.set_screen(0);
+        return;
+    }
+    s.shown = s.shown.min(n - 1);
+    let Some(t) = s.visit.list.get(s.shown).cloned() else {
+        return;
+    };
+    let (place, total) = s.visit.place(s.shown);
+    win.set_jt_title(
+        if s.visit.locked {
+            fill("cam_n_of", &[&place.to_string(), &total.to_string()])
+        } else {
+            w("cam_nt_just_taken")
+        }
+        .into(),
+    );
+    let video = t.mime.starts_with("video/");
+    win.set_jt_video(video);
+    let pic = if video { None } else { big_picture(s, &t.uri) };
+    win.set_jt_picture(pic.unwrap_or_default());
+    let st = Stamp::from_ms(t.at + s.phone.offset_ms(t.at));
+    let kind = if video {
+        "MP4".to_string()
+    } else {
+        t.name
+            .rsplit('.')
+            .next()
+            .unwrap_or("jpg")
+            .to_uppercase()
+            .replace("JPG", "JPEG")
+    };
+    let mut line = format!("{:02}:{:02} · ", st.hour, st.minute);
+    if t.size.0 > 0 {
+        line.push_str(&camera::visit::megapixels(t.size));
+        line.push_str(" · ");
+    }
+    line.push_str(&kind);
+    line.push_str(" · ");
+    line.push_str(&fill(
+        "cam_nt_from_visit",
+        &[&place.to_string(), &total.to_string()],
+    ));
+    win.set_jt_line(line.into());
+    let send: Vec<String> = [
+        ("org.plentysoftware.plants", "cam_app_plants"),
+        ("org.plentysoftware.notes", "cam_app_notes"),
+        ("org.plentysoftware.warranty", "cam_app_warranty"),
+        ("org.plentysoftware.recipes", "cam_app_recipes"),
+    ]
+    .iter()
+    .filter(|(p, _)| s.phone.installed(p))
+    .map(|(_, k)| w(k).replace("Plenty ", ""))
+    .collect();
+    win.set_jt_send(strings(send));
+    win.set_screen(4);
+}
+
+fn big_picture(s: &Ui, uri: &str) -> Option<slint::Image> {
+    let tmp = s.cache_file("big")?;
+    s.phone.copy_out(uri, &tmp.to_string_lossy())?;
+    let bytes = std::fs::read(&tmp).ok();
+    let _ = std::fs::remove_file(&tmp);
+    let read = plenty_ui::picture::Read {
+        max_side: 1600,
+        upright: true,
+    };
+    let pic = plenty_ui::picture::decode(&bytes?, &read).ok()?;
+    let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+        &pic.to_rgba(),
+        pic.width,
+        pic.height,
+    );
+    Some(slint::Image::from_rgba8(buf))
+}
+
+/// A copy to share: the place removed when that's on (Send to always removes it).
+fn share_copy(s: &Ui, t: &Taken, always_clear: bool) -> Option<PathBuf> {
+    let path = s.phone.shared_path(&t.name)?;
+    s.phone.copy_out(&t.uri, &path.to_string_lossy())?;
+    if always_clear || s.k.prefs.on(key::REMOVE_LOCATION) {
+        let b = std::fs::read(&path).ok()?;
+        std::fs::write(&path, camera::exif::without_place(&b)).ok()?;
+    }
+    Some(path)
+}
+
+/// Delete from Just taken: straight to the bin with Undo (handover §4 #7).
+fn delete_shown(win: &CameraWindow, s: &mut Ui) {
+    let Some(t) = s.visit.list.get(s.shown).cloned() else {
+        return;
+    };
+    let Some(files) = s.files.clone() else {
+        return;
+    };
+    let dir = files.join(camera::data::BIN_DIR);
+    let _ = std::fs::create_dir_all(&dir);
+    let id = uuid_like(s.now());
+    let path = dir.join(&id);
+    let size = s.phone.copy_out(&t.uri, &path.to_string_lossy());
+    let ok =
+        size.is_some_and(|n| n > 0 && n <= camera::data::BIN_MAX_BYTES) && s.phone.delete(&t.uri);
+    if !ok {
+        let _ = std::fs::remove_file(&path);
+        win.set_message(w("cam_cant_delete").into());
+        return;
+    }
+    let data = camera::data::BinPhoto {
+        file: id.clone(),
+        name: t.name.clone(),
+        mime: t.mime.clone(),
+    }
+    .to_data();
+    let mb = size.unwrap_or(0) as f64 / 1_000_000.0;
+    let entry = BinEntry {
+        id: id.clone(),
+        kind: camera::data::BIN_KIND.into(),
+        title: t.name.clone(),
+        detail: fill("cam_bin_detail", &[&format!("{mb:.1} MB")]),
+        at: s.now(),
+        data,
+    };
+    s.k.bin.push(entry.clone());
+    let first = !s.k.bin_told;
+    s.k.bin_told = true;
+    s.keep();
+    if let Some((at, taken)) = s.visit.remove(&t.uri) {
+        s.undo = Some(Undo::Deleted { at, taken, entry });
+    }
+    s.thumb = s.visit.last().and_then(|l| thumbnail(s, &l.uri.clone()));
+    win.set_message(
+        if first {
+            w("cam_nt_bin_once")
+        } else {
+            w("cam_nt_moved_undo")
+        }
+        .into(),
+    );
+    win.set_message_undo(true);
+    show_taken(win, s);
+}
+
+/// A bin photo goes back into the camera folder, the same bytes.
+fn restore(s: &mut Ui, entry: &BinEntry) -> Option<String> {
+    let p = camera::data::BinPhoto::from_data(&entry.data)?;
+    let path = s.files.as_ref()?.join(camera::data::BIN_DIR).join(&p.file);
+    let tree = s.k.prefs.text(key::SAVE_FOLDER);
+    let uri = s
+        .phone
+        .save(&path.to_string_lossy(), &p.name, &p.mime, &tree)?;
+    let _ = std::fs::remove_file(&path);
+    s.k.bin.retain(|e| e.id != entry.id);
+    s.keep();
+    Some(uri)
+}
+
+fn uuid_like(now: i64) -> String {
+    let n = now as u64 ^ 0x9E37_79B9_7F4A_7C15;
+    let h = |x: u64| format!("{:016x}", x.wrapping_mul(0xBF58_476D_1CE4_E5B9));
+    let (a, b) = (h(n), h(n.rotate_left(17)));
+    let part = |t: &str, x: usize, y: usize| t.get(x..y).unwrap_or("0").to_string();
+    format!(
+        "{}-{}-4{}-a{}-{}",
+        part(&a, 0, 8),
+        part(&a, 8, 12),
+        part(&a, 13, 16),
+        part(&b, 0, 3),
+        part(&b, 4, 16)
+    )
+}
+
+// ============================================================================ Settings
+
+fn ctx(s: &Ui) -> Ctx {
+    let st = s.stamp();
+    Ctx {
+        app: pages::app(),
+        bar: BAR,
+        accent: ACCENT,
+        phone_country: s.phone.countries().first().cloned().unwrap_or_default(),
+        phone_first_day: None,
+        today: (st.year, st.month, st.day),
+        licence: "GPL-3.0".into(),
+        credits: pages::credits(),
+        internet: false,
+        your_data: Vec::new(),
+        lock: (false, 0),
+        online: Vec::new(),
+    }
+}
+
+fn allowed(s: &Ui) -> Allowed {
+    let p = &s.phone;
+    Allowed {
+        camera: p.has(plenty_shell::permission::CAMERA),
+        microphone: p.has("android.permission.RECORD_AUDIO"),
+        location: p.has("android.permission.ACCESS_COARSE_LOCATION"),
+        nearby: p.has("android.permission.BLUETOOTH_CONNECT"),
+        storage: p.has("android.permission.WRITE_EXTERNAL_STORAGE"),
+        sdk: p.sdk(),
+    }
+}
+
+fn current_page(s: &Ui) -> Page {
+    let sh = s.shared();
+    let cx = ctx(s);
+    let n = Needs {
+        prefs: &s.k.prefs,
+        caps: &s.caps,
+        allowed: allowed(s),
+        usb_mic: false,
+        bt_mic: false,
+        heavy_model: false,
+    };
+    let prefs = s.k.prefs.clone();
+    let hide = sh.hide_screens;
+    let own = move |id: &str| -> Option<Page> {
+        if id == ids::PRIVACY {
+            return Some(pages::privacy(&prefs, false, 0, hide));
+        }
+        pages::page(&n, id)
+    };
+    s.nav.page(&sh, &cx, &own)
+}
+
+fn show_settings(win: &CameraWindow, s: &Ui) {
+    let p = current_page(s);
+    let sh = s.shared();
+    let cx = ctx(s);
+    let n = Needs {
+        prefs: &s.k.prefs,
+        caps: &s.caps,
+        allowed: allowed(s),
+        usb_mic: false,
+        bt_mic: false,
+        heavy_model: false,
+    };
+    let own = |id: &str| pages::page(&n, id);
+    let (img, has, is_app) = settings_header_icon(&s.nav.header_icon(&sh, &cx, &own), APP_LOGO);
+    win.set_settings_title(
+        if s.nav.depth() == 0 {
+            w("cam_settings")
+        } else {
+            p.title.clone()
+        }
+        .into(),
+    );
+    win.set_settings_header(
+        if s.nav.depth() == 0 {
+            w("app_home_name")
+        } else {
+            p.title.clone()
+        }
+        .into(),
+    );
+    win.set_settings_line(p.description.clone().into());
+    win.set_settings_header_icon(img);
+    win.set_settings_has_header_icon(has);
+    win.set_settings_header_is_app(is_app);
+    win.set_settings_sections(settings_sections(&p));
+}
+
+fn open_settings(win: &CameraWindow, s: &mut Ui) {
+    if s.view.opened.limited() {
+        return;
+    }
+    close_camera(win, s);
+    s.nav = Nav::default();
+    show_settings(win, s);
+    win.set_screen(1);
+}
+
+fn set_value(win: &CameraWindow, s: &mut Ui, k: &str, v: &Value) {
+    let mut sh = s.shared();
+    if sh.set(k, v) {
+        // only that key is written, with the kind Android keeps it as
+        if let Some(j) = sh.to_prefs().get(k) {
+            let setting = match j {
+                serde_json::Value::Bool(b) => Some(plenty_backup::settings::Setting::Bool(*b)),
+                serde_json::Value::Number(n) => n
+                    .as_i64()
+                    .and_then(|i| i32::try_from(i).ok())
+                    .map(plenty_backup::settings::Setting::Int),
+                serde_json::Value::String(t) => {
+                    Some(plenty_backup::settings::Setting::Text(t.clone()))
+                }
+                _ => None,
+            };
+            if let Some(x) = setting {
+                s.k.prefs.map.insert(k.to_string(), x);
+            }
+        }
+        if k == "plenty_secure_screen" {
+            s.phone.secure(sh.hide_screens);
+        }
+        apply_look(win, s);
+    } else if !pages::set(&mut s.k.prefs, k, v) {
+        return;
+    }
+    if k == key::LOCATION && matches!(v, Value::Bool(true)) {
+        s.phone.ask(&[
+            "android.permission.ACCESS_COARSE_LOCATION",
+            "android.permission.ACCESS_FINE_LOCATION",
+        ]);
+        s.view.quick.location = true;
+    }
+    s.keep();
+    show_settings(win, s);
+}
+
+fn settings_action(win: &CameraWindow, s: &mut Ui, id: &str) {
+    match id {
+        "bin" => {
+            show_bin(win, s);
+            win.set_screen(5);
+            return;
+        }
+        "choose_folder" => {
+            pick(s, Pick::Folder, "folder");
+            return;
+        }
+        "usual_folder" => {
+            s.k.prefs.set_text(key::SAVE_FOLDER, "");
+            s.keep();
+            show_settings(win, s);
+            return;
+        }
+        "why_missing" => {
+            win.set_message(w("cam_why_missing_info").into());
+            return;
+        }
+        "add_tile" => {
+            win.set_message(w("cam_nt_shortcuts_note").into());
+            return;
+        }
+        "choose_export" => {
+            let st = s.stamp();
+            pick(
+                s,
+                Pick::Create(
+                    "application/json".into(),
+                    camera::data::export_name(st.year, st.month, st.day, st.hour, st.minute),
+                ),
+                "export",
+            );
+            return;
+        }
+        "choose_import" => {
+            pick(s, Pick::Open("application/json".into()), "import");
+            return;
+        }
+        "whats_stored" => {
+            win.set_message(
+                format!(
+                    "{} · {}",
+                    count("cam_pages", 0).replace('0', &s.k.prefs.map.len().to_string()),
+                    s.k.bin.len()
+                )
+                .into(),
+            );
+            return;
+        }
+        "camera" => s.phone.ask(&[plenty_shell::permission::CAMERA]),
+        "microphone" => s.phone.ask(&["android.permission.RECORD_AUDIO"]),
+        "location" => s.phone.ask(&[
+            "android.permission.ACCESS_COARSE_LOCATION",
+            "android.permission.ACCESS_FINE_LOCATION",
+        ]),
+        "nearby" => s.phone.ask(&["android.permission.BLUETOOTH_CONNECT"]),
+        "storage" => s.phone.ask(&["android.permission.WRITE_EXTERNAL_STORAGE"]),
+        _ => {}
+    }
+    let app = pages::app();
+    match plenty_ui::actions::action(id, &app, &s.phone.sdk().to_string()) {
+        Some(plenty_ui::actions::Do::Open(link)) => {
+            s.phone.open_link(&link);
+        }
+        Some(plenty_ui::actions::Do::Copy(t)) => {
+            s.phone.copy(&t);
+            win.set_message(w("cam_copied").into());
+        }
+        Some(plenty_ui::actions::Do::System(sys)) => s.phone.open_system(match sys {
+            plenty_ui::actions::System::Accessibility => "accessibility",
+            plenty_ui::actions::System::Notifications => "notifications",
+            plenty_ui::actions::System::AppDetails => "app",
+        }),
+        Some(plenty_ui::actions::Do::Confirm {
+            title,
+            body,
+            button,
+            danger,
+            then,
+        }) => {
+            s.confirming = Some(then);
+            win.set_confirm_title(title.into());
+            win.set_confirm_body(body.into());
+            win.set_confirm_button(button.into());
+            win.set_confirm_danger(danger);
+            win.set_dialog(5);
+        }
+        Some(plenty_ui::actions::Do::ResetSettings) => {
+            s.k.prefs.reset_camera();
+            s.keep();
+            apply_look(win, s);
+            show_settings(win, s);
+        }
+        None => {}
+    }
+}
+
+fn show_bin(win: &CameraWindow, s: &Ui) {
+    let items: Vec<BinItem> =
+        s.k.bin_photos()
+            .iter()
+            .map(|(e, _)| BinItem {
+                title: e.title.clone().into(),
+                line: e.detail.clone().into(),
+            })
+            .collect();
+    win.set_bin_items(ModelRc::new(VecModel::from(items)));
+    let bw = plenty_ui::bin::words();
+    win.set_bin_title(bw.title.into());
+    win.set_bin_explain(bw.explain.into());
+    win.set_bin_nothing(bw.nothing.into());
+    win.set_bin_empty_label(bw.empty.into());
+    win.set_bin_restore(bw.restore.into());
+    win.set_bin_use_label(bw.use_label.into());
+    win.set_bin_use_info(bw.use_info.into());
+    win.set_bin_export_label(bw.export.into());
+    win.set_bin_use(s.shared().use_bin);
+}
+
+// ============================================================================ wiring
+
+macro_rules! on {
+    ($win:ident, $st:ident, $name:ident, |$w:ident, $s:ident $(, $a:ident : $t:ty)*| $body:block) => {{
+        let weak = $win.as_weak();
+        let st = $st.clone();
+        $win.$name(move |$($a: $t),*| {
+            let Some($w) = weak.upgrade() else { return };
+            let Ok(mut guard) = st.try_borrow_mut() else { return };
+            let $s: &mut Ui = &mut guard;
+            $body
+        });
+    }};
+}
+
+fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
+    on!(win, st, on_room_changed, |win, s| {
+        if win.get_screen() == 0 {
+            place_picture(&win, s);
+            if s.cam_open {
+                let (x, y, wd, h) = physical(&win);
+                s.phone.cam_place(x, y, wd, h);
+            }
+        }
+    });
+    on!(win, st, on_screen_changed, |win, s, screen: i32| {
+        if screen == 0 {
+            open_camera(&win, s);
+            show_view(&win, s);
+        } else {
+            close_camera(&win, s);
+        }
+    });
+    on!(win, st, on_allow_pressed, |_win, s| {
+        s.phone.ask(&[plenty_shell::permission::CAMERA]);
+    });
+    on!(win, st, on_icon_tapped, |win, s, id: SharedString| {
+        match id.as_str() {
+            "flash" => {
+                s.view.cycle_flash();
+                if s.view.is_video() {
+                    s.phone.torch(s.view.torch);
+                }
+            }
+            "timer" => s.view.cycle_timer(s.palm_model()),
+            "more" => {
+                show_quick(&win, s);
+                win.set_quick_open(true);
+            }
+            "settings" => {
+                open_settings(&win, s);
+                return;
+            }
+            _ => {}
+        }
+        s.keep();
+        show_view(&win, s);
+    });
+    on!(win, st, on_tab_chosen, |win, s, i: i32| {
+        let tabs = s.tabs();
+        let Some(t) = tabs.get(i.max(0) as usize) else {
+            return;
+        };
+        if s.view.filming.is_some() || s.run.is_some() {
+            return;
+        }
+        let changed = s.view.tab != *t;
+        s.view.tab = (*t).to_string();
+        s.found = None;
+        if changed {
+            close_camera(&win, s);
+            open_camera(&win, s);
+        }
+        s.keep();
+        show_view(&win, s);
+    });
+    on!(win, st, on_mode_chosen, |win, s, i: i32| {
+        let modes = s.view.modes(&s.k.prefs, &s.caps);
+        let Some(m) = modes.get(i.max(0) as usize) else {
+            return;
+        };
+        if s.view.filming.is_some() || s.run.is_some() {
+            return;
+        }
+        let was = s.view.mode().to_string();
+        s.view.choose_mode(m);
+        s.found = None;
+        s.dual_first = None;
+        let reopen = matches!(was.as_str(), "night" | "portrait")
+            || matches!(*m, "night" | "portrait" | "video" | "photo") && s.view.tab == "pro"
+            || s.view.tab == "pro";
+        if reopen {
+            close_camera(&win, s);
+            open_camera(&win, s);
+        } else {
+            s.phone
+                .sense(s.view.quick.level || s.view.photo_mode == "panorama");
+        }
+        s.keep();
+        show_view(&win, s);
+    });
+    on!(win, st, on_swiped, |win, s, dir: i32| {
+        if dir == 2 {
+            if !s.view.opened.limited() && s.view.tab != "scan" {
+                show_quick(&win, s);
+                win.set_quick_open(true);
+            }
+            return;
+        }
+        if s.shared().choices.no_swiping {
+            return;
+        }
+        let modes = s.view.modes(&s.k.prefs, &s.caps);
+        let at = modes.iter().position(|m| *m == s.view.mode()).unwrap_or(0) as i32;
+        let next = (at + dir).clamp(0, modes.len() as i32 - 1);
+        if let Some(m) = modes.get(next as usize) {
+            s.view.choose_mode(m);
+            s.keep();
+            show_view(&win, s);
+        }
+    });
+    on!(win, st, on_lens_chosen, |win, s, i: i32| {
+        if let Some(z) = s.buttons.get(i.max(0) as usize).copied() {
+            s.view.zoom = z;
+            s.phone.zoom(z);
+            show_view(&win, s);
+        }
+    });
+    on!(win, st, on_lens_slid, |win, s, i: i32, dx: f32| {
+        let start = s.buttons.get(i.max(0) as usize).copied().unwrap_or(1.0);
+        let z = lenses::slide_zoom(
+            start,
+            dx,
+            300.0,
+            s.zoom_range.0.min(start),
+            s.zoom_range.1.max(start),
+        );
+        s.view.zoom = z;
+        s.phone.zoom(z);
+        win.set_zoom_big(format!("{:.1}×", z).into());
+        show_view(&win, s);
+    });
+    on!(win, st, on_chip_tapped, |win, s| {
+        if let Some(c) = s.view.next_chip() {
+            win.set_message(c.into());
+        }
+        show_view(&win, s);
+    });
+    on!(win, st, on_picture_tapped, |win, s, x: f32, y: f32| {
+        win.set_zoom_big("".into());
+        if s.found.is_some() {
+            return;
+        }
+        let (pw, ph) = (win.get_pic_w().max(1.0), win.get_pic_h().max(1.0));
+        s.phone.focus(x / pw, y / ph);
+        win.set_ring_x(win.get_pic_x() + x);
+        win.set_ring_y(win.get_pic_y() + y);
+        s.ring_until = s.now() + 1200;
+        // a tap to focus hands Pro's focus back to Auto for that spot
+        if s.view.tab == "pro" && s.pro.focus.is_some() {
+            s.pro.focus = None;
+            apply_pro(s);
+            show_pro(&win, s);
+        }
+    });
+    on!(win, st, on_picture_double_tapped, |win, s| {
+        if s.k.prefs.on(key::DOUBLE_TAP_FLIP) && s.caps.both_sides() && s.view.filming.is_none() {
+            s.view.front = !s.view.front;
+            close_camera(&win, s);
+            open_camera(&win, s);
+            show_view(&win, s);
+        }
+    });
+    on!(win, st, on_shutter_pressed, |win, s| {
+        shutter(&win, s);
+        show_view(&win, s);
+    });
+    on!(win, st, on_shutter_held, |win, s| {
+        if s.k.prefs.on(key::HOLD_BURST)
+            && s.view.tab == "photo"
+            && s.view.photo_mode == "photo"
+            && !s.view.is_video()
+        {
+            s.bursting = true;
+            s.burst.clear();
+            take(s, For::Burst);
+            win.set_status(fill("cam_burst_count", &["1"]).into());
+        } else {
+            shutter(&win, s);
+        }
+    });
+    on!(win, st, on_shutter_let_go, |_win, s| {
+        s.bursting = false;
+    });
+    on!(win, st, on_thumb_tapped, |win, s| {
+        if s.visit.list.is_empty() {
+            if !s.view.opened.limited()
+                && !s.phone.open_link("content://media/external/images/media")
+            {
+                win.set_message(w_no_gallery().into());
+            }
+            return;
+        }
+        s.shown = s.visit.list.len() - 1;
+        show_taken(&win, s);
+    });
+    on!(win, st, on_right_pressed, |win, s| {
+        if s.view.tab == "scan" {
+            s.view.torch = !s.view.torch;
+            s.phone.torch(s.view.torch);
+        } else if let Some(f) = s.view.filming.as_mut() {
+            f.paused = !f.paused;
+            if f.paused {
+                s.phone.pause()
+            } else {
+                s.phone.resume()
+            }
+        } else if s.caps.both_sides() {
+            s.view.front = !s.view.front;
+            s.dual_first.take();
+            close_camera(&win, s);
+            open_camera(&win, s);
+        }
+        show_view(&win, s);
+    });
+    on!(win, st, on_from_photo, |_win, s| {
+        pick(s, Pick::Open("image/*".into()), "from_photo");
+    });
+    on!(win, st, on_card_pressed, |win, s, i: i32| {
+        if let Some(f) = s.found.clone() {
+            if let Some(step) = f.step(i.max(0) as usize) {
+                do_step(&win, s, step);
+            }
+            return;
+        }
+        // the pages card: Save PDF · Add a page · Start again (red, with Undo)
+        match i {
+            0 => saved_pdf(&win, s),
+            1 => {}
+            _ => {
+                s.undo = Some(Undo::Pages(std::mem::take(&mut s.pages)));
+                win.set_message(w_pages_cleared().into());
+                win.set_message_undo(true);
+            }
+        }
+        show_view(&win, s);
+    });
+    on!(win, st, on_card_closed, |win, s| {
+        s.found = None;
+        show_view(&win, s);
+    });
+    on!(win, st, on_dual_again_pressed, |win, s| {
+        if let Some(p) = s.dual_first.take() {
+            let _ = std::fs::remove_file(p);
+        }
+        s.view.dual_first = false;
+        show_view(&win, s);
+    });
+    on!(win, st, on_pro_tab_chosen, |win, s, i: i32| {
+        s.pro.tab = i.clamp(0, 4) as usize;
+        show_pro(&win, s);
+    });
+    on!(win, st, on_pro_moved, |win, s, v: f32| {
+        let i = v.round().max(0.0) as usize;
+        match s.pro.tab {
+            0 => {
+                let (lo, _, _) = s.phone.exposure_range();
+                s.pro.ev = lo + i as i32;
+            }
+            1 => s.pro.iso = Some(i),
+            2 => s.pro.shutter = Some(i),
+            3 => s.pro.focus = Some(i as i32),
+            _ => s.pro.wb = i,
+        }
+        apply_pro(s);
+        show_pro(&win, s);
+    });
+    on!(win, st, on_pro_auto_pressed, |win, s| {
+        match s.pro.tab {
+            0 => s.pro.ev = 0,
+            1 => s.pro.iso = None,
+            2 => s.pro.shutter = None,
+            3 => s.pro.focus = None,
+            _ => s.pro.wb = 0,
+        }
+        apply_pro(s);
+        show_pro(&win, s);
+    });
+    on!(win, st, on_quick_chip, |win, s, r: i32, c: i32| {
+        if let Some((k, v)) = quick(s).tap_chip(r.max(0) as usize, c.max(0) as usize) {
+            let reopen = k == key::SHAPE;
+            let mut prefs = std::mem::take(&mut s.k.prefs);
+            s.view.quick_set(&mut prefs, &k, Some(&v), None);
+            s.k.prefs = prefs;
+            s.keep();
+            if reopen {
+                place_picture(&win, s);
+                let (x, y, wd, h) = physical(&win);
+                s.phone.cam_place(x, y, wd, h);
+            }
+        }
+        show_quick(&win, s);
+        show_view(&win, s);
+    });
+    on!(win, st, on_quick_switched, |win, s, r: i32| {
+        if let Some((k, on)) = quick(s).tap_switch(r.max(0) as usize) {
+            let mut prefs = std::mem::take(&mut s.k.prefs);
+            s.view.quick_set(&mut prefs, &k, None, Some(on));
+            s.k.prefs = prefs;
+            if k == key::LOCATION && on {
+                s.phone.ask(&[
+                    "android.permission.ACCESS_COARSE_LOCATION",
+                    "android.permission.ACCESS_FINE_LOCATION",
+                ]);
+            }
+            if k == key::LEVEL {
+                s.phone.sense(on);
+            }
+            s.keep();
+        }
+        show_quick(&win, s);
+        show_view(&win, s);
+    });
+    on!(win, st, on_quick_link_tapped, |win, s| {
+        open_settings(&win, s);
+    });
+    on!(win, st, on_quick_closed, |win, s| {
+        show_view(&win, s);
+    });
+    on!(win, st, on_undo, |win, s| {
+        match s.undo.take() {
+            Some(Undo::Deleted { at, taken, entry }) => {
+                if let Some(uri) = restore(s, &entry) {
+                    s.visit.put_back(
+                        at,
+                        Taken {
+                            uri: uri.clone(),
+                            ..taken
+                        },
+                    );
+                    s.thumb = thumbnail(s, &uri);
+                }
+            }
+            Some(Undo::Pages(p)) => s.pages = p,
+            None => {}
+        }
+        win.set_message_undo(false);
+        if win.get_screen() == 4 {
+            show_taken(&win, s);
+        } else {
+            show_view(&win, s);
+        }
+    });
+    // Just taken
+    on!(win, st, on_taken_back, |win, s| {
+        win.set_screen(0);
+        let _ = s;
+    });
+    on!(win, st, on_taken_step, |win, s, d: i32| {
+        let n = s.visit.list.len() as i32;
+        s.shown = (s.shown as i32 + d).clamp(0, (n - 1).max(0)) as usize;
+        show_taken(&win, s);
+    });
+    on!(win, st, on_taken_share, |_win, s| {
+        if let Some(t) = s.visit.list.get(s.shown).cloned() {
+            if let Some(p) = share_copy(s, &t, false) {
+                s.phone.share_file(&p, &t.mime);
+            }
+        }
+    });
+    on!(win, st, on_taken_send, |_win, s, _i: i32| {
+        if let Some(t) = s.visit.list.get(s.shown).cloned() {
+            // Send to always removes the place
+            if let Some(p) = share_copy(s, &t, true) {
+                s.phone.share_file(&p, &t.mime);
+            }
+        }
+    });
+    on!(win, st, on_taken_delete, |win, s| {
+        delete_shown(&win, s);
+    });
+    on!(win, st, on_taken_gallery, |win, s| {
+        if let Some(t) = s.visit.list.get(s.shown) {
+            if !s.phone.open_link(&t.uri) {
+                win.set_message(w_no_gallery().into());
+            }
+        }
+    });
+    // first open
+    on!(win, st, on_fo_start, |win, s| {
+        s.k.first_done = true;
+        s.keep();
+        win.set_screen(0);
+    });
+    on!(win, st, on_fo_backup, |win, s| {
+        s.k.first_done = true;
+        s.keep();
+        pick(s, Pick::Open("application/json".into()), "import");
+        win.set_screen(0);
+    });
+    on!(win, st, on_fo_privacy, |_win, s| {
+        s.phone.open_link(plenty_ui::actions::PRIVACY);
+    });
+    // settings
+    on!(win, st, on_settings_back, |win, s| {
+        if !s.nav.back() {
+            win.set_screen(0);
+            return;
+        }
+        show_settings(&win, s);
+    });
+    on!(
+        win,
+        st,
+        on_settings_searched,
+        |win, s, text: SharedString| {
+            s.nav.query = text.to_string();
+            show_settings(&win, s);
+        }
+    );
+    on!(win, st, on_settings_tapped, |win, s, sec: i32, row: i32| {
+        let page = current_page(s);
+        let Some(r) = page
+            .sections
+            .get(sec.max(0) as usize)
+            .and_then(|x| x.rows.get(row.max(0) as usize))
+            .cloned()
+        else {
+            return;
+        };
+        match s.nav.tap(&r) {
+            Tapped::Opened => show_settings(&win, s),
+            Tapped::Choose {
+                title,
+                options,
+                chosen,
+            } => {
+                win.set_choice_title(title.into());
+                win.set_choice_options(strings(options));
+                win.set_choice_index(chosen as i32);
+                win.set_dialog(1);
+            }
+            Tapped::Set(k, v) => set_value(&win, s, &k, &v),
+            Tapped::Action(id) => settings_action(&win, s, &id),
+            Tapped::Colour | Tapped::Nothing => {}
+        }
+    });
+    on!(
+        win,
+        st,
+        on_settings_toggled,
+        |win, s, sec: i32, row: i32, _on: bool| {
+            let page = current_page(s);
+            let Some(r) = page
+                .sections
+                .get(sec.max(0) as usize)
+                .and_then(|x| x.rows.get(row.max(0) as usize))
+                .cloned()
+            else {
+                return;
+            };
+            if let Tapped::Set(k, v) = s.nav.tap(&r) {
+                set_value(&win, s, &k, &v);
+            }
+        }
+    );
+    on!(win, st, on_chose, |win, s, i: i32| {
+        let _ = s.choosing_own.take();
+        if let Some((k, v)) = s.nav.chose((i >= 0).then_some(i as usize)) {
+            set_value(&win, s, &k, &v);
+        }
+    });
+    on!(win, st, on_confirmed, |win, s| {
+        if let Some(then) = s.confirming.take() {
+            if then == "empty_bin" {
+                if let Some(dir) = s.files.as_ref().map(|f| f.join(camera::data::BIN_DIR)) {
+                    let _ = std::fs::remove_dir_all(dir);
+                }
+                s.k.bin.clear();
+                s.keep();
+                show_bin(&win, s);
+            } else {
+                settings_action(&win, s, &then);
+            }
+        }
+    });
+    on!(win, st, on_bin_restored, |win, s, i: i32| {
+        let entry =
+            s.k.bin_photos()
+                .get(i.max(0) as usize)
+                .map(|(e, _)| (*e).clone());
+        if let Some(e) = entry {
+            if restore(s, &e).is_none() {
+                win.set_message(w("cam_cant_save").into());
+            }
+        }
+        show_bin(&win, s);
+    });
+    on!(win, st, on_bin_empty, |win, s| {
+        s.confirming = Some("empty_bin".into());
+        win.set_confirm_title(w("plenty_bin_empty").into());
+        win.set_confirm_body(w("plenty_bin_empty_sure").into());
+        win.set_confirm_button(w("plenty_bin_empty").into());
+        win.set_confirm_danger(true);
+        win.set_dialog(5);
+    });
+    on!(win, st, on_bin_use_toggled, |win, s, on: bool| {
+        set_value(&win, s, "plenty_use_recycle_bin", &Value::Bool(on));
+        show_bin(&win, s);
+    });
+    on!(win, st, on_bin_export, |_win, _s| {});
+    on!(win, st, on_ss_allowed, |win, s| {
+        set_value(&win, s, "plenty_secure_screen", &Value::Bool(false));
+        win.set_screen(0);
+    });
+    on!(win, st, on_ss_kept_off, |win, _s| {
+        win.set_screen(0);
+    });
+    let _ = win.get_settings_sections().row_count();
+}
+
+fn w_no_gallery() -> String {
+    w("cam_no_gallery")
+}
+
+fn w_pages_cleared() -> String {
+    w("cam_nt_pages_cleared")
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn facts_become_the_engine_s_caps() {
+        let f = plenty_shell::camera::Facts::from_json(
+            r#"{"sdk":36,"cameras":[{"id":"0","facing":"back","focal":6.8,"sensor_w":9.8,"sensor_h":7.3,"manual":true,"max_mp":48,"videos":["4k","1080p"],"zoom_min":0.5,"zoom_max":20,"flash":true},{"id":"1","facing":"front"}]}"#,
+        );
+        let c = caps_of(&f, &["night".to_string()]);
+        assert!(c.manual && c.front && c.night && !c.portrait);
+        assert_eq!(lenses::buttons(&c.lenses), vec![0.5, 1.0]);
+        assert_eq!(c.formats(), vec!["jpeg"]);
+        assert!(!c.high_speed && !c.raw);
+    }
+
+    #[test]
+    fn bin_ids_look_like_0_3_3_s() {
+        let id = uuid_like(1_765_700_000_000);
+        assert_eq!(id.len(), 36);
+        assert!(camera::data::BinPhoto::from_data(&format!(
+            r#"{{"file":"{id}","name":"IMG_1.jpg","mime":"image/jpeg"}}"#
+        ))
+        .is_some());
+    }
+
+    #[test]
+    fn the_window_builds() {
+        // needs a display: only where Slint has one (the build's own test step sets up fonts)
+        if std::env::var("PLENTY_WINDOW_TEST").is_err() {
+            return;
+        }
+        let win = CameraWindow::new().unwrap();
+        run(&win, Arc::new(phone::Desk::default()));
+        assert_eq!(win.get_screen(), 2);
+    }
+}

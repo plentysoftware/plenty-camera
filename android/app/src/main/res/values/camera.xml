@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The names, shortcuts and icon colour Android shows (0.3.3's), the only words Android needs outside Rust -->
+<resources>
+    <string name="app_name">Plenty Camera</string>
+    <string name="app_launcher_name">Plenty Camera</string>
+    <string name="app_home_name">Camera</string>
+    <string name="cam_shortcut_video">Record video</string>
+    <string name="cam_shortcut_scan">Scan</string>
+    <string name="cam_settings">Settings</string>
+    <color name="camera_icon_background">#FF000000</color>
+</resources>

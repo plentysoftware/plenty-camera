@@ -9,5 +9,5 @@ local.properties
 *.keystore
 target/
 crates/app/jniLibs/
-android/app/src/main/assets/ocr/
+android/app/src/main/assets/
 android/.gradle/

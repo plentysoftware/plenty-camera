@@ -20,6 +20,31 @@ pub struct Stamp {
 }
 
 impl Stamp {
+    /// From a local time in milliseconds since 1970 (UTC plus the phone's offset).
+    pub fn from_ms(local_ms: i64) -> Stamp {
+        let secs = local_ms.div_euclid(1000);
+        let days = secs.div_euclid(86_400);
+        let rest = secs.rem_euclid(86_400);
+        // Howard Hinnant's civil-from-days
+        let z = days + 719_468;
+        let era = z.div_euclid(146_097);
+        let doe = z - era * 146_097;
+        let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+        let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+        let mp = (5 * doy + 2) / 153;
+        let day = doy - (153 * mp + 2) / 5 + 1;
+        let month = if mp < 10 { mp + 3 } else { mp - 9 };
+        let year = yoe + era * 400 + i64::from(month <= 2);
+        Stamp {
+            year: year as i32,
+            month: month as u32,
+            day: day as u32,
+            hour: (rest / 3600) as u32,
+            minute: (rest / 60 % 60) as u32,
+            second: (rest % 60) as u32,
+        }
+    }
+
     /// `20261214_103000`.
     pub fn text(&self) -> String {
         format!(
@@ -121,5 +146,11 @@ mod tests {
         assert_eq!(photo_ext("heic", 27), "jpg");
         assert_eq!(photo_ext("heic", 33), "heic");
         assert_eq!(mime_for("DNG"), "image/x-adobe-dng");
+        assert_eq!(Stamp::from_ms(0).text(), "19700101_000000");
+        assert_eq!(Stamp::from_ms(1_765_710_000_000).text(), "20251214_110000");
+        assert_eq!(
+            Stamp::from_ms(951_868_800_000 - 1000).text(),
+            "20000229_235959"
+        );
     }
 }
