@@ -184,6 +184,7 @@ pub fn tidy(bytes: &[u8], quality: u8) -> Option<Vec<u8>> {
     Some(exif::copy_details(bytes, &out))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn photo(
     phone: &dyn Phone,
     path: &Path,
