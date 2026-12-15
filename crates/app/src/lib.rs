@@ -35,7 +35,20 @@ use plenty_ui::shared::{Ctx, Nav, Shared, Tapped};
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use work::{Done, Job, Worker};
 
-slint::include_modules!();
+// Slint's generated code isn't held to the app's own lints
+#[allow(
+    clippy::all,
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    missing_docs
+)]
+mod ui {
+    slint::include_modules!();
+}
+pub use ui::*;
+
 plenty_ui::slint_glue!(CameraWindow, app_icon);
 
 /// The app's own icons (from 0.3.3's, `ui/icons`).
@@ -122,6 +135,9 @@ struct Pro {
     wb: usize,
 }
 
+/// Pickers' answers waiting for the screen: what was asked, and the address (None: backed out).
+type Picked = Arc<Mutex<Vec<(String, Option<String>)>>>;
+
 /// Everything on screen and kept.
 struct Ui {
     phone: Arc<dyn Phone>,
@@ -155,7 +171,7 @@ struct Ui {
     countdown_at: Option<i64>,
     ring_until: i64,
     ocr: Option<Arc<plenty_ocr::TextReader>>,
-    picked: Arc<Mutex<Vec<(String, Option<String>)>>>,
+    picked: Picked,
     read_text: Arc<Mutex<Option<Option<String>>>>,
     thumb: Option<slint::Image>,
     choosing_own: Option<String>,
