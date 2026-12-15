@@ -32,28 +32,39 @@ component Round inherits Rectangle {
     TouchArea { clicked => { root.clicked(); } }
 }
 
-// A pill of words over the picture (the time while filming, a hint, the mode's chip).
+// A pill of words over the picture (the time while filming, a hint, the status of a run).
 component Pill inherits Rectangle {
     in property <string> text;
     in property <bool> dot;
-    in property <bool> tappable;
-    callback clicked;
     height: max(32px, words.preferred-height + 12px);
-    width: min(parent.width - 32px, row.preferred-width);
+    width: row.preferred-width;
     border-radius: self.height / 2;
     background: #000000A0;
-    accessible-role: root.tappable ? AccessibleRole.button : AccessibleRole.text;
+    accessible-role: AccessibleRole.text;
     accessible-label: root.text;
-    accessible-action-default => { root.clicked(); }
     row := HorizontalLayout {
         padding-left: 14px;
         padding-right: 14px;
         spacing: 8px;
         alignment: center;
         if root.dot: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: #E53935; y: (parent.height - self.height) / 2; }
-        words := Text { text: root.text; color: #FFFFFF; font-size: 1rem; font-weight: 600; vertical-alignment: center; wrap: word-wrap; horizontal-alignment: center; }
+        words := Text { text: root.text; color: #FFFFFF; font-size: 1rem; font-weight: 600; vertical-alignment: center; horizontal-alignment: center; }
     }
-    if root.tappable: TouchArea { clicked => { root.clicked(); } }
+}
+
+// The mode's chip over the picture ("Smooth water · 8 s"): tap for the next choice.
+component TapPill inherits Rectangle {
+    in property <string> text;
+    callback clicked;
+    height: max(PlentyTheme.touch, words.preferred-height + 12px);
+    width: words.preferred-width + 28px;
+    border-radius: self.height / 2;
+    background: #000000A0;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { root.clicked(); }
+    words := Text { text: root.text; color: #FFFFFF; font-size: 1rem; font-weight: 600; vertical-alignment: center; horizontal-alignment: center; }
+    TouchArea { clicked => { root.clicked(); } }
 }
 
 export component CameraWindow inherits PlentyWindow {
@@ -328,7 +339,7 @@ export component CameraWindow inherits PlentyWindow {
         VerticalLayout {
             x: 0; y: root.pic-y + root.pic-h - self.preferred-height - 12px; width: parent.width;
             spacing: 10px;
-            if root.chip != "": HorizontalLayout { alignment: center; Pill { text: root.chip; tappable: true; clicked => { root.chip-tapped(); } } }
+            if root.chip != "": HorizontalLayout { alignment: center; TapPill { text: root.chip; clicked => { root.chip-tapped(); } } }
             if root.has-ghost: HorizontalLayout { alignment: center; Chip { label: root.dual-again; clicked => { root.dual-again-pressed(); } } }
             if root.lenses.length > 1: HorizontalLayout {
                 alignment: center;
@@ -411,7 +422,7 @@ export component CameraWindow inherits PlentyWindow {
             changed height => { root.controls-h = self.height; }
             Flickable {
                 height: 48px;
-                viewport-width: max(self.width, strip.preferred-width);
+                content-width: max(self.width, strip.preferred-width);
                 strip := HorizontalLayout {
                     alignment: center;
                     spacing: 4px;
