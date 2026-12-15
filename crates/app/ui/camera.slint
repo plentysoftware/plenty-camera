@@ -391,13 +391,6 @@ export component CameraWindow inherits PlentyWindow {
                 }
             }
         }
-        if root.card-shown: ActionCard {
-            x: 16px; width: parent.width - 32px; y: root.room-bottom - self.height - 12px;
-            kind: root.card-kind; big: root.card-big; small: root.card-small; warning: root.card-warning; buttons: root.card-buttons;
-            close-label: root.close-label;
-            pressed(i) => { root.card-pressed(i); }
-            closed => { root.card-closed(); }
-        }
 
         // the top bar: the tab's name, then only what applies
         top := Rectangle {
@@ -524,6 +517,14 @@ export component CameraWindow inherits PlentyWindow {
                 Text { text: root.allow-body; color: #FFFFFFC0; font-size: 1.071rem; horizontal-alignment: center; wrap: word-wrap; }
                 Button { label: root.allow-button; main: true; clicked => { root.allow-pressed(); } }
             }
+        }
+        // after the permission card, so a result read from a chosen photo shows even before the camera is allowed
+        if root.card-shown: ActionCard {
+            x: 16px; width: parent.width - 32px; y: root.room-bottom - self.height - 12px;
+            kind: root.card-kind; big: root.card-big; small: root.card-small; warning: root.card-warning; buttons: root.card-buttons;
+            close-label: root.close-label;
+            pressed(i) => { root.card-pressed(i); }
+            closed => { root.card-closed(); }
         }
         if root.quick-open: QuickPanel {
             title: root.quick-title;

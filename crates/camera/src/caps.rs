@@ -3,6 +3,10 @@
 
 use crate::lenses::{Lens, LensKind};
 
+/// Time-lapse records only once the shell can encode it (held, `docs/STATUS.md`): until then the chip and its speed
+/// setting stay hidden, never greyed (a chip that filmed ordinary video would be a lie). Set to `true` with the encoder.
+pub const LAPSE_READY: bool = false;
+
 /// The facts the shell reads from Android's camera.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Caps {
@@ -91,7 +95,10 @@ impl Caps {
         if self.high_speed {
             v.push("slow");
         }
-        v.extend(["video", "lapse"]);
+        v.push("video");
+        if LAPSE_READY {
+            v.push("lapse");
+        }
         v
     }
 
@@ -226,7 +233,14 @@ mod tests {
         n.night = true;
         assert_eq!(n.photo_modes(true, false)[2], "night");
         assert!(n.own_modes_row() && !p.own_modes_row());
-        assert_eq!(p.video_modes(false), vec!["slow", "video", "lapse"]);
+        assert_eq!(
+            p.video_modes(false),
+            if LAPSE_READY {
+                vec!["slow", "video", "lapse"]
+            } else {
+                vec!["slow", "video"]
+            }
+        );
         assert_eq!(p.formats(), vec!["jpeg", "heic"]);
         assert!(p.photo_size_row() && p.switch_lenses_row() && p.both_sides());
         let e = Caps {
@@ -234,7 +248,14 @@ mod tests {
             ..Caps::default()
         };
         assert_eq!(e.tabs(false), vec!["photo", "video", "scan"]);
-        assert_eq!(e.video_modes(false), vec!["video", "lapse"]);
+        assert_eq!(
+            e.video_modes(false),
+            if LAPSE_READY {
+                vec!["video", "lapse"]
+            } else {
+                vec!["video"]
+            }
+        );
         assert_eq!(e.formats(), vec!["jpeg"]);
         assert!(e.some_hidden());
         let mut small = p.clone();

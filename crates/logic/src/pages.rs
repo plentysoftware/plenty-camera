@@ -368,21 +368,23 @@ fn videos(p: &Prefs, c: &Caps, usb: bool, bluetooth: bool) -> Page {
             Value::Int(i64::from(chosen)),
         ));
     }
-    let lapse = if p.text(key::TIMELAPSE) == "x30" {
-        "x30"
-    } else {
-        "x10"
-    };
-    slow_lapse.push(
-        make::choice(
-            &w("cam_nt_lapse_speed"),
-            None,
-            key::TIMELAPSE,
-            vec![(text("x10"), "×10".into()), (text("x30"), "×30".into())],
-            text(lapse),
-        )
-        .lined(&w("cam_nt_lapse_line")),
-    );
+    if camera::caps::LAPSE_READY {
+        let lapse = if p.text(key::TIMELAPSE) == "x30" {
+            "x30"
+        } else {
+            "x10"
+        };
+        slow_lapse.push(
+            make::choice(
+                &w("cam_nt_lapse_speed"),
+                None,
+                key::TIMELAPSE,
+                vec![(text("x10"), "×10".into()), (text("x30"), "×30".into())],
+                text(lapse),
+            )
+            .lined(&w("cam_nt_lapse_line")),
+        );
+    }
     let mut mics = vec![(text("phone"), w("cam_nt_mic_phone"))];
     if usb {
         mics.push((text("usb"), w("cam_nt_mic_usb")));
@@ -396,33 +398,37 @@ fn videos(p: &Prefs, c: &Caps, usb: bool, bluetooth: bool) -> Page {
     } else {
         "phone".into()
     };
+    let mut sections = vec![make::section(Some(&w("cam_section_recording")), rec)];
+    if !slow_lapse.is_empty() {
+        sections.push(make::section(
+            Some(&w("cam_nt_section_slow_lapse")),
+            slow_lapse,
+        ));
+    }
+    sections.push(make::section(
+        Some(&w("cam_nt_section_sound")),
+        vec![
+            make::choice(
+                &w("cam_nt_microphone"),
+                None,
+                key::MICROPHONE,
+                mics,
+                text(&mic),
+            ),
+            make::action(
+                &w("cam_why_missing"),
+                Some(&w("cam_why_missing_info")),
+                "why_missing",
+                None,
+                false,
+            ),
+        ],
+    ));
     make::page(
         page::VIDEOS,
         &w("cam_videos"),
         &w("cam_nt_videos_desc"),
-        vec![
-            make::section(Some(&w("cam_section_recording")), rec),
-            make::section(Some(&w("cam_nt_section_slow_lapse")), slow_lapse),
-            make::section(
-                Some(&w("cam_nt_section_sound")),
-                vec![
-                    make::choice(
-                        &w("cam_nt_microphone"),
-                        None,
-                        key::MICROPHONE,
-                        mics,
-                        text(&mic),
-                    ),
-                    make::action(
-                        &w("cam_why_missing"),
-                        Some(&w("cam_why_missing_info")),
-                        "why_missing",
-                        None,
-                        false,
-                    ),
-                ],
-            ),
-        ],
+        sections,
     )
 }
 

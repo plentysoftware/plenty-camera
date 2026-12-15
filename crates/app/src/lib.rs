@@ -2089,12 +2089,26 @@ fn settings_action(win: &CameraWindow, s: &mut Ui, id: &str) {
     }
 }
 
+/// A file name the screen may wrap: Slint's word wrap won't break inside a word, so a long name with no spaces
+/// (`IMG_20261214_103005_BURST001_COVER.jpg`) made the whole bin page wider than the phone (Pixel check, 15 Dec 2026).
+/// A zero-width space after each underscore and dot gives it places to break; it draws nothing.
+fn breakable(name: &str) -> String {
+    let mut out = String::with_capacity(name.len() + 8);
+    for c in name.chars() {
+        out.push(c);
+        if c == '_' || c == '.' {
+            out.push('\u{200B}');
+        }
+    }
+    out
+}
+
 fn show_bin(win: &CameraWindow, s: &Ui) {
     let items: Vec<BinItem> =
         s.k.bin_photos()
             .iter()
             .map(|(e, _)| BinItem {
-                title: e.title.clone().into(),
+                title: breakable(&e.title).into(),
                 line: e.detail.clone().into(),
             })
             .collect();
