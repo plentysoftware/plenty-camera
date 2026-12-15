@@ -64,6 +64,9 @@ const APP_LOGO: &[u8] = include_bytes!("../ui/logo.svg");
 const BAR: u32 = 0x000000;
 const ACCENT: u32 = 0xF5B33A;
 
+/// Android's camera permission.
+const CAMERA_PERM: &str = "android.permission.CAMERA";
+
 /// Camera is in front (Android's start and stop): the camera closes when it isn't.
 static LIVE: AtomicBool = AtomicBool::new(true);
 
@@ -361,7 +364,7 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
         nav: Nav::default(),
         shown: 0,
         cam_open: false,
-        allowed: phone.has(plenty_shell::permission::CAMERA),
+        allowed: phone.has(CAMERA_PERM),
         found: None,
         pages: Vec::new(),
         undo: None,
@@ -1313,7 +1316,7 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
         open_camera(win, s);
         show_view(win, s);
     }
-    if !s.allowed && s.phone.has(plenty_shell::permission::CAMERA) {
+    if !s.allowed && s.phone.has(CAMERA_PERM) {
         s.allowed = true;
         open_camera(win, s);
         show_view(win, s);
@@ -1854,7 +1857,7 @@ fn ctx(s: &Ui) -> Ctx {
 fn allowed(s: &Ui) -> Allowed {
     let p = &s.phone;
     Allowed {
-        camera: p.has(plenty_shell::permission::CAMERA),
+        camera: p.has(CAMERA_PERM),
         microphone: p.has("android.permission.RECORD_AUDIO"),
         location: p.has("android.permission.ACCESS_COARSE_LOCATION"),
         nearby: p.has("android.permission.BLUETOOTH_CONNECT"),
@@ -2022,7 +2025,7 @@ fn settings_action(win: &CameraWindow, s: &mut Ui, id: &str) {
             );
             return;
         }
-        "camera" => s.phone.ask(&[plenty_shell::permission::CAMERA]),
+        "camera" => s.phone.ask(&[CAMERA_PERM]),
         "microphone" => s.phone.ask(&["android.permission.RECORD_AUDIO"]),
         "location" => s.phone.ask(&[
             "android.permission.ACCESS_COARSE_LOCATION",
@@ -2126,7 +2129,7 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
         }
     });
     on!(win, st, on_allow_pressed, |_win, s| {
-        s.phone.ask(&[plenty_shell::permission::CAMERA]);
+        s.phone.ask(&[CAMERA_PERM]);
     });
     on!(win, st, on_icon_tapped, |win, s, id: SharedString| {
         match id.as_str() {
