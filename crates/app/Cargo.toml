@@ -18,13 +18,16 @@ camera-logic = { path = "../logic" }
 plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
 plenty-shell = { path = "../../plenty-core/crates/plenty-shell" }
 plenty-store = { path = "../../plenty-core/crates/plenty-store" }
-plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features = false }
 plenty-backup = { path = "../../plenty-core/crates/plenty-backup" }
 plenty-codes = { path = "../../plenty-core/crates/plenty-codes" }
 plenty-ocr = { path = "../../plenty-core/crates/plenty-ocr" }
 plenty-pdf = { path = "../../plenty-core/crates/plenty-pdf" }
 serde_json = { version = "1", features = ["preserve_order"] }
 slint = { path = "/home/dev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/slint", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "renderer-femtovg"] }
+
+# the phone's time zone (plenty_sync::calendar_bridge::Zone), on Android only
+[target.'cfg(target_os = "android")'.dependencies]
+plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features = false }
 
 [build-dependencies]
 slint-build = { path = "/home/dev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/build" }
