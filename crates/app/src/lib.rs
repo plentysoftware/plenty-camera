@@ -885,7 +885,13 @@ fn fire(win: &CameraWindow, s: &mut Ui) {
             "long" | "astro" => {
                 let now = s.now();
                 let (secs, gap) = if mode == "long" {
-                    let c = LONG.get(s.view.long_choice).copied().unwrap_or(LONG[1]);
+                    let c = LONG
+                        .get(s.view.long_choice)
+                        .copied()
+                        .unwrap_or(plan::LongChoice {
+                            kind: plan::StackKind::Average,
+                            seconds: 8,
+                        });
                     (i64::from(c.seconds), 500)
                 } else {
                     (
@@ -975,7 +981,13 @@ fn finish_run(win: &CameraWindow, s: &mut Ui) {
             quality: q,
         },
         _ => {
-            let c = LONG.get(s.view.long_choice).copied().unwrap_or(LONG[1]);
+            let c = LONG
+                .get(s.view.long_choice)
+                .copied()
+                .unwrap_or(plan::LongChoice {
+                    kind: plan::StackKind::Average,
+                    seconds: 8,
+                });
             Job::Stack {
                 paths: r.frames,
                 kind: c.kind,
@@ -2169,7 +2181,7 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
         s.found = None;
         s.dual_first = None;
         let reopen = matches!(was.as_str(), "night" | "portrait")
-            || matches!(*m, "night" | "portrait" | "video" | "photo") && s.view.tab == "pro"
+            || matches!(*m, "night" | "portrait")
             || s.view.tab == "pro";
         if reopen {
             close_camera(&win, s);

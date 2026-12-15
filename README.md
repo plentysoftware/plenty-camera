@@ -44,7 +44,7 @@ Plenty Camera is a camera that reads what your phone can do and shows only that.
 - **It reads your phone**: lenses, photo and video sizes and what the camera can do are found on the phone itself, and anything it can't do isn't shown, rather than being greyed out.
 - **Picture processing**: None keeps exactly what the camera made. Light tidies colour and sharpness in the background, and "Never make me wait" keeps the shutter ready if you shoot fast.
 - **Bursts**: hold the shutter to take a run of pictures. The sharpest is marked as the cover.
-- **Scan**: QR codes and barcodes are read on your phone and each kind gets the right next step (a link is shown with its real address first, a Wi-Fi network can be added, a contact or event can be saved, a member card can go to Plenty Wallet). Pages are straightened and saved as a PDF. Text is read with Tesseract.
+- **Scan**: QR codes and barcodes are read on your phone and each kind gets the right next step (a link is shown with its real address first, a Wi-Fi network can be added, a contact or event can be saved, a member card can go to Plenty Wallet). Pages are straightened and saved as a PDF. Text is read on your phone, too.
 - **Lock-screen camera**: opens over the lock screen and only ever shows what you took in that visit.
 - **Default camera**: other apps can ask Camera for a photo or a video (a profile picture, a scanned receipt).
 - **Private**: no ads, no account, no tracking. Where a photo was taken is off unless you turn it on, and it's taken out of anything you share from Camera.
@@ -317,19 +317,28 @@ Still stuck? [Open an issue](https://github.com/plentysoftware/plenty-camera/iss
 
 ## Build
 
+Plenty Camera 0.21 is written in Rust on [Plenty Core](https://github.com/plentysoftware/plenty-core) (its screens in
+[Slint](https://slint.dev)); the camera itself is CameraX, in Plenty Core's shell. GitHub Actions builds every APK
+(`.github/workflows/build.yml`); to build one yourself:
+
 ```
 git clone --recurse-submodules https://github.com/plentysoftware/plenty-camera
 cd plenty-camera
-./gradlew :app:assembleFossDebug
+cargo test --workspace
+(cd crates/app && cargo ndk --platform 26 -t arm64-v8a -o jniLibs build --release)
+sh plenty-core/tools/ocr-models.sh android/app/src/main/assets
+./gradlew -p android assembleDebug
 ```
 
 ## Credits
 
-Built on [Fossify Commons](https://github.com/FossifyOrg/Commons) (GPL-3.0). Thank you to the Fossify team and everyone who worked on Simple Mobile Tools before them.
+- [CameraX](https://developer.android.com/jetpack/androidx/releases/camera) (Apache 2.0): the camera itself.
+- [rxing](https://github.com/rxing-core/rxing) (Apache 2.0): reading QR codes and barcodes.
+- [ocrs](https://github.com/robertknight/ocrs) and [RTen](https://github.com/robertknight/rten), by Robert Knight (MIT or Apache-2.0): reading text on the phone.
+- [Ocrs models](https://github.com/robertknight/ocrs-models) by Robert Knight (CC BY-SA 4.0, trained on the HierText dataset by Google Research): built into the app, checked against their SHA-256.
+- [pdf-writer](https://github.com/typst/pdf-writer) and [image](https://github.com/image-rs/image) (MIT or Apache-2.0): scanned PDFs and the picture work.
 
-Plenty Camera also uses [CameraX](https://developer.android.com/jetpack/androidx/releases/camera), [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) for codes and [Tesseract](https://github.com/tesseract-ocr/tesseract) (through Tesseract4Android) for text, all Apache 2.0.
-
-And the libraries in every Plenty app (Android Jetpack, Material Components, Glide, ZXing and more): [every one, with its licence](https://apps.plentysoftware.org/credits/).
+And the libraries in every Plenty app: [every one, with its licence](https://plentysoftware.org/apps/credits/).
 
 ## Privacy
 

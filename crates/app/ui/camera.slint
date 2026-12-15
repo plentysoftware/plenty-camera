@@ -42,7 +42,7 @@ component Pill inherits Rectangle {
     width: min(parent.width - 32px, row.preferred-width);
     border-radius: self.height / 2;
     background: #000000A0;
-    accessible-role: root.tappable ? button : text;
+    accessible-role: root.tappable ? AccessibleRole.button : AccessibleRole.text;
     accessible-label: root.text;
     accessible-action-default => { root.clicked(); }
     row := HorizontalLayout {
@@ -137,8 +137,10 @@ export component CameraWindow inherits PlentyWindow {
     in property <length> pic-y;
     in property <length> pic-w;
     in property <length> pic-h;
-    out property <length> room-top: top.height;
-    out property <length> room-bottom: root.height - controls.height;
+    out property <length> room-top: PlentyTheme.inset-top + 56px;
+    // the controls' height, told by the controls themselves (an id inside the viewfinder can't be read out here)
+    in-out property <length> controls-h: 260px;
+    out property <length> room-bottom: root.height - root.controls-h;
     changed room-top => { root.room-changed(); }
     changed room-bottom => { root.room-changed(); }
     changed width => { root.room-changed(); }
@@ -303,7 +305,7 @@ export component CameraWindow inherits PlentyWindow {
         if root.level-on: Rectangle {
             x: root.pic-x + root.pic-w / 2 - 60px; y: root.pic-y + root.pic-h / 2; width: 120px; height: 2px;
             background: abs(root.level-angle) < 1 ? PlentyTheme.accent : #FFFFFF;
-            transform-rotation: root.level-angle * 1deg;
+            Text { y: 8px; text: round(root.level-angle) + "°"; color: abs(root.level-angle) < 1 ? PlentyTheme.accent : #FFFFFF; font-size: 0.857rem; }
         }
         // the focus ring where the picture was tapped
         Rectangle { x: root.ring-x - 32px; y: root.ring-y - 32px; width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: #FFFFFF; visible: root.ring-x >= 0px; }
@@ -403,7 +405,10 @@ export component CameraWindow inherits PlentyWindow {
         }
         // under the picture: the mode strip, the shutter row and the bottom bar
         controls := VerticalLayout {
-            x: 0; y: parent.height - self.preferred-height; width: parent.width;
+            x: 0; y: parent.height - self.height; width: parent.width;
+            height: self.preferred-height;
+            init => { root.controls-h = self.height; }
+            changed height => { root.controls-h = self.height; }
             Flickable {
                 height: 48px;
                 viewport-width: max(self.width, strip.preferred-width);
