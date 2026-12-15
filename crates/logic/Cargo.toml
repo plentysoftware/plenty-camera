@@ -1,0 +1,19 @@
+[package]
+name = "camera-logic"
+description = "Plenty Camera's app logic without screens: what's kept, the takeover of 0.3.3 (settings, the bin and its photos), what each screen shows, the quick settings, Scan's cards, the Settings pages, all testable on a computer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+camera = { path = "../camera" }
+serde_json = { version = "1", features = ["preserve_order"] }
+plenty-store = { path = "../../plenty-core/crates/plenty-store" }
+plenty-backup = { path = "../../plenty-core/crates/plenty-backup" }
+plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

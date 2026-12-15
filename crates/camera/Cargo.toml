@@ -1,0 +1,14 @@
+[package]
+name = "camera"
+description = "Plenty Camera's engine: its settings and their rules, the takeover of 0.3.3, the settings file both ways, file names, lenses, what each code means and the link checks, the long exposure, astro, time-lapse and panorama sums, Pro's values, picture processing (Light, burst sharpness and merge, stacking, dual exposure, panorama joining) and photo details, all without the phone"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+plenty-backup = { path = "../../plenty-core/crates/plenty-backup" }
+serde_json = { version = "1", features = ["preserve_order"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+
+[lints]
+workspace = true

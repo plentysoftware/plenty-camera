@@ -1,0 +1,68 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="app_run_count" value="41" />
+    <int name="text_color" value="-1" />
+    <int name="background_color" value="-16777216" />
+    <boolean name="use_english" value="false" />
+    <int name="last_version" value="5" />
+    <int name="font_size" value="2" />
+    <int name="plenty_theme_mode" value="3" />
+    <boolean name="plenty_true_black" value="true" />
+    <int name="plenty_accent_color" value="-674246" />
+    <boolean name="plenty_bold" value="true" />
+    <boolean name="plenty_no_swiping" value="true" />
+    <string name="plenty_region_country">AU</string>
+    <string name="plenty_region_date">dd/MM/yyyy</string>
+    <boolean name="plenty_secure_screen" value="false" />
+    <boolean name="app_password_protection" value="false" />
+    <string name="app_password_hash"></string>
+    <long name="unlock_timeout_duration_ms" value="30000" />
+    <boolean name="plenty_welcome_done" value="true" />
+    <boolean name="plenty_bin_told" value="true" />
+    <string name="plenty_camera_photo_format">heic</string>
+    <boolean name="plenty_camera_also_raw" value="true" />
+    <string name="plenty_camera_photo_size">full</string>
+    <int name="plenty_camera_photo_quality" value="3" />
+    <boolean name="plenty_camera_switch_lenses" value="false" />
+    <boolean name="plenty_camera_motion_photos" value="false" />
+    <boolean name="plenty_camera_auto_level" value="false" />
+    <boolean name="plenty_camera_mirror_selfies" value="false" />
+    <boolean name="plenty_camera_screen_flash" value="false" />
+    <boolean name="plenty_camera_remove_location" value="false" />
+    <string name="plenty_camera_processing">light</string>
+    <boolean name="plenty_camera_never_wait" value="false" />
+    <boolean name="plenty_camera_own_modes" value="true" />
+    <boolean name="plenty_camera_keep_original" value="true" />
+    <string name="plenty_camera_video_resolution">4k</string>
+    <int name="plenty_camera_video_fps" value="60" />
+    <string name="plenty_camera_video_format">h265</string>
+    <boolean name="plenty_camera_hdr_video" value="true" />
+    <string name="plenty_camera_stabilisation">extra</string>
+    <int name="plenty_camera_slow_fps" value="240" />
+    <string name="plenty_camera_timelapse_default">x30</string>
+    <string name="plenty_camera_microphone">usb</string>
+    <boolean name="plenty_camera_stereo" value="false" />
+    <boolean name="plenty_camera_wind_noise" value="true" />
+    <boolean name="plenty_camera_scan_auto_capture" value="true" />
+    <boolean name="plenty_camera_scan_open_links" value="true" />
+    <string name="plenty_camera_scan_mode">documents</string>
+    <string name="plenty_camera_volume_keys">zoom</string>
+    <boolean name="plenty_camera_bluetooth_shutter" value="false" />
+    <boolean name="plenty_camera_hold_burst" value="false" />
+    <boolean name="plenty_camera_double_tap_flip" value="false" />
+    <string name="plenty_camera_shape">16:9</string>
+    <string name="plenty_camera_timer">10</string>
+    <string name="plenty_camera_flash">off</string>
+    <boolean name="plenty_camera_grid" value="true" />
+    <boolean name="plenty_camera_level" value="true" />
+    <boolean name="plenty_camera_location" value="true" />
+    <boolean name="plenty_camera_shutter_sound" value="true" />
+    <boolean name="plenty_camera_remember_quick" value="true" />
+    <boolean name="plenty_camera_remember_mode" value="true" />
+    <string name="plenty_camera_last_tab">video</string>
+    <string name="plenty_camera_last_photo_mode">long</string>
+    <string name="plenty_camera_last_video_mode">lapse</string>
+    <string name="plenty_camera_save_folder">content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FHoliday &amp; more</string>
+    <boolean name="plenty_camera_framing_help" value="true" />
+    <long name="plenty_camera_models_checked" value="1765756800000" />
+</map>
