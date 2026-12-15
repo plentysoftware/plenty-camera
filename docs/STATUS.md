@@ -1,9 +1,9 @@
 # Plenty Camera status
 
-**Released:** 0.3.3 (beta, Kotlin). **On `rust`:** 0.21.0 (Rust on Plenty Core `camera-core`), part A done 15 Dec 2026; part B (the Pixel) next. Outline: inbox `4-Apps/Camera/20261215 Plenty Camera Rust outline 1.0.0.md`.
+**Released:** 0.3.3 (beta, Kotlin). **On `rust`:** 0.21.0 (Rust on Plenty Core `camera-core`), part A done 15 Dec 2026; part B (the Pixel) next. Outline: inbox `4-Apps/Camera/20261215 Plenty Camera Rust outline 1.0.1.md`.
 
 ## Part A (15 Dec)
-- Engine `crates/camera` (34 tests) and logic `crates/logic` (16 tests, the takeover byte for byte against 0.3.3's export), app `crates/app`, `android/`, Build and Release for the Rust app.
+- Engine `crates/camera` (34 tests) and logic `crates/logic` (16 tests, the takeover byte for byte against 0.3.3's export), app `crates/app`, `android/`, Build and Release for the Rust app; Build green (run 49548453920 at fc12f44).
 - Plenty Core `camera-core`: the camera in the shell (`android-camera`, CameraX 1.5.1), see-through window, quick panel, action card, `plenty-codes` (rxing), Widget style only with a widget, sample screen 28.
 
 ## Decisions made for Declan

@@ -1,4 +1,4 @@
-20261215 · Plenty Camera Rust outline · 1.0.0
+20261215 · Plenty Camera Rust outline · 1.0.1
 
 # Plenty Camera in Rust: the outline
 
@@ -46,7 +46,7 @@ Checked against Core 0.19.0 before adding anything:
 
 | Piece | Core today | What Camera adds |
 |---|---|---|
-| Live camera view, photo, video, torch, zoom, focus, Pro, frames (§12 #3) | Only the separate QR scanner screen (zxing-android-embedded) and the phone's camera app for one photo | `plenty-shell` `camera` (Rust) and `android-camera` (Java, CameraX 1.4): `open`, `place` (where the picture goes), `close`, `take`, `record`/`pause`/`resume`/`stop`, `torch`, `zoom`, `focus_at`, `exposure`, `manual` (ISO, shutter, focus, white balance), `facts` (what the phone can do, as JSON), `frame` (the newest grey frame), `events`, `save` (MediaStore, written whole), `faces` |
+| Live camera view, photo, video, torch, zoom, focus, Pro, frames (§12 #3) | Only the separate QR scanner screen (zxing-android-embedded) and the phone's camera app for one photo | `plenty-shell` `camera` (Rust) and `android-camera` (Java, CameraX 1.5.1): `open`, `place` (where the picture goes), `close`, `take`, `record`/`pause`/`resume`/`stop`, `torch`, `zoom`, `focus_at`, `exposure`, `manual` (ISO, shutter, focus, white balance), `facts` (what the phone can do, as JSON), `frame` (the newest grey frame), `events`, `save` (MediaStore, written whole), `faces` |
 | See-through window | `PlentyWindow` is always opaque | `PlentyWindow.see-through` |
 | Quick panel (§12 #1) | None | `QuickPanel` (title, ✕, chip rows, switch rows, a link; at most two thirds high, scrolls; closes on ✕, Back, a tap above) and `plenty_ui::quick` |
 | Action card (§12 #2) | None | `ActionCard` (kind in the accent, big line, small line, warning box, one filled main button or all outlined, ✕) and `plenty_ui::action_card` |
@@ -92,10 +92,14 @@ Checked against Core 0.19.0 before adding anything:
 | B | The Pixel: live view, every screen, fixes, shutter numbers, takeover and lock-screen tests, screenshots, documents | 6 to 10 |
 | Later | The three new features beyond what part A wires up (palm model), Heavy | separate |
 
+## 6a. Part A as built (1.0.1, 15 December 2026)
+
+Done and green on GitHub (`rust`, run 49543009404 and after). What this first cut can't do yet is hidden, never greyed, and held with a suggestion in the repo's `docs/STATUS.md`: Slow motion and Time-lapse (need Camera2 high-speed and an encoder in the shell), RAW and HEIC (DngCreator, HeifWriter), Palm (a model), App lock and Transfer between devices (wiring, as Calculator's), PDFs into Documents/Scans (they go out through the share sheet for now). The sample's Camera pieces are screen 28.
+
 ## 7. Decisions made for Declan (15 December 2026)
 
 - **0.21.0, not 0.4.0** (answer 73).
-- **The camera bridge is Java in Plenty Core's shell** (a separate Android library), not Kotlin in the app: the family's shell is Java, and other apps scan too. CameraX 1.4 as today.
+- **The camera bridge is Java in Plenty Core's shell** (a separate Android library), not Kotlin in the app: the family's shell is Java, and other apps scan too. CameraX 1.5.1 as today.
 - **The lock-screen camera is an alias of the one screen** (one Slint per process), shown over the lock screen; it keeps today's name `SecureCameraActivity` so the phone's double-press still finds it.
 - **Text reading is ocrs** (Core's), not Tesseract: no C++ wrapped, shared with Recipes and Budget.
 - **Codes are rxing in a new Core crate**, read from frames the shell hands over. Live Codes reads about four frames a second.
