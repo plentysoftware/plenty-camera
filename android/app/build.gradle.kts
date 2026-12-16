@@ -47,6 +47,8 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            // R8: keep what Rust calls by name and the manifest's classes (Gallery's and Plants' first releases stopped here)
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (System.getenv("SIGNING_STORE_FILE") != null) signingConfig = signingConfigs.getByName("release")
         }
     }

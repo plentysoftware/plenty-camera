@@ -2,7 +2,7 @@
 // picture is the shell's, under this window: the viewfinder paints nothing where the picture goes (see-through).
 // The Rust in src/ fills the properties and answers the callbacks; nothing here decides anything.
 
-import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, QuickPanel, QuickRowData, ActionCard, PlentySlider, TopBar, ScreenshotBlocked } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, QuickPanel, QuickRowData, ActionCard, PlentySlider, TopBar, ScreenshotBlocked, LockScreen } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, BinItem, Tab, QuickRowData }
 
@@ -72,11 +72,12 @@ export component CameraWindow inherits PlentyWindow {
     see-through: root.screen == 0 && root.cam-live;
     background: root.screen == 0 && root.cam-live ? transparent : #000000;
     // Back: a dialog, the quick panel, the action card, filming's own; then the screen
-    depth: (root.dialog != 0 ? 1 : 0) + (root.quick-open ? 1 : 0) + (root.card-shown ? 1 : 0)
+    depth: root.lock-shown ? (root.lock-can-cancel ? 1 : 0) : (root.dialog != 0 ? 1 : 0) + (root.quick-open ? 1 : 0) + (root.card-shown ? 1 : 0)
         + (root.screen == 1 || root.screen == 4 || root.screen == 5 ? 1 : 0)
         + (root.screen == 0 && root.tab != 0 && !root.locked ? 1 : 0);
     go-back => {
-        if (root.dialog != 0) { root.dialog = 0; root.chose(-1); }
+        if (root.lock-shown) { root.lock-cancel(); }
+        else if (root.dialog != 0) { root.dialog = 0; root.chose(-1); }
         else if (root.quick-open) { root.quick-open = false; root.quick-closed(); }
         else if (root.card-shown) { root.card-closed(); }
         else if (root.screen == 1) { root.settings-back(); }
@@ -152,6 +153,12 @@ export component CameraWindow inherits PlentyWindow {
     // the controls' height, told by the controls themselves (an id inside the viewfinder can't be read out here)
     in-out property <length> controls-h: 260px;
     out property <length> room-bottom: root.height - root.controls-h;
+    // the part of the picture not under the bars: where the pills, the grid and the chips go (with the full shape the
+    // picture fills the whole screen, behind the bars and the controls)
+    out property <length> see-top: max(root.pic-y, root.room-top);
+    out property <length> see-h: max(1px, min(root.pic-y + root.pic-h, root.room-bottom) - root.see-top);
+    // the picture runs behind the bars: they go see-through dark instead of black
+    out property <bool> behind: root.cam-live && root.pic-y <= 1px && root.pic-h >= root.height - 1px;
     changed room-top => { root.room-changed(); }
     changed room-bottom => { root.room-changed(); }
     changed width => { root.room-changed(); }
@@ -267,6 +274,28 @@ export component CameraWindow inherits PlentyWindow {
     callback bin-restored(int);
     callback bin-empty();
 
+    // ---------------------------------------------------------------- App lock (Plenty Core's LockScreen, driven by lock_glue)
+    in-out property <bool> lock-shown;
+    in property <string> lock-title;
+    in property <bool> lock-wrong;
+    in property <int> lock-kind: 1;
+    in property <bool> lock-can-switch;
+    in property <bool> lock-can-cancel;
+    in property <string> lock-pin-shown;
+    in property <[bool]> lock-dots;
+    in property <string> lock-path;
+    in property <string> lock-pattern-label;
+    in property <string> lock-pin-label;
+    in property <string> lock-fingerprint-label;
+    in property <string> lock-cancel-label;
+    in property <string> lock-delete-label;
+    in property <string> lock-ok-label;
+    callback lock-key(string);
+    callback lock-switch(int);
+    callback lock-dot-touch(length, length, length, bool);
+    callback lock-fingerprint();
+    callback lock-cancel();
+
     // ---------------------------------------------------------------- blocked for privacy
     in property <string> ss-body;
     in property <string> ss-question;
@@ -304,9 +333,9 @@ export component CameraWindow inherits PlentyWindow {
             double-clicked => { root.picture-double-tapped(); }
         }
         if root.has-ghost: Image { x: root.pic-x; y: root.pic-y; width: root.pic-w; height: root.pic-h; source: root.ghost; image-fit: cover; opacity: 0.5; accessible-role: none; }
-        // the grid: thirds
+        // the grid: thirds of the picture that shows
         if root.grid: Rectangle {
-            x: root.pic-x; y: root.pic-y; width: root.pic-w; height: root.pic-h;
+            x: root.pic-x; y: root.see-top; width: root.pic-w; height: root.see-h;
             Rectangle { x: parent.width / 3; width: 1px; background: #FFFFFF80; }
             Rectangle { x: parent.width * 2 / 3; width: 1px; background: #FFFFFF80; }
             Rectangle { y: parent.height / 3; height: 1px; background: #FFFFFF80; }
@@ -314,21 +343,21 @@ export component CameraWindow inherits PlentyWindow {
         }
         // the spirit level: a line that turns, accent when level
         if root.level-on: Rectangle {
-            x: root.pic-x + root.pic-w / 2 - 60px; y: root.pic-y + root.pic-h / 2; width: 120px; height: 2px;
+            x: root.pic-x + root.pic-w / 2 - 60px; y: root.see-top + root.see-h / 2; width: 120px; height: 2px;
             background: abs(root.level-angle) < 1 ? PlentyTheme.accent : #FFFFFF;
             Text { y: 8px; text: round(root.level-angle) + "°"; color: abs(root.level-angle) < 1 ? PlentyTheme.accent : #FFFFFF; font-size: 0.857rem; }
         }
         // the focus ring where the picture was tapped
         Rectangle { x: root.ring-x - 32px; y: root.ring-y - 32px; width: 64px; height: 64px; border-radius: 32px; border-width: 2px; border-color: #FFFFFF; visible: root.ring-x >= 0px; }
         if root.scanning && !root.card-shown: Rectangle {
-            x: root.pic-x + root.pic-w * 0.15; y: root.pic-y + (root.pic-h - root.pic-w * 0.7) / 2; width: root.pic-w * 0.7; height: root.pic-w * 0.7;
+            x: root.pic-x + root.pic-w * 0.15; y: root.see-top + (root.see-h - root.pic-w * 0.7) / 2; width: root.pic-w * 0.7; height: root.pic-w * 0.7;
             border-radius: 24px; border-width: 3px; border-color: #FFFFFFC0;
         }
-        if root.countdown != "": Text { x: 0; y: root.pic-y + root.pic-h / 2 - 60px; width: parent.width; text: root.countdown; color: #FFFFFF; font-size: 6rem; font-weight: 700; horizontal-alignment: center; }
-        if root.zoom-big != "": Text { x: 0; y: root.pic-y + root.pic-h / 2 - 40px; width: parent.width; text: root.zoom-big; color: #FFFFFF; font-size: 4rem; font-weight: 700; horizontal-alignment: center; }
+        if root.countdown != "": Text { x: 0; y: root.see-top + root.see-h / 2 - 60px; width: parent.width; text: root.countdown; color: #FFFFFF; font-size: 6rem; font-weight: 700; horizontal-alignment: center; }
+        if root.zoom-big != "": Text { x: 0; y: root.see-top + root.see-h / 2 - 40px; width: parent.width; text: root.zoom-big; color: #FFFFFF; font-size: 4rem; font-weight: 700; horizontal-alignment: center; }
         // over the picture, at the top: filming's time, a hint, the status of a run
         VerticalLayout {
-            x: 0; y: root.pic-y + 12px; width: parent.width;
+            x: 0; y: root.see-top + 12px; width: parent.width;
             spacing: 8px;
             alignment: start;
             if root.time-pill != "": HorizontalLayout { alignment: center; Pill { text: root.time-pill; dot: root.filming; } }
@@ -337,7 +366,7 @@ export component CameraWindow inherits PlentyWindow {
         }
         // over the picture, at the foot: Pro's panel at the top instead; the chip, the lenses, From a photo, ✕ for dual
         VerticalLayout {
-            x: 0; y: root.pic-y + root.pic-h - self.preferred-height - 12px; width: parent.width;
+            x: 0; y: root.see-top + root.see-h - self.preferred-height - 12px; width: parent.width;
             spacing: 10px;
             if root.chip != "": HorizontalLayout { alignment: center; TapPill { text: root.chip; clicked => { root.chip-tapped(); } } }
             if root.has-ghost: HorizontalLayout { alignment: center; Chip { label: root.dual-again; clicked => { root.dual-again-pressed(); } } }
@@ -362,7 +391,7 @@ export component CameraWindow inherits PlentyWindow {
             if root.scanning: HorizontalLayout { padding-left: 16px; alignment: start; Round { icon: @image-url("icons/cam_photo_lib.svg"); label: root.from-photo-label; clicked => { root.from-photo(); } } }
         }
         if root.pro-shown: Rectangle {
-            x: 0; y: root.pic-y; width: parent.width; height: pro-box.preferred-height;
+            x: 0; y: root.see-top; width: parent.width; height: pro-box.preferred-height;
             background: #000000A0;
             pro-box := VerticalLayout {
                 padding: 10px;
@@ -396,7 +425,7 @@ export component CameraWindow inherits PlentyWindow {
         top := Rectangle {
             x: 0; y: 0; width: parent.width;
             height: PlentyTheme.inset-top + 56px;
-            background: #000000;
+            background: root.behind ? #00000059 : #000000;
             border-bottom-left-radius: PlentyTheme.bar-corner;
             border-bottom-right-radius: PlentyTheme.bar-corner;
             HorizontalLayout {
@@ -406,6 +435,11 @@ export component CameraWindow inherits PlentyWindow {
                 Text { text: root.vf-title; color: #FFFFFF; font-size: 1.429rem; font-weight: 700; vertical-alignment: center; horizontal-stretch: 1; accessible-role: AccessibleRole.text; }
                 for ic in root.icons: IconButton { icon: ic.icon; label: ic.spoken; tint: ic.lit ? PlentyTheme.accent : #FFFFFF; clicked => { root.icon-tapped(ic.id); } }
             }
+        }
+        // with the picture behind them, a soft dark fade keeps the controls readable on any picture
+        if root.behind: Rectangle {
+            x: 0; y: root.room-bottom - 48px; width: parent.width; height: root.height - root.room-bottom + 48px;
+            background: @linear-gradient(180deg, #00000000 0%, #00000080 30%, #000000A0 100%);
         }
         // under the picture: the mode strip, the shutter row and the bottom bar
         controls := VerticalLayout {
@@ -492,6 +526,7 @@ export component CameraWindow inherits PlentyWindow {
                 }
             }
             if !root.locked || root.tabs.length > 1: BottomBar {
+                background: root.behind ? #00000059 : PlentyTheme.bar;
                 tabs: root.tabs;
                 current <=> root.tab;
                 chosen(i) => { root.tab-chosen(i); }
@@ -675,5 +710,29 @@ export component CameraWindow inherits PlentyWindow {
         stays: root.long-messages ? 10s : 4s;
         undo => { root.undo(); }
         gone => { root.message = ""; }
+    }
+    // App lock covers everything, the camera closed behind it
+    if root.lock-shown: LockScreen {
+        width: parent.width;
+        height: parent.height;
+        title: root.lock-title;
+        wrong: root.lock-wrong;
+        kind: root.lock-kind;
+        can-switch: root.lock-can-switch;
+        can-cancel: root.lock-can-cancel;
+        pin-shown: root.lock-pin-shown;
+        dots: root.lock-dots;
+        path: root.lock-path;
+        pattern-label: root.lock-pattern-label;
+        pin-label: root.lock-pin-label;
+        fingerprint-label: root.lock-fingerprint-label;
+        cancel-label: root.lock-cancel-label;
+        delete-label: root.lock-delete-label;
+        ok-label: root.lock-ok-label;
+        key(k) => { root.lock-key(k); }
+        switch(k) => { root.lock-switch(k); }
+        dot-touch(x, y, s, up) => { root.lock-dot-touch(x, y, s, up); }
+        fingerprint => { root.lock-fingerprint(); }
+        cancel => { root.lock-cancel(); }
     }
 }

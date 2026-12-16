@@ -50,6 +50,7 @@ mod ui {
 pub use ui::*;
 
 plenty_ui::slint_glue!(CameraWindow, app_icon);
+plenty_ui::lock_glue!(CameraWindow);
 
 /// The app's own icons (from 0.3.3's, `ui/icons`).
 fn app_icon(name: &str) -> Option<&'static [u8]> {
@@ -175,6 +176,10 @@ struct Ui {
     read_text: Arc<Mutex<Option<Option<String>>>>,
     thumb: Option<slint::Image>,
     choosing_own: Option<String>,
+    /// The microphone was asked for in this visit (filming with sound asks once, then films without it).
+    mic_asked: bool,
+    /// Camera was in front at the last tick (App lock counts from leaving).
+    was_live: bool,
 }
 
 impl Ui {
@@ -199,6 +204,33 @@ impl Ui {
 
     fn shared(&self) -> Shared {
         Shared::from_prefs(&self.k.prefs.plain())
+    }
+
+    /// App lock, kept in the shared `Prefs` under the family's keys (as 0.3.3's commons kept it).
+    fn lock(&self) -> plenty_ui::lock::Lock {
+        plenty_ui::lock::Lock::from_prefs(&self.k.prefs.plain())
+    }
+
+    /// Keeps App lock, each key as the kind Android keeps it.
+    fn put_lock(&mut self, l: &plenty_ui::lock::Lock) {
+        use plenty_backup::settings::Setting;
+        for (k, v) in l.to_prefs() {
+            let setting = match v {
+                serde_json::Value::Bool(b) => Setting::Bool(b),
+                serde_json::Value::String(s) => Setting::Text(s),
+                serde_json::Value::Number(n) => {
+                    let i = n.as_i64().unwrap_or(0);
+                    if k.ends_with("_ms") {
+                        Setting::Long(i)
+                    } else {
+                        i32::try_from(i).map_or(Setting::Long(i), Setting::Int)
+                    }
+                }
+                _ => continue,
+            };
+            self.k.prefs.map.insert(k, setting);
+        }
+        self.keep();
     }
 
     fn cache_file(&self, what: &str) -> Option<PathBuf> {
@@ -296,12 +328,12 @@ fn caps_of(f: &plenty_shell::camera::Facts, own: &[String]) -> Caps {
         lenses: list,
         back: m.is_some(),
         front: front.is_some(),
-        // RAW (DNG) and slow motion need shell pieces not in this version: hidden, never greyed
-        raw: false,
+        // RAW (DNG) through CameraX, slow motion through its high-speed session (Plenty Core 0.23.0)
+        raw: m.is_some_and(|c| c.raw),
         manual: m.is_some_and(|c| c.manual),
         max_mp: m.map_or(0.0, |c| c.max_mp),
-        high_speed: false,
-        slow_rates: Vec::new(),
+        high_speed: m.is_some_and(|c| !c.slow.is_empty()),
+        slow_rates: m.map(|c| c.slow.clone()).unwrap_or_default(),
         video_sizes: m.map(|c| c.videos.clone()).unwrap_or_default(),
         hdr10: false,
         ultra_hdr: m.is_some_and(|c| c.ultra_hdr),
@@ -310,8 +342,8 @@ fn caps_of(f: &plenty_shell::camera::Facts, own: &[String]) -> Caps {
         night: own.iter().any(|o| o == "night"),
         faces: m.is_some_and(|c| c.faces),
         fov: m.map_or(65.0, |c| if c.fov > 1.0 { c.fov } else { 65.0 }),
-        // HEIC needs the shell's HeifWriter, not in this version: only JPEG and Ultra HDR are offered
-        sdk: f.sdk.min(27),
+        // HEIC from Android 9, through the shell's HeifWriter (Plenty Core 0.23.0)
+        sdk: f.sdk,
     }
 }
 
@@ -405,6 +437,8 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
         read_text: Arc::new(Mutex::new(None)),
         thumb: None,
         choosing_own: None,
+        mic_asked: false,
+        was_live: true,
     }));
     STATE.with(|s| *s.borrow_mut() = Some(st.clone()));
     {
@@ -425,6 +459,12 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
         } else {
             win.set_screen(0);
             show_view(win, &mut s);
+        }
+        // App lock asks first (never over the lock-screen camera or for another app, which open straight away)
+        let lock = s.lock();
+        if !opened.limited() && lock.locks(s.now()) {
+            close_camera(win, &mut s);
+            open_lock(win, plenty_ui::lock::Purpose::Open, &lock);
         }
         if folder_note {
             win.set_message(w("cam_nt_folder_gone").into());
@@ -504,13 +544,18 @@ fn words(win: &CameraWindow, s: &Ui) {
 
 /// The camera opens (or opens again) for the tab and mode on screen.
 fn open_camera(win: &CameraWindow, s: &mut Ui) {
-    if !s.allowed || win.get_screen() != 0 || !LIVE.load(Ordering::SeqCst) {
+    if !s.allowed || win.get_screen() != 0 || !LIVE.load(Ordering::SeqCst) || win.get_lock_shown() {
         return;
     }
     place_picture(win, s);
     let p = &s.k.prefs;
     let video = s.view.is_video();
     let scan = s.view.tab == "scan";
+    let vmode = if s.view.tab == "video" {
+        s.view.video_mode.as_str()
+    } else {
+        "video"
+    };
     let ext = match (s.view.tab.as_str(), s.view.photo_mode.as_str()) {
         ("photo", "night") => "night",
         ("photo", "portrait") => "portrait",
@@ -519,7 +564,11 @@ fn open_camera(win: &CameraWindow, s: &mut Ui) {
     let (x, y, wd, h) = physical(win);
     let o = Open {
         front: s.view.front,
-        what: if video {
+        what: if video && vmode == "slow" {
+            "slow"
+        } else if video && vmode == "lapse" {
+            "lapse"
+        } else if video {
             "video"
         } else if scan {
             "scan"
@@ -535,7 +584,30 @@ fn open_camera(win: &CameraWindow, s: &mut Ui) {
         extension: ext.into(),
         video: s.caps.video_size_for(&p.text(key::VIDEO_RES)),
         faces: p.on(key::FRAMING_HELP) && s.caps.faces && !video,
-        flash: s.view.quick.flash.clone(),
+        flash: s.view.shell_flash(),
+        raw: p.on(key::ALSO_RAW)
+            && s.caps.raw
+            && !video
+            && !scan
+            && s.view.tab != "pro"
+            && ext.is_empty(),
+        slow_fps: {
+            let speeds = s.caps.slow_speeds();
+            let want = u32::try_from(p.int(key::SLOW_FPS)).unwrap_or(120);
+            if speeds.contains(&want) {
+                want
+            } else {
+                speeds.first().copied().unwrap_or(120)
+            }
+        },
+        lapse_every_ms: u32::try_from(plan::lapse_interval_ms(
+            plan::LAPSE
+                .get(s.view.lapse_choice)
+                .copied()
+                .unwrap_or("auto"),
+            &p.text(key::TIMELAPSE),
+        ))
+        .unwrap_or(1000),
     };
     s.phone.cam_open(&o);
     s.phone
@@ -579,8 +651,14 @@ fn place_picture(win: &CameraWindow, s: &Ui) {
     } else {
         "full"
     };
-    // the full shape fills the room between the bars
-    let (x, y, wd, h) = view::picture_place(shape, room);
+    // the full shape fills the whole screen behind the bars and the controls (centre-crop, as Android's camera; the
+    // shell keeps the picture's own shape); the others sit in their box between the bars
+    let height = win.window().size().height as f32 / win.window().scale_factor().max(0.1);
+    let (x, y, wd, h) = if shape == "full" {
+        (0.0, 0.0, width.max(1.0), height.max(1.0))
+    } else {
+        view::picture_place(shape, room)
+    };
     win.set_pic_x(x);
     win.set_pic_y(y);
     win.set_pic_w(wd);
@@ -837,9 +915,14 @@ fn shutter(win: &CameraWindow, s: &mut Ui) {
             return;
         }
         Shutter::Record => {
-            if !s.phone.has("android.permission.RECORD_AUDIO") {
-                // the microphone is asked for the first time someone films; this time it films without sound
+            let sound = s.view.films_sound();
+            if sound && !s.phone.has("android.permission.RECORD_AUDIO") && !s.mic_asked {
+                // filming with sound asks for the microphone first (once a visit); after a no it films without sound
+                // and says so (Video with no sound never asks)
+                s.mic_asked = true;
                 s.phone.ask(&["android.permission.RECORD_AUDIO"]);
+                win.set_message(w("cam_nt_mic_ask").into());
+                return;
             }
             let name = names::file_name("VID", "mp4", &s.stamp(), 0);
             let tree = s.k.prefs.text(key::SAVE_FOLDER);
@@ -850,8 +933,7 @@ fn shutter(win: &CameraWindow, s: &mut Ui) {
                     .map(|p| p.with_extension("mp4").to_string_lossy().into_owned())
                     .unwrap_or_default()
             };
-            s.phone
-                .record(&name, &path, s.phone.has("android.permission.RECORD_AUDIO"));
+            s.phone.record(&name, &path, sound);
             s.view.filming = Some(Filming {
                 ms: 0,
                 paused: false,
@@ -968,11 +1050,7 @@ fn take(s: &mut Ui, what: For) {
         None
     };
     let mirror = s.view.front && s.k.prefs.on(key::MIRROR);
-    let flash = if s.view.front {
-        "off".to_string()
-    } else {
-        s.view.quick.flash.clone()
-    };
+    let flash = s.view.shell_flash();
     s.phone.take(&path.to_string_lossy(), &flash, mirror, place);
     s.expecting.push_back(what);
 }
@@ -1221,10 +1299,21 @@ fn saved_pdf(win: &CameraWindow, s: &mut Ui) {
         std::fs::write(&path, &file.bytes).ok()?;
         Some(path)
     });
-    // the PDF goes into Documents/Scans: through the share sheet's file for now (the shell saves into DCIM only)
+    // the PDF goes into Documents/Scans through Android's media store (as the Scanning page says); if the phone
+    // won't take it there, the share sheet hands it on so it's never lost
     match saved {
         Some(path) => {
-            s.phone.share_file(&path, "application/pdf");
+            let kept = s.phone.save_to(
+                &path.to_string_lossy(),
+                &name,
+                "application/pdf",
+                "Documents/Scans",
+            );
+            if kept.is_some() {
+                let _ = std::fs::remove_file(&path);
+            } else {
+                s.phone.share_file(&path, "application/pdf");
+            }
             s.pages.clear();
             win.set_message(fill("cam_pdf_saved_body", &[&name]).into());
         }
@@ -1323,6 +1412,25 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
     let now = s.now();
     // Android stopped Camera: the camera closes; back in front, it opens again
     let live = LIVE.load(Ordering::SeqCst);
+    if live != s.was_live {
+        s.was_live = live;
+        let mut lock = s.lock();
+        if live {
+            if !s.view.opened.limited() && !win.get_lock_shown() && lock.locks(now) {
+                if s.view.filming.is_some() {
+                    s.phone.stop();
+                }
+                close_camera(win, s);
+                open_lock(win, plenty_ui::lock::Purpose::Open, &lock);
+            }
+        } else if !win.get_lock_shown() && lock.on {
+            lock.left(now);
+            s.put_lock(&lock);
+        }
+    }
+    if win.get_lock_shown() && s.cam_open && win.get_screen() == 0 {
+        close_camera(win, s);
+    }
     if !live && s.cam_open {
         if s.view.filming.is_some() {
             s.phone.stop();
@@ -1375,6 +1483,18 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
                 }
                 show_view(win, s);
             }
+            Event::Raw(path) => {
+                // the DNG beside the photo, saved as the camera made it
+                let name = names::file_name("IMG", "dng", &s.stamp(), 0);
+                s.view.pending = s.worker.queue(Job::File {
+                    path: PathBuf::from(path),
+                    name,
+                    mime: "image/x-adobe-dng".into(),
+                });
+            }
+            Event::VideoNoSound => win.set_message(w("cam_nt_no_sound").into()),
+            Event::VideoSoundFailed => win.set_message(w("cam_nt_sound_failed").into()),
+            Event::SlowFailed => win.set_message(w("cam_slow_failed").into()),
             Event::FramesOff | Event::Turned(_) => {}
         }
     }
@@ -1606,6 +1726,25 @@ fn picked_answer(win: &CameraWindow, s: &mut Ui, what: &str, answer: Option<Stri
                     win.set_message(fill("cam_imported_settings", &[&n.to_string()]).into());
                 }
                 Err(_) => win.set_message(w("cam_import_not_camera").into()),
+            }
+            show_settings(win, s);
+        }
+        "move_save" => {
+            let ok = camera_logic::transfer::export(&s.k.prefs, s.now())
+                .is_some_and(|bytes| s.phone.write(&a, &bytes));
+            if !ok {
+                win.set_message(plenty_ui::words::word("plenty_move_failed").into());
+            }
+        }
+        "move_in" => {
+            let bytes = s.phone.read(&a).unwrap_or_default();
+            match camera_logic::transfer::import(&mut s.k.prefs, &bytes) {
+                Some(n) => {
+                    s.keep();
+                    apply_look(win, s);
+                    win.set_message(fill("cam_imported_settings", &[&n.to_string()]).into());
+                }
+                None => win.set_message(w("cam_import_not_camera").into()),
             }
             show_settings(win, s);
         }
@@ -1865,7 +2004,10 @@ fn ctx(s: &Ui) -> Ctx {
         credits: pages::credits(),
         internet: false,
         your_data: Vec::new(),
-        lock: (false, 0),
+        lock: {
+            let l = s.lock();
+            (l.on, l.after_ms)
+        },
         online: Vec::new(),
     }
 }
@@ -1895,9 +2037,10 @@ fn current_page(s: &Ui) -> Page {
     };
     let prefs = s.k.prefs.clone();
     let hide = sh.hide_screens;
+    let lock = s.lock();
     let own = move |id: &str| -> Option<Page> {
         if id == ids::PRIVACY {
-            return Some(pages::privacy(&prefs, false, 0, hide));
+            return Some(pages::privacy(&prefs, lock.on, lock.after_ms, hide));
         }
         pages::page(&n, id)
     };
@@ -1952,6 +2095,15 @@ fn open_settings(win: &CameraWindow, s: &mut Ui) {
 }
 
 fn set_value(win: &CameraWindow, s: &mut Ui, k: &str, v: &Value) {
+    if k == "unlock_timeout_duration_ms" {
+        if let Value::Int(ms) = v {
+            let mut l = s.lock();
+            l.after_ms = (*ms).max(0);
+            s.put_lock(&l);
+        }
+        show_settings(win, s);
+        return;
+    }
     let mut sh = s.shared();
     if sh.set(k, v) {
         // only that key is written, with the kind Android keeps it as
@@ -2041,6 +2193,50 @@ fn settings_action(win: &CameraWindow, s: &mut Ui, id: &str) {
             );
             return;
         }
+        "app_lock" => {
+            let lock = s.lock();
+            let purpose = if lock.on {
+                plenty_ui::lock::Purpose::TurnOff
+            } else {
+                plenty_ui::lock::Purpose::TurnOn
+            };
+            open_lock(win, purpose, &lock);
+            return;
+        }
+        // Transfer between devices: Camera's settings in the family's file, out to a file or the share sheet, in
+        // from a file (Camera can't use the Wi-Fi, so no phone nearby)
+        "move_save" => {
+            let st = s.stamp();
+            let day = format!("{:04}-{:02}-{:02}", st.year, st.month, st.day);
+            pick(
+                s,
+                Pick::Create(
+                    "application/octet-stream".into(),
+                    camera_logic::transfer::file_name(&day),
+                ),
+                "move_save",
+            );
+            return;
+        }
+        "move_share" => {
+            let st = s.stamp();
+            let day = format!("{:04}-{:02}-{:02}", st.year, st.month, st.day);
+            let name = camera_logic::transfer::file_name(&day);
+            let made = camera_logic::transfer::export(&s.k.prefs, s.now()).and_then(|bytes| {
+                let path = s.phone.shared_path(&name)?;
+                std::fs::write(&path, bytes).ok()?;
+                Some(path)
+            });
+            match made {
+                Some(path) => s.phone.share_file(&path, "application/octet-stream"),
+                None => win.set_message(plenty_ui::words::word("plenty_move_failed").into()),
+            }
+            return;
+        }
+        "move_from_file" => {
+            pick(s, Pick::Open("*/*".into()), "move_in");
+            return;
+        }
         "camera" => s.phone.ask(&[CAMERA_PERM]),
         "microphone" => s.phone.ask(&["android.permission.RECORD_AUDIO"]),
         "location" => s.phone.ask(&[
@@ -2089,26 +2285,12 @@ fn settings_action(win: &CameraWindow, s: &mut Ui, id: &str) {
     }
 }
 
-/// A file name the screen may wrap: Slint's word wrap won't break inside a word, so a long name with no spaces
-/// (`IMG_20261214_103005_BURST001_COVER.jpg`) made the whole bin page wider than the phone (Pixel check, 15 Dec 2026).
-/// A zero-width space after each underscore and dot gives it places to break; it draws nothing.
-fn breakable(name: &str) -> String {
-    let mut out = String::with_capacity(name.len() + 8);
-    for c in name.chars() {
-        out.push(c);
-        if c == '_' || c == '.' {
-            out.push('\u{200B}');
-        }
-    }
-    out
-}
-
 fn show_bin(win: &CameraWindow, s: &Ui) {
     let items: Vec<BinItem> =
         s.k.bin_photos()
             .iter()
             .map(|(e, _)| BinItem {
-                title: breakable(&e.title).into(),
+                title: e.title.clone().into(),
                 line: e.detail.clone().into(),
             })
             .collect();
@@ -2141,6 +2323,32 @@ macro_rules! on {
 }
 
 fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
+    // App lock: the lock screen's answers (kept in the shared Prefs), and Settings shown again when they change
+    {
+        let st_get = st.clone();
+        let st_put = st.clone();
+        let w2 = win.as_weak();
+        let phone = st.borrow().phone.clone();
+        wire_lock(
+            win,
+            move || st_get.try_borrow().map(|s| s.lock()).unwrap_or_default(),
+            move |lock, outcome| {
+                let Ok(mut s) = st_put.try_borrow_mut() else {
+                    return;
+                };
+                s.put_lock(&lock);
+                if let Some(win) = w2.upgrade() {
+                    if let Some(plenty_ui::lock::Outcome::On(said)) = outcome {
+                        win.set_message(said.as_str().into());
+                    }
+                    if win.get_screen() == 1 {
+                        show_settings(&win, &s);
+                    }
+                }
+            },
+            move |then| phone.ask_fingerprint(Box::new(move |a| then(a == 1))),
+        );
+    }
     on!(win, st, on_room_changed, |win, s| {
         if win.get_screen() == 0 {
             place_picture(&win, s);
@@ -2164,9 +2372,11 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
     on!(win, st, on_icon_tapped, |win, s, id: SharedString| {
         match id.as_str() {
             "flash" => {
-                s.view.cycle_flash();
-                if s.view.is_video() {
-                    s.phone.torch(s.view.torch);
+                let was = s.view.shell_flash() == "torch";
+                s.view.cycle_flash(s.caps.torch());
+                let now = s.view.shell_flash() == "torch";
+                if was != now {
+                    s.phone.torch(now);
                 }
             }
             "timer" => s.view.cycle_timer(s.palm_model()),
@@ -2192,7 +2402,9 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
             return;
         }
         let changed = s.view.tab != *t;
-        s.view.tab = (*t).to_string();
+        if changed {
+            s.view.set_tab(t);
+        }
         s.found = None;
         if changed {
             close_camera(&win, s);
@@ -2213,8 +2425,9 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
         s.view.choose_mode(m);
         s.found = None;
         s.dual_first = None;
-        let reopen = matches!(was.as_str(), "night" | "portrait")
-            || matches!(*m, "night" | "portrait")
+        // the phone maker's modes, slow motion and time-lapse each need the camera opened their own way
+        let reopen = matches!(was.as_str(), "night" | "portrait" | "slow" | "lapse")
+            || matches!(*m, "night" | "portrait" | "slow" | "lapse")
             || s.view.tab == "pro";
         if reopen {
             close_camera(&win, s);
@@ -2270,6 +2483,11 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
     on!(win, st, on_chip_tapped, |win, s| {
         if let Some(c) = s.view.next_chip() {
             win.set_message(c.into());
+        }
+        // time-lapse's gap between pictures is set as the camera opens
+        if s.view.tab == "video" && s.view.video_mode == "lapse" && s.view.filming.is_none() {
+            close_camera(&win, s);
+            open_camera(&win, s);
         }
         show_view(&win, s);
     });

@@ -126,8 +126,9 @@ pub const PHONE_ONLY: [&str; 2] = [SAVE_FOLDER, MODELS_CHECKED];
 pub const PHOTO_MODES: [&str; 7] = [
     "panorama", "portrait", "photo", "night", "astro", "long", "dual",
 ];
-/// The video modes on the strip, in order.
-pub const VIDEO_MODES: [&str; 3] = ["slow", "video", "lapse"];
+/// The video modes a settings file may name (the strip's order is `Caps::video_modes`); `mute` (Video with no sound)
+/// is new in the rewrite.
+pub const VIDEO_MODES: [&str; 4] = ["video", "mute", "lapse", "slow"];
 /// The four tabs.
 pub const TABS: [&str; 4] = ["photo", "video", "scan", "pro"];
 
@@ -147,7 +148,7 @@ pub fn text_allowed(k: &str, v: &str) -> Option<bool> {
         VOLUME_KEYS => any(&["shutter", "zoom", "off"]),
         SHAPE => any(&["4:3", "16:9", "1:1", "full"]),
         TIMER => any(&["off", "3", "10", "palm"]),
-        FLASH => any(&["auto", "on", "off"]),
+        FLASH => any(&["auto", "on", "off", "torch"]),
         LAST_TAB => any(&TABS),
         LAST_PHOTO_MODE => any(&PHOTO_MODES),
         LAST_VIDEO_MODE => any(&VIDEO_MODES),
@@ -406,13 +407,15 @@ pub fn next_timer(now: &str, palm: bool) -> &'static str {
     }
 }
 
-/// Flash's next choice (Auto, On, Off; the torch on Video is On or Off).
-pub fn next_flash(now: &str, video: bool) -> &'static str {
+/// Flash's next choice: Auto, On, Off, then Always on (the torch, only where there's a flash: `torch`); the torch
+/// on Video is On or Off.
+pub fn next_flash(now: &str, video: bool, torch: bool) -> &'static str {
     match (now, video) {
         ("off", true) => "on",
         (_, true) => "off",
         ("auto", false) => "on",
         ("on", false) => "off",
+        ("off", false) if torch => "torch",
         _ => "auto",
     }
 }
@@ -501,9 +504,14 @@ mod tests {
         assert_eq!(timer_seconds("palm"), 3);
         assert_eq!(next_timer("10", false), "off");
         assert_eq!(next_timer("10", true), "palm");
-        assert_eq!(next_flash("auto", false), "on");
-        assert_eq!(next_flash("off", false), "auto");
-        assert_eq!(next_flash("auto", true), "off");
+        assert_eq!(next_flash("auto", false, true), "on");
+        assert_eq!(next_flash("on", false, true), "off");
+        assert_eq!(next_flash("off", false, true), "torch");
+        assert_eq!(next_flash("torch", false, true), "auto");
+        assert_eq!(next_flash("off", false, false), "auto");
+        assert_eq!(next_flash("auto", true, true), "off");
+        assert_eq!(text_allowed(FLASH, "torch"), Some(true));
+        assert_eq!(text_allowed(LAST_VIDEO_MODE, "mute"), Some(true));
         assert!(shutter_sound_required(&["", "jp"]));
         assert!(shutter_sound_required(&["KR"]));
         assert!(!shutter_sound_required(&["AU", "", "US"]));

@@ -1,41 +1,47 @@
 # Plenty Camera status
 
-**Released:** 0.3.3 (beta, Kotlin). **On `rust`:** 0.21.0, VERSION_CODE 6 (Rust on Plenty Core `camera-core` e47539a). Part A done 15 Dec 2026. Part B (the Pixel 9a) done 15/16 Dec **without the camera**: see "Not checked". Outline: inbox `4-Apps/Camera/20261215 Plenty Camera Rust outline 1.0.1.md`. Inventory: `docs/REWRITE.md`.
+**Released:** 0.3.3 (beta, Kotlin). **On `rust`:** 0.21.0, VERSION_CODE 6, on Plenty Core `camera-core` (Core 0.22.0 merged in; its note is for **0.23.0**). Part A 15 Dec, part B 15/16 Dec, Declan's own camera check 16 Dec, final laptop pass 16 Dec. Outline: inbox `4-Apps/Camera/20261215 Plenty Camera Rust outline 1.0.1.md`. Inventory: `docs/REWRITE.md`. Ready for the main session to release Core 0.23.0, then Camera 0.21.0.
 
-## Part B (Pixel 9a, Android 17)
-**Checked (debug build from GitHub, camera not allowed, made-up files only):**
-- Takeover from 0.3.3-shaped `Prefs.xml` (all 65 settings) and a bin with two photos placed before first open: log said "65 settings, 2 in the bin"; Time-lapse as the last mode and Video as the last tab came across; the folder (DCIM/Holiday & more, no permission) fell back to DCIM/Camera with the one-time note.
-- Every Settings page opens and Back returns to its parent: Your data (Choose what to export/import open Android's pickers, Transfer between devices), Recycle bin, Photos (Quality dialog), Picture processing, Models, Videos, Scanning, Buttons and gestures, When Camera opens, Where photos are saved, Permissions, Make it yours, Accessibility, Language and region, Format, Privacy and security, About (App version 0.21.0, Core version 0.20.0), Plenty Software, Help (opens GitHub, as the link says). Quick settings opens and Back closes it. Photo, Video, Scan, Pro screens draw; Allow the camera shows.
-- Scan **From a photo**: the test card's QR code read (example.org link, opened straight away when that switch is on, otherwise the Link card with Open, Copy, Share); text read from a text-only picture in about 10 s: "The quick brown fox jumps over the lazy dog. / Invoice 4821 total 130.50 test only" (plus a stray "IIA" from the colour patches).
-- Hide from screenshots is on until the question is answered (the debug build needs `plenty_screenshots_asked` set in `camera.json` to take screenshots).
+## Declan's check (16 Dec, debug build, Pixel 9a at a test card)
+- Worked: photos take, save and look right; the thumbnail; Scan reads the QR code and the words live; video records and plays back.
+- Found, and fixed in the final pass: **the live picture was squashed** with black bars and didn't sit behind the controls; **videos had no sound**.
 
-**Fixed (5ba86ab):**
-- The Recycle bin page was wider than the screen (a long file name with no spaces, such as `IMG_20261214_103005_BURST001_COVER.jpg`, can't be word-wrapped, so the whole page grew). The bin's titles now carry zero-width spaces after `_` and `.`.
-- A scan result (code or words) read from a chosen picture was drawn under the "Allow the camera" card while the camera isn't allowed. The action card now draws above it.
-- Time-lapse was shown but filmed ordinary video. It is hidden (chip and its speed setting) behind `camera::caps::LAPSE_READY = false`; the helper who adds time-lapse sets it to true.
+## Final pass (16 Dec, laptop only, no phone)
+- **Live picture:** see-through kept (it worked; only the shape was wrong). The shell now sizes the picture to the camera's real shape and covers the place it's given, centred (centre-crop); PreviewView's own scaling never reached the NativeActivity window, which squashed it. The Full shape now fills the whole screen behind the bars and controls (they turn see-through dark, with a fade behind the controls); 4:3, 16:9 and 1:1 sit in their box.
+- **Sound:** filming with sound asks for the microphone first (once a visit); without it, it films without sound and says so; a microphone failure while filming is said too. Video with no sound never asks.
+- **Video strip (Declan):** Video · Video with no sound · Time-lapse · Slow motion; the last one remembered (when "Remember mode" is on, as 0.3.3); Slow motion hidden where the phone can't film fast.
+- **Flash Always on (Declan):** Auto → On → Off → Always on (the torch), only with a flash on the back camera; remembered like the others; carries into Video's torch; off in the background.
+- **Built from Held:** Slow motion (CameraX high-speed, 120/240) and Time-lapse (the camera's frames into 0.3.3's MediaCodec encoder; `LAPSE_READY` on); RAW beside the JPEG (CameraX RAW+JPEG) and real HEIC (HeifWriter; before, a ".heic" held JPEG bytes); App lock and Transfer between devices (settings only, file and share sheet); scanned PDFs into Documents/Scans; Core's `Row` breaks long words (the app's own zero-width-space fix removed).
+- `screens.yml` builds the Rust app (Gallery's pattern); `android/app/proguard-rules.pro` added and referenced by the release build.
 
-**Not checked, and why:**
-- **The live picture (see-through), a photo into DCIM/Camera with Light, the shutter time, video with pause, live QR and live text, Pro with a picture, the lock-screen camera, Just taken, the modes (Panorama, Astro, Long exposure, Dual exposure).** All need the camera pointed at something. Nobody could aim the phone at a laptop test card, and pointing it at the room, a window or papers is not allowed, so the camera permission was never granted and nothing was taken (no photos, videos or media-index entries were made). The test card is at `the inbox/4-Apps/Camera/20261216 Camera 0.21.0 Pixel screenshots/`. **Do this first next time:** put the phone on a stand facing the laptop showing `test-card-laptop.jpg` full screen, allow the camera in the debug app, and check the picture shows under the controls. If it is black or the controls vanish, use the fallback in the outline (§2): the picture in its own box with the controls around it.
-- Risk to look at if the picture does not show: `PlentyActivity` is a `NativeActivity`; the shell sets the window translucent and adds a `PreviewView` under it. It needs the EGL surface to carry alpha and Slint to clear to transparent.
-- Take over of the chosen folder with a granted permission (needs the 0.3.3 grant); Send feedback; the share sheet for scanned PDFs; Bring it back from the bin (it would write into DCIM/Camera).
+## Not checked on the phone, and why
+- Everything from the final pass (no phone in this pass): the picture's shape and Full behind the controls, sound, the four video modes, Always on, slow motion, time-lapse, RAW, HEIC, App lock, Transfer, PDFs in Documents/Scans.
+- From before: the lock-screen camera, Pro with a picture, Panorama/Astro/Long/Dual with a picture, spoken framing help, the chosen-folder takeover with a granted permission, Send feedback, Bring it back from the bin.
 
 ## Decisions made for Declan
 - 15 Dec: 0.21.0, not 0.4.0 (family answer 73); VERSION_CODE 6 (APKs 61 to 63).
-- 15 Dec: the camera bridge is Java in Plenty Core's shell (its own library); the lock-screen camera is an alias of the one screen (`SecureCameraActivity`'s name kept).
-- 15 Dec: text is ocrs (`plenty-ocr`), codes are rxing (`plenty-codes`); Micro QR isn't read. Photo details are our own small EXIF code.
-- 15 Dec: the settings file leaves out `plenty_camera_volume_keys`, as 0.3.3 did.
-- 15 Dec: what this first cut can't do yet is hidden, never greyed: Heavy, Palm, RAW, HEIC, Slow motion. 16 Dec: Time-lapse joins them (it was shown by mistake).
-- 16 Dec: no camera test on the Pixel (above), rather than point the camera at an unknown scene.
+- 15 Dec: the camera bridge is Java in Plenty Core's shell (its own library); the lock-screen camera is an alias of the one screen.
+- 15 Dec: text is ocrs, codes are rxing; Micro QR isn't read. Photo details are our own small EXIF code. The settings file leaves out `plenty_camera_volume_keys`, as 0.3.3 did.
+- 15/16 Dec: what can't be done yet is hidden, never greyed (now only Heavy and Palm).
+- 16 Dec: see-through kept, not the outline's fallback box: the window composited fine on the Pixel; only the picture's scaling was wrong, so the shell sizes it itself.
+- 16 Dec: the Video strip is in Declan's order (Video first), not 0.3.3's (Slow motion, Video, Time-lapse); `mute` is a new remembered value a 0.3.3 phone ignores.
+- 16 Dec: filming with sound and no microphone asks once and doesn't start that time ("Allow the microphone…, then tap Record again"); after a no it films without sound and says so, rather than film silently.
+- 16 Dec: Always on is the fourth flash choice (after Off); on the front camera it shows as Off (no torch there).
+- 16 Dec: HEIC is made as 0.3.3 made it (pixels turned upright, no EXIF copied); if it can't be made, the photo is saved as JPEG with a .jpg name.
+- 16 Dec: App lock doesn't ask over the lock-screen camera or when another app asks for a photo (they must open at once); the camera closes while the lock shows.
+- 16 Dec: Transfer between devices carries Camera's settings in the family's `.plenty` file with no password question (no data or secrets in it); no phone-nearby rows, as Camera has no internet permission.
+- 16 Dec: a PDF that Documents/Scans won't take goes to the share sheet, so a scan is never lost.
 
 ## Held (suggestion built where possible)
-- Slow motion and Time-lapse: need Camera2 high-speed and a MediaCodec encoder in the shell (`record_slow`, `lapse_frame`/`lapse_finish`). Set `LAPSE_READY` when time-lapse records.
-- RAW (DNG) and HEIC: `DngCreator`/`HeifWriter` in the shell. HEIC chosen in 0.3.3 saves JPEG.
-- Palm timer: a hand model (MediaPipe palm detector as ONNX, pinned in CI). Hidden.
-- App lock (the row does nothing yet) and Transfer between devices: copy Calculator's wiring (`lock_glue!`, `everything.rs`).
-- Scanned PDFs go out through the share sheet; Documents/Scans needs a MediaStore "Documents" save. The Scanning page's words already say Documents/Scans: change them or build it.
-- Spoken framing help (faces, reading aloud) is unchecked: it needs the camera.
-- Plenty Core: `Row` labels can't wrap a long word and widen the whole page; fix once in `plenty-ui` (char-wrap or elide) rather than per app.
-- `screens.yml` still builds the Kotlin app: it must build the Rust one before release.
+- **Palm timer:** needs a hand finder on the phone. Suggestion: MediaPipe's palm detector (Apache-2.0, about 2 MB) converted to ONNX once in CI with tf2onnx, pinned by SHA-256 and fetched like the text reader's models, run through `plenty-ml` (which would gain a small detector: anchors and box decoding). About a day; left out of 0.21.0 so it doesn't hold the release. Palm stays hidden; a stored `palm` reads as 3 s.
+- Spoken framing help, the lock-screen camera and Pro need a check with the camera.
+- Microphone choice (USB, Bluetooth), stereo and wind noise are kept as settings but not yet applied to the recorder.
 
 ## Open questions
 - The thumbnail opens Just taken (as designed); with nothing taken it opens the phone's gallery. Say if it should always open Gallery.
+
+## Declan's 2-minute check (debug build from the next green Build)
+1. Photo tab, Full shape: the picture fills the screen behind the buttons, in its true shape (round things stay round); try 4:3 in Quick settings: it sits in its box, not stretched.
+2. Video tab: the row shows Video · Video with no sound · Time-lapse · Slow motion. Film 5 s in Video (allow the microphone when asked; tap Record again), play it back: sound. Film in Video with no sound: no question, no sound.
+3. Time-lapse ×10 for 10 s, and Slow motion 3 s (if shown): both play back.
+4. Photo: tap Flash four times to Always on: the light stays on; take a photo; go to Video: the light is still on; press Home: the light goes off.

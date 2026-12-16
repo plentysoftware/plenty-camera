@@ -3,9 +3,9 @@
 
 use crate::lenses::{Lens, LensKind};
 
-/// Time-lapse records only once the shell can encode it (held, `docs/STATUS.md`): until then the chip and its speed
-/// setting stay hidden, never greyed (a chip that filmed ordinary video would be a lie). Set to `true` with the encoder.
-pub const LAPSE_READY: bool = false;
+/// Time-lapse records: the shell makes it from the camera's frames with Android's encoder (Plenty Core 0.23.0). Kept as
+/// a switch so it can be hidden again, never greyed, if a phone's encoder ever lets it down.
+pub const LAPSE_READY: bool = true;
 
 /// The facts the shell reads from Android's camera.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -86,20 +86,25 @@ impl Caps {
         v
     }
 
-    /// The Video strip: Slow motion only where the phone films fast.
+    /// The Video strip (Declan, 16 Dec 2026): Video · Video with no sound · Time-lapse · Slow motion, Slow motion only
+    /// where the phone films fast. Another app asking for a video gets Video alone.
     pub fn video_modes(&self, limited: bool) -> Vec<&'static str> {
         if limited {
             return vec!["video"];
         }
-        let mut v = Vec::new();
-        if self.high_speed {
-            v.push("slow");
-        }
-        v.push("video");
+        let mut v = vec!["video", "mute"];
         if LAPSE_READY {
             v.push("lapse");
         }
+        if self.high_speed && !self.slow_speeds().is_empty() {
+            v.push("slow");
+        }
         v
+    }
+
+    /// The Flash button's "always on" (the torch) needs a flash on the back camera.
+    pub fn torch(&self) -> bool {
+        self.flash
     }
 
     /// The photo formats offered: JPEG, Ultra HDR where the phone has it, HEIC from Android 9.
@@ -233,14 +238,11 @@ mod tests {
         n.night = true;
         assert_eq!(n.photo_modes(true, false)[2], "night");
         assert!(n.own_modes_row() && !p.own_modes_row());
-        assert_eq!(
-            p.video_modes(false),
-            if LAPSE_READY {
-                vec!["slow", "video", "lapse"]
-            } else {
-                vec!["slow", "video"]
-            }
-        );
+        assert_eq!(p.video_modes(false), vec!["video", "mute", "lapse", "slow"]);
+        assert_eq!(p.video_modes(true), vec!["video"]);
+        let mut no_rates = p.clone();
+        no_rates.slow_rates.clear();
+        assert_eq!(no_rates.video_modes(false), vec!["video", "mute", "lapse"]);
         assert_eq!(p.formats(), vec!["jpeg", "heic"]);
         assert!(p.photo_size_row() && p.switch_lenses_row() && p.both_sides());
         let e = Caps {
@@ -248,14 +250,8 @@ mod tests {
             ..Caps::default()
         };
         assert_eq!(e.tabs(false), vec!["photo", "video", "scan"]);
-        assert_eq!(
-            e.video_modes(false),
-            if LAPSE_READY {
-                vec!["video", "lapse"]
-            } else {
-                vec!["video"]
-            }
-        );
+        assert_eq!(e.video_modes(false), vec!["video", "mute", "lapse"]);
+        assert!(!e.torch());
         assert_eq!(e.formats(), vec!["jpeg"]);
         assert!(e.some_hidden());
         let mut small = p.clone();
