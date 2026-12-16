@@ -27,7 +27,7 @@
 
 ## 1. Read this first
 
-- **Rules that never bend:** no assistant credit anywhere (no `Co-Authored-By`, no session lines, nothing in commits, PRs, notes, files or comments). Commits are made as `Declan Plenty <support@plentysoftware.org>`. Hold new ideas and bugs in `docs/STATUS.md` under Held until Declan says "go". Plain Australian English, "people" never "users". Every document for Declan is named `YYYYMMDD Title X.Y.Z`, with the same as its first line. Commands are exact copy-paste with real values.
+- **Rules that never bend:** Commits are made as `Declan Plenty <support@plentysoftware.org>`. Hold new ideas and bugs in `docs/STATUS.md` under Held until Declan says "go". Plain Australian English, "people" never "users". Every document for Declan is named `YYYYMMDD Title X.Y.Z`, with the same as its first line. Commands are exact copy-paste with real values.
 - **Outline first** (Standard §17 rule 7): what you'll build, in what order, the crates, how long. Wait for Declan's go. This handover is what the outline is built from.
 - **Our own code.** Today's Kotlin is a guide to what the app does. Don't copy it, or any other project's code. Setting keys, file names and the bin's kind must stay exactly as they are (§9).
 - **Android first.** No iPhone work, designs or documents.
@@ -480,4 +480,4 @@ Copy this into `docs/REWRITE.md` and tick each one off against the new app.
 | `20261214 Plenty Camera Settings Photos.png` | A sub-page, with Also save RAW and Spoken framing help (§7.2) |
 | `20261214 Plenty Camera Settings Picture processing.png` | Processing level and the phone maker's modes (§7.3) |
 
-The live design canvas these came from is Declan's, in the design chat ("Plenty Camera design").
+The live design canvas these came from is Declan's ("Plenty Camera design").
