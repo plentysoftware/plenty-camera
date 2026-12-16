@@ -3,7 +3,7 @@
 
 use crate::lenses::{Lens, LensKind};
 
-/// Time-lapse records: the shell makes it from the camera's frames with Android's encoder (Plenty Core 0.23.0). Kept as
+/// Time-lapse records: the shell makes it from the camera's frames with Android's encoder (Plenty Core 0.24.0). Kept as
 /// a switch so it can be hidden again, never greyed, if a phone's encoder ever lets it down.
 pub const LAPSE_READY: bool = true;
 

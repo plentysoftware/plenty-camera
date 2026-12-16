@@ -328,7 +328,7 @@ fn caps_of(f: &plenty_shell::camera::Facts, own: &[String]) -> Caps {
         lenses: list,
         back: m.is_some(),
         front: front.is_some(),
-        // RAW (DNG) through CameraX, slow motion through its high-speed session (Plenty Core 0.23.0)
+        // RAW (DNG) through CameraX, slow motion through its high-speed session (Plenty Core 0.24.0)
         raw: m.is_some_and(|c| c.raw),
         manual: m.is_some_and(|c| c.manual),
         max_mp: m.map_or(0.0, |c| c.max_mp),
@@ -342,7 +342,7 @@ fn caps_of(f: &plenty_shell::camera::Facts, own: &[String]) -> Caps {
         night: own.iter().any(|o| o == "night"),
         faces: m.is_some_and(|c| c.faces),
         fov: m.map_or(65.0, |c| if c.fov > 1.0 { c.fov } else { 65.0 }),
-        // HEIC from Android 9, through the shell's HeifWriter (Plenty Core 0.23.0)
+        // HEIC from Android 9, through the shell's HeifWriter (Plenty Core 0.24.0)
         sdk: f.sdk,
     }
 }
