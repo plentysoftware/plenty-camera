@@ -1,27 +1,27 @@
 # screens-rust: cancelled
 
-- commit: 23f4895d92b2a2c171440f0b44d63d92dba1a5cb
+- commit: 2e73bfa41205a87176301dfd8de52769bd3d6b3a
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49742087183
-- time: 2026-12-16T07:51:45Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49749268568
+- time: 2026-12-16T08:37:28Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+
+> Task :shell-camera:compileDebugKotlin NO-SOURCE
 > Task :shell:bundleLibCompileToJarDebug
 
 > Task :shell-camera:compileDebugJavaWithJavac
 Note: /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android-camera/src/main/java/org/plentysoftware/shell/camera/PlentyCamera.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :shell-camera:generateDebugAssets UP-TO-DATE
 > Task :shell-camera:bundleLibCompileToJarDebug
-> Task :shell-camera:mergeDebugAssets
+> Task :app:mergeDebugAssets
 > Task :app:compileDebugKotlin NO-SOURCE
 > Task :app:compileDebugJavaWithJavac
-> Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
 > Task :app:generateDebugGlobalSynthetics
 > Task :app:compressDebugJavaRes NO-SOURCE
@@ -29,10 +29,10 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :shell-camera:compressDebugJavaRes NO-SOURCE
 > Task :app:mergeDebugJavaResource
 > Task :app:desugarDebugFileDependencies
-> Task :shell-camera:bundleLibRuntimeToDirDebug
 > Task :app:checkDebugDuplicateClasses
-> Task :shell:writeDebugAarMetadata
 > Task :shell:bundleLibRuntimeToDirDebug
+> Task :shell-camera:bundleLibRuntimeToDirDebug
+> Task :shell:writeDebugAarMetadata
 > Task :shell-camera:writeDebugAarMetadata
 > Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
@@ -62,13 +62,12 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 /home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
 	uses-permission#android.permission.CHANGE_WIFI_MULTICAST_STATE was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
 
-> Task :app:mergeLibDexDebug
 > Task :app:processDebugManifest
 > Task :shell:mapDebugSourceSetPaths
-> Task :shell-camera:mapDebugSourceSetPaths
-> Task :shell:compileDebugLibraryResources
-> Task :shell-camera:compileDebugLibraryResources
 > Task :app:processDebugManifestForPackage
+> Task :shell:compileDebugLibraryResources
+> Task :shell-camera:mapDebugSourceSetPaths
+> Task :shell-camera:compileDebugLibraryResources
 > Task :app:mergeDebugJniLibFolders
 > Task :shell:mergeDebugJniLibFolders
 > Task :shell:mergeDebugNativeLibs NO-SOURCE
@@ -76,48 +75,49 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :shell-camera:mergeDebugJniLibFolders
 > Task :shell-camera:mergeDebugNativeLibs NO-SOURCE
 > Task :shell-camera:copyDebugJniLibsProjectOnly
-> Task :app:mergeExtDexDebug
+> Task :app:mergeLibDexDebug
+> Task :app:mergeDebugNativeLibs
 > Task :app:processDebugResources
+> Task :app:mergeExtDexDebug
 > Task :app:validateSigningDebug
 > Task :app:dexBuilderDebug
-> Task :app:mergeProjectDexDebug
 > Task :app:writeDebugAppMetadata
+> Task :app:mergeProjectDexDebug
 > Task :app:writeDebugSigningConfigVersions
-> Task :shell:checkDebugAarMetadata
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :app:mergeDebugNativeLibs
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
-> Task :shell:mergeDebugGeneratedProguardFiles
-> Task :shell:mergeDebugConsumerProguardFiles
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libocrs.so, libplenty_camera.so, librten.so, libsurface_util_jni.so. Run with --info option to learn more.
 
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:extractDebugAnnotations
+> Task :shell:extractDeepLinksForAarDebug
+> Task :shell:mergeDebugGeneratedProguardFiles
+> Task :shell:mergeDebugConsumerProguardFiles
 > Task :shell:prepareDebugArtProfile
 > Task :shell:prepareLintJarForPublish
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
 > Task :shell:mergeDebugJavaResource
 > Task :shell-camera:checkDebugAarMetadata
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
 > Task :shell-camera:stripDebugDebugSymbols NO-SOURCE
+> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
 > Task :shell-camera:extractDebugAnnotations
 > Task :shell-camera:extractDeepLinksForAarDebug
 > Task :shell-camera:mergeDebugGeneratedProguardFiles
 > Task :shell-camera:mergeDebugConsumerProguardFiles
 > Task :shell-camera:prepareDebugArtProfile
-> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
-> Task :shell-camera:mergeDebugJavaResource
 > Task :shell-camera:prepareLintJarForPublish
+> Task :shell-camera:mergeDebugJavaResource
 > Task :shell-camera:syncDebugLibJars
 > Task :shell-camera:bundleDebugAar
 > Task :shell-camera:assembleDebug
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797405707646.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797409547374.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/android/build/reports/problems/problems-report.html
 
