@@ -4,6 +4,8 @@
     <!-- HeifWriter says Android 9; Camera runs from Android 8 and makes HEIC only from 9 (as 0.3.3) -->
     <uses-sdk tools:overrideLibrary="androidx.heifwriter" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- a short buzz when a photo is taken (Settings › Buttons and gestures; no question asked) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- only for video with sound (asked for when someone first films) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- only for "Add where it was taken" (off until turned on; asked for then). Never sent anywhere. -->

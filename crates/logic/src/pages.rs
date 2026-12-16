@@ -494,6 +494,13 @@ fn buttons(p: &Prefs, c: &Caps) -> Page {
             p.on(key::HOLD_BURST),
             None,
         ),
+        make::toggle(
+            &w("cam_nt_shutter_vibrate"),
+            Some(&w("cam_nt_shutter_vibrate_info")),
+            key::SHUTTER_VIBRATE,
+            p.on(key::SHUTTER_VIBRATE),
+            None,
+        ),
     ];
     if c.both_sides() {
         rows.push(make::toggle(

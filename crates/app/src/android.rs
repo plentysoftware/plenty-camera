@@ -43,6 +43,9 @@ impl Phone for Android {
     fn log(&self, line: &str) {
         self.0.log(line);
     }
+    fn click(&self) {
+        plenty_shell::files::click(self.0);
+    }
     fn opened_action(&self) -> Option<String> {
         plenty_shell::widget::opened_action(self.0)
     }

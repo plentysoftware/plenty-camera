@@ -59,6 +59,8 @@ pub mod key {
     pub const SAVE_FOLDER: &str = "plenty_camera_save_folder";
     pub const FRAMING_HELP: &str = "plenty_camera_framing_help";
     pub const MODELS_CHECKED: &str = "plenty_camera_models_checked";
+    /// New in 0.21.1: a short vibration when a photo is taken (Declan, 16 Dec 2026).
+    pub const SHUTTER_VIBRATE: &str = "plenty_camera_shutter_vibrate";
 }
 
 use key::*;
@@ -113,6 +115,7 @@ pub fn defaults() -> Vec<(&'static str, Setting)> {
         (LAST_PHOTO_MODE, t("photo")),
         (LAST_VIDEO_MODE, t("video")),
         (FRAMING_HELP, B(false)),
+        (SHUTTER_VIBRATE, B(true)),
         (SAVE_FOLDER, t("")),
         (MODELS_CHECKED, L(0)),
     ]
@@ -441,12 +444,12 @@ mod tests {
         assert!(p.on(NEVER_WAIT) && !p.on(LOCATION) && !p.on(SHUTTER_SOUND));
         assert_eq!(p.text(SHAPE), "full");
         assert_eq!(p.text(PROCESSING), "medium");
-        assert_eq!(defaults().len(), 46);
+        assert_eq!(defaults().len(), 47);
         // every key is Camera's own and named once
         let mut keys: Vec<_> = defaults().into_iter().map(|(k, _)| k).collect();
         keys.sort();
         keys.dedup();
-        assert_eq!(keys.len(), 46);
+        assert_eq!(keys.len(), 47);
         assert!(keys.iter().all(|k| k.starts_with("plenty_camera_")));
     }
 

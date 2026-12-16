@@ -63,9 +63,6 @@ fn app_icon(name: &str) -> Option<&'static [u8]> {
         "cam_sparkle" => include_bytes!("../ui/icons/cam_sparkle.svg"),
         "cam_tune" => include_bytes!("../ui/icons/cam_tune.svg"),
         "cam_volume_keys" => include_bytes!("../ui/icons/cam_volume_keys.svg"),
-        "cam_flash_auto" => include_bytes!("../ui/icons/cam_flash_auto.svg"),
-        "cam_flash_on" => include_bytes!("../ui/icons/cam_flash_on.svg"),
-        "cam_flash_off" => include_bytes!("../ui/icons/cam_flash_off.svg"),
         "cam_timer" => include_bytes!("../ui/icons/cam_timer.svg"),
         "cam_settings" => include_bytes!("../ui/icons/cam_settings.svg"),
         _ => return None,
@@ -159,6 +156,8 @@ struct Ui {
     expecting: VecDeque<For>,
     burst: Vec<PathBuf>,
     bursting: bool,
+    /// A photo was just taken: the shutter dims for a moment.
+    blink: bool,
     dual_first: Option<PathBuf>,
     run: Option<Run>,
     pro: Pro,
@@ -420,6 +419,7 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
         expecting: VecDeque::new(),
         burst: Vec::new(),
         bursting: false,
+        blink: false,
         dual_first: None,
         run: None,
         pro: Pro::default(),
@@ -663,6 +663,18 @@ fn place_picture(win: &CameraWindow, s: &Ui) {
     win.set_pic_y(y);
     win.set_pic_w(wd);
     win.set_pic_h(h);
+    // the live picture's measurements (sizes only): Slint's window, its scale, the room between the bars and the
+    // see-through place it leaves, for the shell's own PlentyCamLayout lines beside them
+    let size = win.window().size();
+    s.phone.log(&format!(
+        "PlentyCamLayout slint shape {shape} tab {} window {}x{} scale {} insets {} {} room {top}..{bottom} place {x},{y} {wd}x{h}",
+        s.view.tab,
+        size.width,
+        size.height,
+        win.window().scale_factor(),
+        win.get_inset_top(),
+        win.get_inset_bottom(),
+    ));
 }
 
 fn show_view(win: &CameraWindow, s: &mut Ui) {
@@ -1052,7 +1064,23 @@ fn take(s: &mut Ui, what: For) {
     let mirror = s.view.front && s.k.prefs.on(key::MIRROR);
     let flash = s.view.shell_flash();
     s.phone.take(&path.to_string_lossy(), &flash, mirror, place);
+    // the photo's feedback (Declan, 16 Dec): a short vibration (Settings › Buttons and gestures) and the shutter
+    // dims for a moment; only for a photo the person takes, not a run's frames or a scan
+    if matches!(what, For::Photo | For::Burst | For::DualFirst | For::Answer) {
+        if s.k.prefs.on(key::SHUTTER_VIBRATE) {
+            s.phone.click();
+        }
+        s.blink = true;
+    }
     s.expecting.push_back(what);
+}
+
+/// The shutter dims for about 150 ms when a photo is taken (Slint's own timer brings it back).
+fn blink(win: &CameraWindow, s: &mut Ui) {
+    if s.blink {
+        s.blink = false;
+        win.set_shot_dim(true);
+    }
 }
 
 fn finish_run(win: &CameraWindow, s: &mut Ui) {
@@ -1409,6 +1437,7 @@ fn do_step(win: &CameraWindow, s: &mut Ui, step: &Step) {
 }
 
 fn tick(win: &CameraWindow, s: &mut Ui) {
+    blink(win, s);
     let now = s.now();
     // Android stopped Camera: the camera closes; back in front, it opens again
     let live = LIVE.load(Ordering::SeqCst);
@@ -2518,6 +2547,7 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
     });
     on!(win, st, on_shutter_pressed, |win, s| {
         shutter(&win, s);
+        blink(&win, s);
         show_view(&win, s);
     });
     on!(win, st, on_shutter_held, |win, s| {
@@ -2529,6 +2559,7 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
             s.bursting = true;
             s.burst.clear();
             take(s, For::Burst);
+            blink(&win, s);
             win.set_status(fill("cam_burst_count", &["1"]).into());
         } else {
             shutter(&win, s);
