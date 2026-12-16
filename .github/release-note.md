@@ -1,9 +1,14 @@
 **Plenty Camera 0.21.0 (beta)**
 
+**Known problems in this beta, being fixed in the next version:**
+- **The live picture on the screen is the wrong shape:** squashed, with black bars (worst in Video). The photos and videos you take are the right shape.
+- **No feedback when you take a photo** yet (a short vibration and a change on the button are coming).
+- **Flash: Always on has no icon,** so the flash button looks empty in that mode.
+If you rely on Camera, you may want to keep 0.3.3 until the next version.
+
 Rewritten in Rust on Plenty Core. Your settings and the recycle bin's photos come across on their own the first time it opens; your photos and videos stay where they are.
 
 **New**
-- **The picture fills the screen** behind the buttons, in its true shape, as on Android's own camera.
 - **Flash: Always on.** The flash button now has a fourth choice that keeps the light on before and while you take the photo, so you can see what you're lighting up. It works in Video too, and goes off when you leave Camera. Only on phones with a flash.
 - **Video modes:** Video, Video with no sound, Time-lapse and Slow motion, on their own row like Photo's modes. Camera remembers the last one you used. Slow motion shows only on phones that can film fast.
 - **Sound in videos:** Camera asks for the microphone before your first video with sound, and tells you if a video is being filmed without it.
