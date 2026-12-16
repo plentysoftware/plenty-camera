@@ -2885,8 +2885,17 @@ mod tests {
         let c = caps_of(&f, &["night".to_string()]);
         assert!(c.manual && c.front && c.night && !c.portrait);
         assert_eq!(lenses::buttons(&c.lenses), vec![0.5, 1.0]);
+        // HEIC from Android 9 (the shell's HeifWriter); RAW and slow motion only where the camera says so
+        assert_eq!(c.formats(), vec!["jpeg", "heic"]);
+        assert!(!c.high_speed && !c.raw && c.torch());
+        let fast = plenty_shell::camera::Facts::from_json(
+            r#"{"sdk":27,"cameras":[{"id":"0","facing":"back","raw":true,"slow":[120,240],"flash":false}]}"#,
+        );
+        let c = caps_of(&fast, &[]);
+        assert!(c.high_speed && c.raw && !c.torch());
+        assert_eq!(c.slow_speeds(), vec![120, 240]);
         assert_eq!(c.formats(), vec!["jpeg"]);
-        assert!(!c.high_speed && !c.raw);
+        assert_eq!(c.video_modes(false), vec!["video", "mute", "lapse", "slow"]);
     }
 
     #[test]
