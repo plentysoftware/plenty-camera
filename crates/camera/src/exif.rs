@@ -5,6 +5,7 @@
 const SOI: [u8; 2] = [0xFF, 0xD8];
 const EXIF_HEAD: &[u8] = b"Exif\0\0";
 const GPS_POINTER: u16 = 0x8825;
+const EXIF_POINTER: u16 = 0x8769;
 
 /// Where the EXIF block is: the whole APP1 segment (marker included) and where its TIFF part starts.
 fn find_app1(jpeg: &[u8]) -> Option<(usize, usize, usize)> {
@@ -172,6 +173,106 @@ pub fn copy_details(from: &[u8], to: &[u8]) -> Vec<u8> {
     out
 }
 
+/// A copy whose details give the picture's size as `w` × `h` (a photo cut to its shape): the main part's
+/// ImageWidth and ImageLength and the Exif part's PixelXDimension and PixelYDimension, where they're there, are
+/// changed where they stand; nothing is moved. The small preview picture stored in the details (the whole picture,
+/// before the cut) is let go: the main part's pointer to it is zeroed. A file this can't read comes back as it is.
+pub fn with_size(jpeg: &[u8], w: u32, h: u32) -> Vec<u8> {
+    let mut out = jpeg.to_vec();
+    let Some((_, end, tiff)) = find_app1(jpeg) else {
+        return out;
+    };
+    let Some(t) = jpeg.get(tiff..end).and_then(tiff_of) else {
+        return out;
+    };
+    let Some(ifd0) = t.u32(4).map(|v| v as usize) else {
+        return out;
+    };
+    let mut parts = vec![ifd0];
+    let n0 = usize::from(t.u16(ifd0).unwrap_or(0));
+    for e in 0..n0 {
+        let at = ifd0 + 2 + e * 12;
+        if t.u16(at) == Some(EXIF_POINTER) {
+            if let Some(p) = t.u32(at + 8) {
+                parts.push(p as usize);
+            }
+        }
+    }
+    // the preview picture (the next part after the main one) showed the whole picture
+    let next = tiff + ifd0 + 2 + n0 * 12;
+    if n0 > 0 && next + 4 <= end {
+        if let Some(s) = out.get_mut(next..next + 4) {
+            s.fill(0);
+        }
+    }
+    for part in parts {
+        for e in 0..usize::from(t.u16(part).unwrap_or(0)) {
+            let at = part + 2 + e * 12;
+            let want = match t.u16(at) {
+                Some(0x0100 | 0xA002) => w,
+                Some(0x0101 | 0xA003) => h,
+                _ => continue,
+            };
+            if t.u32(at + 4) != Some(1) {
+                continue;
+            }
+            let bytes: Vec<u8> = match t.u16(at + 2) {
+                Some(3) => match u16::try_from(want) {
+                    Ok(v) if t.le => v.to_le_bytes().to_vec(),
+                    Ok(v) => v.to_be_bytes().to_vec(),
+                    Err(_) => continue,
+                },
+                Some(4) if t.le => want.to_le_bytes().to_vec(),
+                Some(4) => want.to_be_bytes().to_vec(),
+                _ => continue,
+            };
+            let from = tiff + at + 8;
+            if let Some(s) = out.get_mut(from..from + bytes.len()) {
+                s.copy_from_slice(&bytes);
+            }
+        }
+    }
+    out
+}
+
+/// The picture's size as the details give it: (ImageWidth, ImageLength, PixelXDimension, PixelYDimension), 0 where
+/// missing. For the tests.
+#[cfg(test)]
+fn sizes(jpeg: &[u8]) -> (u32, u32, u32, u32) {
+    let mut r = (0, 0, 0, 0);
+    let Some((_, end, tiff)) = find_app1(jpeg) else {
+        return r;
+    };
+    let Some(t) = jpeg.get(tiff..end).and_then(tiff_of) else {
+        return r;
+    };
+    let ifd0 = t.u32(4).unwrap_or(0) as usize;
+    let mut parts = vec![ifd0];
+    for e in 0..usize::from(t.u16(ifd0).unwrap_or(0)) {
+        let at = ifd0 + 2 + e * 12;
+        if t.u16(at) == Some(EXIF_POINTER) {
+            parts.push(t.u32(at + 8).unwrap_or(0) as usize);
+        }
+    }
+    for part in parts {
+        for e in 0..usize::from(t.u16(part).unwrap_or(0)) {
+            let at = part + 2 + e * 12;
+            let v = match t.u16(at + 2) {
+                Some(3) => u32::from(t.u16(at + 8).unwrap_or(0)),
+                _ => t.u32(at + 8).unwrap_or(0),
+            };
+            match t.u16(at) {
+                Some(0x0100) => r.0 = v,
+                Some(0x0101) => r.1 = v,
+                Some(0xA002) => r.2 = v,
+                Some(0xA003) => r.3 = v,
+                _ => {}
+            }
+        }
+    }
+    r
+}
+
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 pub(crate) mod tests {
@@ -221,6 +322,70 @@ pub(crate) mod tests {
         j.extend_from_slice(&t);
         j.extend_from_slice(&[0xFF, 0xDA, 0, 2, 1, 2, 3, 0xFF, 0xD9]);
         j
+    }
+
+    /// A JPEG-shaped file whose details give its size: IFD0 with ImageWidth (LONG), ImageLength (SHORT) and a
+    /// pointer to the Exif part, which has PixelXDimension (SHORT) and PixelYDimension (LONG).
+    fn with_sizes(le: bool) -> Vec<u8> {
+        let p16 = |v: u16| if le { v.to_le_bytes() } else { v.to_be_bytes() };
+        let p32 = |v: u32| if le { v.to_le_bytes() } else { v.to_be_bytes() };
+        let entry = |t: &mut Vec<u8>, tag: u16, ty: u16, v: u32| {
+            t.extend_from_slice(&p16(tag));
+            t.extend_from_slice(&p16(ty));
+            t.extend_from_slice(&p32(1));
+            if ty == 3 {
+                t.extend_from_slice(&p16(v as u16));
+                t.extend_from_slice(&[0, 0]);
+            } else {
+                t.extend_from_slice(&p32(v));
+            }
+        };
+        let mut t: Vec<u8> = Vec::new();
+        t.extend_from_slice(if le { b"II" } else { b"MM" });
+        t.extend_from_slice(&p16(42));
+        t.extend_from_slice(&p32(8));
+        // IFD0 at 8: three entries (2 + 36 + 4 = 42 bytes), the Exif part at 50
+        t.extend_from_slice(&p16(3));
+        entry(&mut t, 0x0100, 4, 4080);
+        entry(&mut t, 0x0101, 3, 3072);
+        entry(&mut t, EXIF_POINTER, 4, 50);
+        t.extend_from_slice(&p32(76)); // a preview part (not really there)
+        assert_eq!(t.len(), 50);
+        t.extend_from_slice(&p16(2));
+        entry(&mut t, 0xA002, 3, 4080);
+        entry(&mut t, 0xA003, 4, 3072);
+        t.extend_from_slice(&p32(0));
+        let mut j = vec![0xFF, 0xD8, 0xFF, 0xE1];
+        let len = (2 + EXIF_HEAD.len() + t.len()) as u16;
+        j.extend_from_slice(&len.to_be_bytes());
+        j.extend_from_slice(EXIF_HEAD);
+        j.extend_from_slice(&t);
+        j.extend_from_slice(&[0xFF, 0xDA, 0, 2, 1, 2, 3, 0xFF, 0xD9]);
+        j
+    }
+
+    #[test]
+    fn a_cut_photo_says_its_new_size() {
+        for le in [true, false] {
+            let j = with_sizes(le);
+            assert_eq!(sizes(&j), (4080, 3072, 4080, 3072));
+            let cut = with_size(&j, 3072, 3072);
+            assert_eq!(sizes(&cut), (3072, 3072, 3072, 3072));
+            assert_eq!(cut.len(), j.len());
+            // the whole picture's preview is let go
+            let next = 4 + 2 + EXIF_HEAD.len() + 8 + 2 + 3 * 12;
+            assert_eq!(&cut[next..next + 4], &[0, 0, 0, 0]);
+            assert_ne!(&j[next..next + 4], &[0, 0, 0, 0]);
+            // nothing else changed
+            let diff = j.iter().zip(&cut).filter(|(a, b)| a != b).count();
+            assert!(diff <= 10, "{diff}");
+            // a size too big for a SHORT is left alone there
+            let big = with_size(&j, 70_000, 2295);
+            assert_eq!(sizes(&big), (70_000, 2295, 4080, 2295));
+        }
+        // no details: as it was
+        let plain = vec![0xFF, 0xD8, 0xFF, 0xD9];
+        assert_eq!(with_size(&plain, 1, 1), plain);
     }
 
     #[test]

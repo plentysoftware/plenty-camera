@@ -8,6 +8,7 @@
 - **The live picture's shape (all shapes, worst in Video).** Cause, measured: CameraX's PreviewView lays its SurfaceView out at the camera's buffer size (1600 x 1200 for photos, 1920 x 1080 for video, sideways) and corrects it with setScaleX/Y; a NativeActivity window draws no views, so that scale never reached the screen and the picture sat squashed in a landscape box at the top, with black below. Now the shell feeds its own SurfaceView whose size is the picture's shape, and logs every size (`adb logcat -s PlentyCamLayout plenty`).
 - **Shutter feedback:** a short vibration (Settings › Buttons and gestures › Vibrate when taking a photo, on) and the shutter dims and shrinks for 150 ms.
 - **Flash icons:** Core's four (bolt with A, bolt with a camera, plain bolt, bolt struck through); the button is never blank.
+- **The saved photo matches the box again** (as 0.3.3): in 16:9 and 1:1 the photo is cut from the middle of the camera's 4:3 picture; Full and 4:3 keep it whole. HEIC gets the same cut (it's made from the cut JPEG); the details give the new size and drop the old whole-picture preview. RAW (DNG) stays whole, as camera RAW always is. Ultra HDR, bursts, Dual, Panorama, Astro and Long keep the whole picture.
 
 ## Measured on the Pixel 9a (16 Dec, debug build of 23f4895; preview only, no screenshots, no photos)
 Screen 1080 x 2424, Slint scale 2.625, bars 152 top and 63 bottom (Slint's insets 57.9 and 24, taken once; content frame at 0,0), display rotation 0, sensor 90. SurfaceFlinger's own transform for the picture, read as text:
@@ -25,6 +26,7 @@ Screen 1080 x 2424, Slint scale 2.625, bars 152 top and 63 bottom (Slint's inset
 
 ## Declan's 5-minute check of 0.21.1 (debug build from the final Build, phone held at the test card)
 1. **Live view, Photo tab** (Quick settings › Shape): **Full** fills the whole screen behind the bars, round things stay round; **4:3** sits in its box between the bars, nothing stretched, no black bar at the bottom; **16:9** and **1:1** the same in their boxes.
+   Take one photo in 16:9 and one in 1:1: the saved photo matches the box (open it from the thumbnail).
 2. **Live view, Video tab:** fills the screen, true shape, no black bar.
 3. **Shutter feedback:** take a photo: a short buzz and the shutter dims for a moment. Settings › Buttons and gestures › "Vibrate when taking a photo" off: no buzz.
 4. **Flash icons:** tap Flash four times: bolt with A (Auto) → bolt with a camera (On when taking a photo) → plain bolt (Always on: the light stays on) → bolt struck through (Off). The button is never empty.
@@ -52,12 +54,12 @@ Screen 1080 x 2424, Slint scale 2.625, bars 152 top and 63 bottom (Slint's inset
 - 16 Dec (0.21.1): the shutter vibrates with Android's own "click" (firmer than the keyboard's tick) for a photo, a burst, Dual's first picture and another app's photo request; not for Panorama/Astro/Long frames or scans. New setting `plenty_camera_shutter_vibrate`, on (a 0.3.3 phone ignores it).
 - 16 Dec (0.21.1): flash icons are Plenty Core's (`flash-auto`, `flash-photo`, `flash-always`, `flash-off`), line icons like the rest of Core; Video's torch on shows `flash-always`. The spoken name of On is now "On when taking a photo".
 - 16 Dec (audit, Declan's answers): the old Kotlin `app/` tree (with Tesseract's model) and the Kotlin-only root `settings.gradle.kts`, `build.gradle.kts` and `gradle/libs.versions.toml` removed; every workflow builds `-p android` (the Rust app), screens.yml included. `CLAUDE.md` is no longer tracked (kept locally, in `.git/info/exclude` with `.claude/`), and the handovers' assistant mentions are reworded. The `plenty-apps` submodule stays for now (nothing builds it).
+- 16 Dec (0.21.1): the saved photo is cut to the shape again in 16:9 and 1:1 (Photo and Pro single photos), because the family rule is that a rewrite keeps what 0.3.3 did. The cut keeps the picture's long side and trims the short side, from the middle, on the picture as the camera stored it, so it's right however the phone was held. RAW stays whole (camera RAW always is); Ultra HDR stays whole (cutting would lose its brightness layer); bursts, Dual, Panorama, Astro and Long stay whole for now. A photo too big to work on (over 24 MP) is saved whole rather than lost.
 
 ## Held (suggestion built where possible)
 - **Palm timer:** needs a hand finder on the phone. Suggestion: MediaPipe's palm detector (Apache-2.0, about 2 MB) converted to ONNX once in CI with tf2onnx, pinned by SHA-256 and fetched like the text reader's models, run through `plenty-ml` (which would gain a small detector: anchors and box decoding). About a day; left out of 0.21.0 so it doesn't hold the release. Palm stays hidden; a stored `palm` reads as 3 s.
 - Spoken framing help, the lock-screen camera and Pro need a check with the camera.
 - Microphone choice (USB, Bluetooth), stereo and wind noise are kept as settings but not yet applied to the recorder.
-- **Saved photos ignore the shape** (found 16 Dec while measuring): 0.3.3 cut the saved photo to the chosen shape (CameraX ViewPort); 0.21 saves the whole 4:3 picture whatever the shape, so 16:9 and 1:1 save more than the box shows. Suggestion: give the photo the box's ViewPort again (Photo only; Full and Video stay as they are), a Core change plus a check on the phone. Not built: it changes what's saved.
 - The Transfer page says "add a password when you're asked", but Camera's Transfer asks none (decision 16 Dec): Core's shared words; for the Plenty Core chat.
 
 ## Open questions

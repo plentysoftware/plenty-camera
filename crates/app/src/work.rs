@@ -29,6 +29,8 @@ pub enum Job {
         quality: u8,
         /// Keep the original too.
         keep_original: bool,
+        /// The shape on screen (`16:9` and `1:1` cut the photo to it, as 0.3.3 did).
+        shape: String,
         /// Save as made (Ultra HDR).
         as_is: bool,
     },
@@ -214,6 +216,25 @@ fn save_file(phone: &dyn Phone, path: &Path, name: &str, tree: &str) -> Option<D
     saved
 }
 
+/// The photo cut to the shape on screen (`16:9`, `1:1`), Light on it too unless processing is None, with the
+/// camera's details and its new size; None when the shape keeps it whole or it can't be read (then it's saved as
+/// the camera made it, so a picture is never lost).
+pub fn shaped(bytes: &[u8], shape: &str, level: Processing, quality: u8) -> Option<Vec<u8>> {
+    if pictures::shape_crop(4, 3, shape).is_none() {
+        return None;
+    }
+    let p = pictures::decode(bytes, LIGHT_MAX_PIXELS).ok()?;
+    let (x, y, w, h) = pictures::shape_crop(p.w, p.h, shape)?;
+    let cut = pictures::crop(&p, x, y, w, h);
+    let cut = if level == Processing::None {
+        cut
+    } else {
+        pictures::light(&cut)
+    };
+    let out = pictures::encode_jpeg(&cut, quality).ok()?;
+    Some(exif::with_size(&exif::copy_details(bytes, &out), w, h))
+}
+
 /// Light on a JPEG: the tidied JPEG with the camera's details, or None to keep it as it is.
 pub fn tidy(bytes: &[u8], quality: u8) -> Option<Vec<u8>> {
     let p = pictures::decode(bytes, LIGHT_MAX_PIXELS).ok()?;
@@ -230,12 +251,21 @@ fn photo(
     quality: u8,
     keep: bool,
     as_is: bool,
+    shape: &str,
     tree: &str,
 ) -> Vec<Done> {
     let Ok(bytes) = std::fs::read(path) else {
         return vec![Done::Failed];
     };
-    let tidied = if as_is || level == Processing::None {
+    // Ultra HDR is kept as the camera made it (cutting it would lose its brightness layer)
+    let cut = if as_is {
+        None
+    } else {
+        shaped(&bytes, shape, level, quality)
+    };
+    let tidied = if cut.is_some() {
+        cut
+    } else if as_is || level == Processing::None {
         None
     } else {
         tidy(&bytes, quality)
@@ -282,6 +312,7 @@ pub fn run(phone: &dyn Phone, job: &Job, tree: &str) -> Vec<Done> {
             quality,
             keep_original,
             as_is,
+            shape,
         } => photo(
             phone,
             path,
@@ -290,6 +321,7 @@ pub fn run(phone: &dyn Phone, job: &Job, tree: &str) -> Vec<Done> {
             *quality,
             *keep_original,
             *as_is,
+            shape,
             tree,
         ),
         Job::Burst {
