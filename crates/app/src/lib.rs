@@ -1482,7 +1482,10 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
     }
     while let Some(e) = s.phone.event() {
         match e {
-            Event::Photo(p) => photo_taken(win, s, p),
+            Event::Photo(p) => {
+                s.phone.log("PlentyCamTime photo-event");
+                photo_taken(win, s, p)
+            }
             Event::PhotoFailed => {
                 s.expecting.pop_front();
                 win.set_message(w("cam_photo_failed").into());
@@ -1545,7 +1548,16 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
                     size,
                 };
                 s.visit.add(t);
-                s.thumb = thumbnail(s, &uri);
+                s.phone.log("PlentyCamTime saved");
+            }
+            Done::Thumb(t) => {
+                s.thumb = t.map(|(tw, th, rgba)| {
+                    let buf = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
+                        &rgba, tw, th,
+                    );
+                    slint::Image::from_rgba8(buf)
+                });
+                s.phone.log("PlentyCamTime thumb");
             }
             Done::Failed => win.set_message(w("cam_cant_save").into()),
             Done::Pending(n) => s.view.pending = n,
@@ -2442,7 +2454,8 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
         }
         s.found = None;
         if changed {
-            close_camera(&win, s);
+            // the camera is bound again in place: the picture and its view stay (measured: closing it first left
+            // the screen black and reopened the camera, about 150 ms more a tab)
             open_camera(&win, s);
         }
         s.keep();
@@ -2465,7 +2478,7 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
             || matches!(*m, "night" | "portrait" | "slow" | "lapse")
             || s.view.tab == "pro";
         if reopen {
-            close_camera(&win, s);
+            // bound again in place, as a tab change
             open_camera(&win, s);
         } else {
             s.phone
