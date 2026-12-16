@@ -162,7 +162,7 @@ None.
 - `072.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
 - `073.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
-  - Hide from screenshots: switched (no change shown), then back
+  - Hide from screenshots: switched on, then back
   - Add where photos were taken: opened another app or Android's own screen
   - Help: opened another app or Android's own screen
 - `074.png` tablet: Settings › About
