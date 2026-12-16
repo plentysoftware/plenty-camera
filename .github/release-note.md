@@ -1,10 +1,11 @@
-**Plenty Camera 0.21.0 (beta)**
+**Plenty Camera 0.21.1 (beta)**
 
-**Known problems in this beta, being fixed in the next version:**
-- **The live picture on the screen is the wrong shape:** squashed, with black bars (worst in Video). The photos and videos you take are the right shape.
-- **No feedback when you take a photo** yet (a short vibration and a change on the button are coming).
-- **Flash: Always on has no icon,** so the flash button looks empty in that mode.
-If you rely on Camera, you may want to keep 0.3.3 until the next version.
+Fixes for the problems in 0.21.0:
+- **The live picture is the right shape again.** In 0.21.0 it was squashed, with a big black bar at the bottom (worst in Video). Now Full fills the screen, 4:3, 16:9 and 1:1 sit in their box, and Video fills the screen, all without stretching. The photos and videos themselves were always right.
+- **You can feel a photo being taken:** a short buzz, and the shutter button dims for a moment. Turn the buzz off in Settings › Buttons and gestures › Vibrate when taking a photo.
+- **The flash button has its own picture for each choice:** a bolt with an A for Auto, a bolt with a small camera for On when taking a photo, a plain bolt for Always on, and a bolt with a line through it for Off. It no longer goes blank on Always on.
+
+**From 0.21.0**
 
 Rewritten in Rust on Plenty Core. Your settings and the recycle bin's photos come across on their own the first time it opens; your photos and videos stay where they are.
 
