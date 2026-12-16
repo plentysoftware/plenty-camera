@@ -18,6 +18,16 @@
 - Everything from the final pass (no phone in this pass): the picture's shape and Full behind the controls, sound, the four video modes, Always on, slow motion, time-lapse, RAW, HEIC, App lock, Transfer, PDFs in Documents/Scans.
 - From before: the lock-screen camera, Pro with a picture, Panorama/Astro/Long/Dual with a picture, spoken framing help, the chosen-folder takeover with a granted permission, Send feedback, Bring it back from the bin.
 
+## Declan's recheck on the Pixel (16 Dec, about 11:35, debug build from Build 49689025557)
+**Not ready to release.** Declan, pointing the phone at the test card:
+- **Live view still wrong in every shape.** Full: the picture still looks squashed, with an even bigger black bar at the bottom ("massive"). 1:1: a smaller black bar, but it looks wrong. 16:9: looks bad. **Video's live view is worse.** Saved photos look right.
+- **No feedback when a photo is taken.** Wanted: a short vibration (with a Settings switch to turn it off) and a visible change on the shutter button (not a big animation).
+- Scan works.
+- Not reached in this check: video sound, the Video mode row, time-lapse, slow motion, Always on flash.
+- Test photos deleted (only the debug app's own, found by owner package); debug app uninstalled.
+
+**Next session, before any more code:** let the helper *see* the live view. In the debug build, turn off Hide from screenshots in its kept file (`plenty_screenshots_asked`), have the phone on a stand facing the test card on the laptop, and take adb screenshots after each change. Measure the camera's output size, the window size and the drawn rectangle, and log them, rather than guessing. Likely suspects: the preview's target resolution and rotation (sensor orientation 90° on the Pixel: width and height swapped), the surface's buffer size against the view's size, and the Slint window's insets (the bottom bar's height being taken off twice).
+
 ## Decisions made for Declan
 - 15 Dec: 0.21.0, not 0.4.0 (family answer 73); VERSION_CODE 6 (APKs 61 to 63).
 - 15 Dec: the camera bridge is Java in Plenty Core's shell (its own library); the lock-screen camera is an alias of the one screen.
