@@ -526,6 +526,47 @@ pub fn panorama(frames: &[Rgb], fov_degrees: f32, step_degrees: f32) -> Result<R
     ))
 }
 
+/// The part of a camera picture `w` × `h` a photo keeps for the chosen shape (0.3.3 cut the saved photo to the
+/// shape, as the screen shows it): `16:9` and `1:1` are cut from the middle, keeping as much as the shape allows;
+/// `full`, `4:3` and anything else keep it whole. Works on the picture as the camera stored it (sideways or not):
+/// the shape's long side always lies along the picture's long side, however the phone was held. `(x, y, w, h)`, or
+/// None to keep it whole.
+pub fn shape_crop(w: u32, h: u32, shape: &str) -> Option<(u32, u32, u32, u32)> {
+    let (long_part, short_part): (u64, u64) = match shape {
+        "16:9" => (16, 9),
+        "1:1" => (1, 1),
+        _ => return None,
+    };
+    if w == 0 || h == 0 {
+        return None;
+    }
+    let wide = w >= h;
+    let (long, short) = if wide {
+        (u64::from(w), u64::from(h))
+    } else {
+        (u64::from(h), u64::from(w))
+    };
+    // keep the short side whole and cut the long side, or keep the long side and cut the short one
+    let (keep_long, keep_short) = if long * short_part >= short * long_part {
+        ((short * long_part + short_part / 2) / short_part, short)
+    } else {
+        (long, (long * short_part + long_part / 2) / long_part)
+    };
+    let keep_long = keep_long.min(long);
+    let keep_short = keep_short.min(short);
+    if keep_long == long && keep_short == short {
+        return None;
+    }
+    let (cw, ch) = if wide {
+        (keep_long, keep_short)
+    } else {
+        (keep_short, keep_long)
+    };
+    let cw = u32::try_from(cw).ok()?;
+    let ch = u32::try_from(ch).ok()?;
+    Some(((w - cw) / 2, (h - ch) / 2, cw, ch))
+}
+
 /// A piece of a picture.
 pub fn crop(p: &Rgb, x0: u32, y0: u32, w: u32, h: u32) -> Rgb {
     let mut out = Rgb::filled(w, h, [0, 0, 0]);
@@ -602,6 +643,34 @@ fn line_up(a: &Rgb, b: &Rgb, expected: i32) -> (i32, i32) {
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_photo_is_cut_to_its_shape_from_the_middle() {
+        // the camera's 4:3, stored sideways (landscape) as CameraX does on a phone held upright
+        assert_eq!(shape_crop(4000, 3000, "16:9"), Some((0, 375, 4000, 2250)));
+        assert_eq!(shape_crop(4000, 3000, "1:1"), Some((500, 0, 3000, 3000)));
+        // stored upright
+        assert_eq!(shape_crop(3000, 4000, "16:9"), Some((375, 0, 2250, 4000)));
+        assert_eq!(shape_crop(3000, 4000, "1:1"), Some((0, 500, 3000, 3000)));
+        // the Pixel 9a's default 12 MP photo
+        assert_eq!(shape_crop(4080, 3072, "16:9"), Some((0, 388, 4080, 2295)));
+        assert_eq!(shape_crop(4080, 3072, "1:1"), Some((504, 0, 3072, 3072)));
+        // Full and 4:3 keep the photo whole
+        assert_eq!(shape_crop(4000, 3000, "full"), None);
+        assert_eq!(shape_crop(4000, 3000, "4:3"), None);
+        // already the shape: nothing to cut
+        assert_eq!(shape_crop(1920, 1080, "16:9"), None);
+        assert_eq!(shape_crop(500, 500, "1:1"), None);
+        // wider than 16:9: the long side is cut instead
+        assert_eq!(shape_crop(2400, 1000, "16:9"), Some((311, 0, 1778, 1000)));
+        assert_eq!(shape_crop(0, 0, "1:1"), None);
+        // what's cut is a real piece of the picture
+        let p = noise(40, 30, 7);
+        let (x, y, w, h) = shape_crop(p.w, p.h, "1:1").unwrap();
+        let c = crop(&p, x, y, w, h);
+        assert_eq!((c.w, c.h), (30, 30));
+        assert_eq!(c.at(0, 0), p.at(5, 0));
+    }
 
     fn noise(w: u32, h: u32, seed: u32) -> Rgb {
         let mut s = seed;

@@ -1151,6 +1151,12 @@ fn photo_taken(win: &CameraWindow, s: &mut Ui, path: String) {
                 quality: q,
                 keep_original: prefs.on(key::KEEP_ORIGINAL),
                 as_is,
+                // the photo matches the box on screen (Photo and Pro show the shape; 0.3.3 cut it the same way)
+                shape: if s.view.tab == "photo" || s.view.tab == "pro" {
+                    s.view.quick.shape.clone()
+                } else {
+                    "full".into()
+                },
             });
         }
         For::Burst => {
