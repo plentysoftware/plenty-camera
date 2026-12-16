@@ -1,760 +1,100 @@
-# Screen check: org.plentysoftware.camera.debug
+# Screens check: org.plentysoftware.camera.debug
 
 ## Problems
 
-None found.
-Screen: normal, 1080x2400, text 1x
-
-
-## light
-
-
-![light: first open 1](shots/001-light-first-open-1.png)  
-light: first open 1
-
-![light: first open 2](shots/002-light-first-open-2.png)  
-light: first open 2
-
-![light: first open 3](shots/003-light-first-open-3.png)  
-light: first open 3
-
-![light: first open 4](shots/004-light-first-open-4.png)  
-light: first open 4
-
-![light: main screen](shots/005-light-main-screen.png)  
-light: main screen
-
-![light: tab Photo, tab 1 of 3](shots/006-light-tab-photo-tab-1-of-3.png)  
-light: tab Photo, tab 1 of 3
-
-![light: tab Video, tab 2 of 3](shots/007-light-tab-video-tab-2-of-3.png)  
-light: tab Video, tab 2 of 3
-
-![light: tab Scan, tab 3 of 3](shots/008-light-tab-scan-tab-3-of-3.png)  
-light: tab Scan, tab 3 of 3
-
-![light: settings](shots/009-light-settings.png)  
-light: settings
-
-![Settings > Your data](shots/010-settings-your-data.png)  
-Settings > Your data
-
-- Settings > Your data: opened a new screen
-
-![Settings > Your data > Choose what to export](shots/011-settings-your-data-choose-what-to-export.png)  
-Settings > Your data > Choose what to export
-
-- Settings > Your data > Choose what to export: opened a dialog
-
-![Settings > Your data > About Choose what to export](shots/012-settings-your-data-about-choose-what-to-export.png)  
-Settings > Your data > About Choose what to export
-
-- Settings > Your data > About Choose what to export: opened a dialog
-
-- Settings > Your data > Choose what to import: opened another app (com.google.android.documentsui)
-
-![Settings > Your data > About Choose what to import](shots/013-settings-your-data-about-choose-what-to-import.png)  
-Settings > Your data > About Choose what to import
-
-- Settings > Your data > About Choose what to import: opened a dialog
-
-![Settings > Your data > Move to a new phone](shots/014-settings-your-data-move-to-a-new-phone.png)  
-Settings > Your data > Move to a new phone
-
-- Settings > Your data > Move to a new phone: opened a new screen
-
-![Settings > Your data > About Move to a new phone](shots/015-settings-your-data-about-move-to-a-new-phone.png)  
-Settings > Your data > About Move to a new phone
-
-- Settings > Your data > About Move to a new phone: opened a dialog
-
-![Settings > Your data > What's stored](shots/016-settings-your-data-what-s-stored.png)  
-Settings > Your data > What's stored
-
-- Settings > Your data > What's stored: opened a dialog
-
-![Settings > Your data > About What's stored](shots/017-settings-your-data-about-what-s-stored.png)  
-Settings > Your data > About What's stored
-
-- Settings > Your data > About What's stored: opened a dialog
-
-![Settings > Recycle bin](shots/018-settings-recycle-bin.png)  
-Settings > Recycle bin
-
-- Settings > Recycle bin: opened a new screen
-
-![Settings > Photos](shots/019-settings-photos.png)  
-Settings > Photos
-
-- Settings > Photos: opened a new screen
-
-![Settings > Photos > Format, JPEG](shots/020-settings-photos-format-jpeg.png)  
-Settings > Photos > Format, JPEG
-
-- Settings > Photos > Format, JPEG: opened a dialog
-
-![Settings > Photos > About Format](shots/021-settings-photos-about-format.png)  
-Settings > Photos > About Format
-
-- Settings > Photos > About Format: opened a dialog
-
-![Settings > Photos > Quality, Better](shots/022-settings-photos-quality-better.png)  
-Settings > Photos > Quality, Better
-
-- Settings > Photos > Quality, Better: opened a dialog
-
-![Settings > Photos > About Quality](shots/023-settings-photos-about-quality.png)  
-Settings > Photos > About Quality
-
-- Settings > Photos > About Quality: opened a dialog
-
-![Settings > Photos > About Why are some options missing?](shots/024-settings-photos-about-why-are-some-options-missing.png)  
-Settings > Photos > About Why are some options missing?
-
-- Settings > Photos > About Why are some options missing?: opened a dialog
-
-![Settings > Picture processing](shots/025-settings-picture-processing.png)  
-Settings > Picture processing
-
-- Settings > Picture processing: opened a new screen
-
-![Settings > Picture processing > Level, Medium](shots/026-settings-picture-processing-level-medium.png)  
-Settings > Picture processing > Level, Medium
-
-- Settings > Picture processing > Level, Medium: opened a dialog
-
-![Settings > Picture processing > About Level](shots/027-settings-picture-processing-about-level.png)  
-Settings > Picture processing > About Level
-
-- Settings > Picture processing > About Level: opened a dialog
-
-- Settings > Picture processing > Never make me wait: changed something on the page
-
-![Settings > Picture processing > Never make me wait (changed)](shots/028-settings-picture-processing-never-make-me-wait-changed.png)  
-Settings > Picture processing > Never make me wait (changed)
-
-![Settings > Picture processing > About Never make me wait](shots/029-settings-picture-processing-about-never-make-me-wait.png)  
-Settings > Picture processing > About Never make me wait
-
-- Settings > Picture processing > About Never make me wait: opened a dialog
-
-- Settings > Picture processing > Keep the original too: changed something on the page
-
-![Settings > Picture processing > Keep the original too (changed)](shots/030-settings-picture-processing-keep-the-original-too-changed.png)  
-Settings > Picture processing > Keep the original too (changed)
-
-![Settings > Picture processing > About Keep the original too](shots/031-settings-picture-processing-about-keep-the-original-too.png)  
-Settings > Picture processing > About Keep the original too
-
-- Settings > Picture processing > About Keep the original too: opened a dialog
-
-![Settings > Models](shots/032-settings-models.png)  
-Settings > Models
-
-- Settings > Models: opened a new screen
-
-![Settings > Videos](shots/033-settings-videos.png)  
-Settings > Videos
-
-- Settings > Videos: opened a new screen
-
-![Settings > Videos > Frames per second, 30](shots/034-settings-videos-frames-per-second-30.png)  
-Settings > Videos > Frames per second, 30
-
-- Settings > Videos > Frames per second, 30: opened a dialog
-
-![Settings > Videos > About Frames per second](shots/035-settings-videos-about-frames-per-second.png)  
-Settings > Videos > About Frames per second
-
-- Settings > Videos > About Frames per second: opened a dialog
-
-![Settings > Videos > About Format](shots/036-settings-videos-about-format.png)  
-Settings > Videos > About Format
-
-- Settings > Videos > About Format: opened a dialog
-
-![Settings > Videos > About Why are some options missing?](shots/037-settings-videos-about-why-are-some-options-missing.png)  
-Settings > Videos > About Why are some options missing?
-
-- Settings > Videos > About Why are some options missing?: opened a dialog
-
-![Settings > Scanning](shots/038-settings-scanning.png)  
-Settings > Scanning
-
-- Settings > Scanning: opened a new screen
-
-![Settings > Scanning > Start Scan in, Auto](shots/039-settings-scanning-start-scan-in-auto.png)  
-Settings > Scanning > Start Scan in, Auto
-
-- Settings > Scanning > Start Scan in, Auto: opened a dialog
-
-![Settings > Scanning > About Start Scan in](shots/040-settings-scanning-about-start-scan-in.png)  
-Settings > Scanning > About Start Scan in
-
-- Settings > Scanning > About Start Scan in: opened a dialog
-
-- Settings > Scanning > Open safe links straight away: changed something on the page
-
-![Settings > Scanning > Open safe links straight away (changed)](shots/041-settings-scanning-open-safe-links-straight-away-changed.png)  
-Settings > Scanning > Open safe links straight away (changed)
-
-![Settings > Scanning > About Open safe links straight away](shots/042-settings-scanning-about-open-safe-links-straight-away.png)  
-Settings > Scanning > About Open safe links straight away
-
-- Settings > Scanning > About Open safe links straight away: opened a dialog
-
-![Settings > Buttons and gestures](shots/043-settings-buttons-and-gestures.png)  
-Settings > Buttons and gestures
-
-- Settings > Buttons and gestures: opened a new screen
-
-![Settings > Buttons and gestures > Volume buttons, Shutter](shots/044-settings-buttons-and-gestures-volume-buttons-shutter.png)  
-Settings > Buttons and gestures > Volume buttons, Shutter
-
-- Settings > Buttons and gestures > Volume buttons, Shutter: opened a dialog
-
-![Settings > Buttons and gestures > About Volume buttons](shots/045-settings-buttons-and-gestures-about-volume-buttons.png)  
-Settings > Buttons and gestures > About Volume buttons
-
-- Settings > Buttons and gestures > About Volume buttons: opened a dialog
-
-- Settings > Buttons and gestures > Bluetooth shutter buttons: changed something on the page
-
-![Settings > Buttons and gestures > Bluetooth shutter buttons (changed)](shots/046-settings-buttons-and-gestures-bluetooth-shutter-buttons-chan.png)  
-Settings > Buttons and gestures > Bluetooth shutter buttons (changed)
-
-![Settings > Buttons and gestures > About Bluetooth shutter buttons](shots/047-settings-buttons-and-gestures-about-bluetooth-shutter-button.png)  
-Settings > Buttons and gestures > About Bluetooth shutter buttons
-
-- Settings > Buttons and gestures > About Bluetooth shutter buttons: opened a dialog
-
-- Settings > Buttons and gestures > Hold the shutter for a burst: changed something on the page
-
-![Settings > Buttons and gestures > Hold the shutter for a burst (changed)](shots/048-settings-buttons-and-gestures-hold-the-shutter-for-a-burst-c.png)  
-Settings > Buttons and gestures > Hold the shutter for a burst (changed)
-
-![Settings > Buttons and gestures > About Hold the shutter for a burst](shots/049-settings-buttons-and-gestures-about-hold-the-shutter-for-a-b.png)  
-Settings > Buttons and gestures > About Hold the shutter for a burst
-
-- Settings > Buttons and gestures > About Hold the shutter for a burst: opened a dialog
-
-![Settings > When Camera opens](shots/050-settings-when-camera-opens.png)  
-Settings > When Camera opens
-
-- Settings > When Camera opens: opened a new screen
-
-- Settings > When Camera opens > Remember quick settings: changed something on the page
-
-![Settings > When Camera opens > Remember quick settings (changed)](shots/051-settings-when-camera-opens-remember-quick-settings-changed.png)  
-Settings > When Camera opens > Remember quick settings (changed)
-
-![Settings > When Camera opens > About Remember quick settings](shots/052-settings-when-camera-opens-about-remember-quick-settings.png)  
-Settings > When Camera opens > About Remember quick settings
-
-- Settings > When Camera opens > About Remember quick settings: opened a dialog
-
-- Settings > When Camera opens > Remember the last tab: changed something on the page
-
-![Settings > When Camera opens > Remember the last tab (changed)](shots/053-settings-when-camera-opens-remember-the-last-tab-changed.png)  
-Settings > When Camera opens > Remember the last tab (changed)
-
-![Settings > When Camera opens > About Remember the last tab](shots/054-settings-when-camera-opens-about-remember-the-last-tab.png)  
-Settings > When Camera opens > About Remember the last tab
-
-- Settings > When Camera opens > About Remember the last tab: opened a dialog
-
-![Settings > Where photos are saved](shots/055-settings-where-photos-are-saved.png)  
-Settings > Where photos are saved
-
-- Settings > Where photos are saved: opened a new screen
-
-- Settings > Where photos are saved > Folder, DCIM/Camera: opened another app (com.google.android.documentsui)
-
-![Settings > Where photos are saved > About Folder](shots/056-settings-where-photos-are-saved-about-folder.png)  
-Settings > Where photos are saved > About Folder
-
-- Settings > Where photos are saved > About Folder: opened a dialog
-
-- Settings > Permissions: opened another app (com.google.android.apps.nexuslauncher)
-
-![Settings > Make it yours](shots/057-settings-make-it-yours.png)  
-Settings > Make it yours
-
-- Settings > Make it yours: opened a new screen
-
-![Settings > Make it yours > Light or dark, Follow phone](shots/058-settings-make-it-yours-light-or-dark-follow-phone.png)  
-Settings > Make it yours > Light or dark, Follow phone
-
-- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
-
-![Settings > Make it yours > About Light or dark](shots/059-settings-make-it-yours-about-light-or-dark.png)  
-Settings > Make it yours > About Light or dark
-
-- Settings > Make it yours > About Light or dark: opened a dialog
-
-![Settings > Make it yours > Style, Plenty](shots/060-settings-make-it-yours-style-plenty.png)  
-Settings > Make it yours > Style, Plenty
-
-- Settings > Make it yours > Style, Plenty: opened a dialog
-
-![Settings > Make it yours > About Style](shots/061-settings-make-it-yours-about-style.png)  
-Settings > Make it yours > About Style
-
-- Settings > Make it yours > About Style: opened a dialog
-
-- Settings > Make it yours > True black in dark mode: changed something on the page
-
-![Settings > Make it yours > True black in dark mode (changed)](shots/062-settings-make-it-yours-true-black-in-dark-mode-changed.png)  
-Settings > Make it yours > True black in dark mode (changed)
-
-![Settings > Make it yours > About True black in dark mode](shots/063-settings-make-it-yours-about-true-black-in-dark-mode.png)  
-Settings > Make it yours > About True black in dark mode
-
-- Settings > Make it yours > About True black in dark mode: opened a dialog
-
-- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
-
-![Settings > Make it yours > Use the Plenty Apps colours (changed)](shots/064-settings-make-it-yours-use-the-plenty-apps-colours-changed.png)  
-Settings > Make it yours > Use the Plenty Apps colours (changed)
-
-![Settings > Make it yours > About Use the Plenty Apps colours](shots/065-settings-make-it-yours-about-use-the-plenty-apps-colours.png)  
-Settings > Make it yours > About Use the Plenty Apps colours
-
-- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
-
-![Settings > Make it yours > Accent colour, Orange #F5B33A](shots/066-settings-make-it-yours-accent-colour-orange-f5b33a.png)  
-Settings > Make it yours > Accent colour, Orange #F5B33A
-
-- Settings > Make it yours > Accent colour, Orange #F5B33A: opened a dialog
-
-![Settings > Make it yours > About Accent colour](shots/067-settings-make-it-yours-about-accent-colour.png)  
-Settings > Make it yours > About Accent colour
-
-- Settings > Make it yours > About Accent colour: opened a dialog
-
-![Settings > Make it yours > Theme colour, Black #000000](shots/068-settings-make-it-yours-theme-colour-black-000000.png)  
-Settings > Make it yours > Theme colour, Black #000000
-
-- Settings > Make it yours > Theme colour, Black #000000: opened a dialog
-
-![Settings > Make it yours > About Theme colour](shots/069-settings-make-it-yours-about-theme-colour.png)  
-Settings > Make it yours > About Theme colour
-
-- Settings > Make it yours > About Theme colour: opened a dialog
-
-![Settings > Make it yours > Corners, Round](shots/070-settings-make-it-yours-corners-round.png)  
-Settings > Make it yours > Corners, Round
-
-- Settings > Make it yours > Corners, Round: opened a dialog
-
-![Settings > Make it yours > About Corners](shots/071-settings-make-it-yours-about-corners.png)  
-Settings > Make it yours > About Corners
-
-- Settings > Make it yours > About Corners: opened a dialog
-
-![Settings > Make it yours > Spacing, Normal](shots/072-settings-make-it-yours-spacing-normal.png)  
-Settings > Make it yours > Spacing, Normal
-
-- Settings > Make it yours > Spacing, Normal: opened a dialog
-
-![Settings > Make it yours > About Spacing](shots/073-settings-make-it-yours-about-spacing.png)  
-Settings > Make it yours > About Spacing
-
-- Settings > Make it yours > About Spacing: opened a dialog
-
-![Settings > Make it yours > Names under the tabs, Always](shots/074-settings-make-it-yours-names-under-the-tabs-always.png)  
-Settings > Make it yours > Names under the tabs, Always
-
-- Settings > Make it yours > Names under the tabs, Always: opened a dialog
-
-![Settings > Make it yours > About Names under the tabs](shots/075-settings-make-it-yours-about-names-under-the-tabs.png)  
-Settings > Make it yours > About Names under the tabs
-
-- Settings > Make it yours > About Names under the tabs: opened a dialog
-
-![Settings > Accessibility](shots/076-settings-accessibility.png)  
-Settings > Accessibility
-
-- Settings > Accessibility: opened a new screen
-
-- Settings > Accessibility > Bold text: changed something on the page
-
-![Settings > Accessibility > Bold text (changed)](shots/077-settings-accessibility-bold-text-changed.png)  
-Settings > Accessibility > Bold text (changed)
-
-![Settings > Accessibility > About Bold text](shots/078-settings-accessibility-about-bold-text.png)  
-Settings > Accessibility > About Bold text
-
-- Settings > Accessibility > About Bold text: opened a dialog
-
-- Settings > Accessibility > High contrast: changed something on the page
-
-![Settings > Accessibility > High contrast (changed)](shots/079-settings-accessibility-high-contrast-changed.png)  
-Settings > Accessibility > High contrast (changed)
-
-![Settings > Accessibility > About High contrast](shots/080-settings-accessibility-about-high-contrast.png)  
-Settings > Accessibility > About High contrast
-
-- Settings > Accessibility > About High contrast: opened a dialog
-
-- Settings > Accessibility > Easier reading spacing: changed something on the page
-
-![Settings > Accessibility > Easier reading spacing (changed)](shots/081-settings-accessibility-easier-reading-spacing-changed.png)  
-Settings > Accessibility > Easier reading spacing (changed)
-
-![Settings > Accessibility > About Easier reading spacing](shots/082-settings-accessibility-about-easier-reading-spacing.png)  
-Settings > Accessibility > About Easier reading spacing
-
-- Settings > Accessibility > About Easier reading spacing: opened a dialog
-
-- Settings > Accessibility > Show ticks on switches: changed something on the page
-
-![Settings > Accessibility > Show ticks on switches (changed)](shots/083-settings-accessibility-show-ticks-on-switches-changed.png)  
-Settings > Accessibility > Show ticks on switches (changed)
-
-![Settings > Accessibility > About Show ticks on switches](shots/084-settings-accessibility-about-show-ticks-on-switches.png)  
-Settings > Accessibility > About Show ticks on switches
-
-- Settings > Accessibility > About Show ticks on switches: opened a dialog
-
-- Settings > Accessibility > Bigger buttons: changed something on the page
-
-![Settings > Accessibility > Bigger buttons (changed)](shots/085-settings-accessibility-bigger-buttons-changed.png)  
-Settings > Accessibility > Bigger buttons (changed)
-
-![Settings > Accessibility > About Bigger buttons](shots/086-settings-accessibility-about-bigger-buttons.png)  
-Settings > Accessibility > About Bigger buttons
-
-- Settings > Accessibility > About Bigger buttons: opened a dialog
-
-- Settings > Accessibility > No swiping: changed something on the page
-
-![Settings > Accessibility > No swiping (changed)](shots/087-settings-accessibility-no-swiping-changed.png)  
-Settings > Accessibility > No swiping (changed)
-
-![Settings > Accessibility > About No swiping](shots/088-settings-accessibility-about-no-swiping.png)  
-Settings > Accessibility > About No swiping
-
-- Settings > Accessibility > About No swiping: opened a dialog
-
-- Settings > Accessibility > Less motion: changed something on the page
-
-![Settings > Accessibility > Less motion (changed)](shots/089-settings-accessibility-less-motion-changed.png)  
-Settings > Accessibility > Less motion (changed)
-
-![Settings > Accessibility > About Less motion](shots/090-settings-accessibility-about-less-motion.png)  
-Settings > Accessibility > About Less motion
-
-- Settings > Accessibility > About Less motion: opened a dialog
-
-- Settings > Accessibility > Messages stay longer: changed something on the page
-
-![Settings > Accessibility > Messages stay longer (changed)](shots/091-settings-accessibility-messages-stay-longer-changed.png)  
-Settings > Accessibility > Messages stay longer (changed)
-
-![Settings > Accessibility > About Messages stay longer](shots/092-settings-accessibility-about-messages-stay-longer.png)  
-Settings > Accessibility > About Messages stay longer
-
-- Settings > Accessibility > About Messages stay longer: opened a dialog
-
-- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
-
-![Settings > Language and region](shots/093-settings-language-and-region.png)  
-Settings > Language and region
-
-- Settings > Language and region: opened a new screen
-
-![Settings > Language and region > Language, English](shots/094-settings-language-and-region-language-english.png)  
-Settings > Language and region > Language, English
-
-- Settings > Language and region > Language, English: opened a dialog
-
-![Settings > Language and region > About Language](shots/095-settings-language-and-region-about-language.png)  
-Settings > Language and region > About Language
-
-- Settings > Language and region > About Language: opened a dialog
-
-![Settings > Language and region > Region, As the phone: United States](shots/096-settings-language-and-region-region-as-the-phone-united-stat.png)  
-Settings > Language and region > Region, As the phone: United States
-
-- Settings > Language and region > Region, As the phone: United States: opened a dialog
-
-![Settings > Language and region > About Region](shots/097-settings-language-and-region-about-region.png)  
-Settings > Language and region > About Region
-
-- Settings > Language and region > About Region: opened a dialog
-
-![Settings > Language and region > Format](shots/098-settings-language-and-region-format.png)  
-Settings > Language and region > Format
-
-- Settings > Language and region > Format: opened a new screen
-
-![Settings > Format](shots/099-settings-format.png)  
-Settings > Format
-
-- Settings > Format: opened a new screen
-
-![Settings > Format > Units, Region default: Imperial](shots/100-settings-format-units-region-default-imperial.png)  
-Settings > Format > Units, Region default: Imperial
-
-- Settings > Format > Units, Region default: Imperial: opened a dialog
-
-![Settings > Format > About Units](shots/101-settings-format-about-units.png)  
-Settings > Format > About Units
-
-- Settings > Format > About Units: opened a dialog
-
-![Settings > Format > Temperature, Region default: Fahrenheit (°F)](shots/102-settings-format-temperature-region-default-fahrenheit-f.png)  
-Settings > Format > Temperature, Region default: Fahrenheit (°F)
-
-- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
-
-![Settings > Format > About Temperature](shots/103-settings-format-about-temperature.png)  
-Settings > Format > About Temperature
-
-- Settings > Format > About Temperature: opened a dialog
-
-![Settings > Format > Currency, Region default: US Dollar (USD)](shots/104-settings-format-currency-region-default-us-dollar-usd.png)  
-Settings > Format > Currency, Region default: US Dollar (USD)
-
-- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
-
-![Settings > Format > About Currency](shots/105-settings-format-about-currency.png)  
-Settings > Format > About Currency
-
-- Settings > Format > About Currency: opened a dialog
-
-![Settings > Format > Date format, Region default: 12/14/2026](shots/106-settings-format-date-format-region-default-12-14-2026.png)  
-Settings > Format > Date format, Region default: 12/14/2026
-
-- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
-
-![Settings > Format > About Date format](shots/107-settings-format-about-date-format.png)  
-Settings > Format > About Date format
-
-- Settings > Format > About Date format: opened a dialog
-
-![Settings > Format > Time format, Region default: 12-hour](shots/108-settings-format-time-format-region-default-12-hour.png)  
-Settings > Format > Time format, Region default: 12-hour
-
-- Settings > Format > Time format, Region default: 12-hour: opened a dialog
-
-![Settings > Format > About Time format](shots/109-settings-format-about-time-format.png)  
-Settings > Format > About Time format
-
-- Settings > Format > About Time format: opened a dialog
-
-![Settings > Format > First day of the week, Region default: Sunday](shots/110-settings-format-first-day-of-the-week-region-default-sunday.png)  
-Settings > Format > First day of the week, Region default: Sunday
-
-- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
-
-![Settings > Format > About First day of the week](shots/111-settings-format-about-first-day-of-the-week.png)  
-Settings > Format > About First day of the week
-
-- Settings > Format > About First day of the week: opened a dialog
-
-![Settings > Privacy and security](shots/112-settings-privacy-and-security.png)  
-Settings > Privacy and security
-
-- Settings > Privacy and security: opened a new screen
-
-![Settings > Privacy and security > App lock, Off](shots/113-settings-privacy-and-security-app-lock-off.png)  
-Settings > Privacy and security > App lock, Off
-
-- Settings > Privacy and security > App lock, Off: opened a dialog
-
-![Settings > Privacy and security > About App lock](shots/114-settings-privacy-and-security-about-app-lock.png)  
-Settings > Privacy and security > About App lock
-
-- Settings > Privacy and security > About App lock: opened a dialog
-
-- Settings > Privacy and security > Hide from screenshots: changed something on the page
-
-![Settings > Privacy and security > Hide from screenshots (changed)](shots/115-settings-privacy-and-security-hide-from-screenshots-changed.png)  
-Settings > Privacy and security > Hide from screenshots (changed)
-
-![Settings > Privacy and security > About Hide from screenshots](shots/116-settings-privacy-and-security-about-hide-from-screenshots.png)  
-Settings > Privacy and security > About Hide from screenshots
-
-- Settings > Privacy and security > About Hide from screenshots: opened a dialog
-
-- Settings > Privacy and security > Add where photos were taken: changed something on the page
-
-![Settings > Privacy and security > Add where photos were taken (changed)](shots/117-settings-privacy-and-security-add-where-photos-were-taken-ch.png)  
-Settings > Privacy and security > Add where photos were taken (changed)
-
-![Settings > Privacy and security > About Add where photos were taken](shots/118-settings-privacy-and-security-about-add-where-photos-were-ta.png)  
-Settings > Privacy and security > About Add where photos were taken
-
-- Settings > Privacy and security > About Add where photos were taken: opened a dialog
-
-- Settings > Help: opened another app (com.android.chrome)
-
-![Settings > About](shots/119-settings-about.png)  
-Settings > About
-
-- Settings > About: opened a new screen
-
-- Settings > About > Version, 0.3.3 (5): changed something on the page
-
-![Settings > About > Version, 0.3.3 (5) (changed)](shots/120-settings-about-version-0-3-3-5-changed.png)  
-Settings > About > Version, 0.3.3 (5) (changed)
-
-![Settings > About > About Version](shots/121-settings-about-about-version.png)  
-Settings > About > About Version
-
-- Settings > About > About Version: opened a dialog
-
-- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
-
-- Settings > About > Privacy: opened another app (com.android.chrome)
-
-![Settings > About > About Privacy](shots/122-settings-about-about-privacy.png)  
-Settings > About > About Privacy
-
-- Settings > About > About Privacy: opened a dialog
-
-- Settings > About > What's new: opened another app (com.android.chrome)
-
-- Settings > About > Fossify: opened another app (com.android.chrome)
-
-![Settings > About > About Fossify](shots/123-settings-about-about-fossify.png)  
-Settings > About > About Fossify
-
-- Settings > About > About Fossify: opened a dialog
-
-- Settings > About > CameraX (Apache 2.0): opened a web page in the browser
-
-- Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
-
-- Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
-
-- Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
-
-- Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
-
-
-## dark (true black)
-
-
-![dark (true black): first open 1](shots/124-dark-true-black-first-open-1.png)  
-dark (true black): first open 1
-
-![dark (true black): first open 2](shots/125-dark-true-black-first-open-2.png)  
-dark (true black): first open 2
-
-![dark (true black): first open 3](shots/126-dark-true-black-first-open-3.png)  
-dark (true black): first open 3
-
-![dark (true black): first open 4](shots/127-dark-true-black-first-open-4.png)  
-dark (true black): first open 4
-
-![dark (true black): main screen](shots/128-dark-true-black-main-screen.png)  
-dark (true black): main screen
-
-![dark (true black): tab Photo, tab 1 of 3](shots/129-dark-true-black-tab-photo-tab-1-of-3.png)  
-dark (true black): tab Photo, tab 1 of 3
-
-![dark (true black): tab Video, tab 2 of 3](shots/130-dark-true-black-tab-video-tab-2-of-3.png)  
-dark (true black): tab Video, tab 2 of 3
-
-![dark (true black): tab Scan, tab 3 of 3](shots/131-dark-true-black-tab-scan-tab-3-of-3.png)  
-dark (true black): tab Scan, tab 3 of 3
-
-![dark (true black): settings](shots/132-dark-true-black-settings.png)  
-dark (true black): settings
-
-![Settings > Your data](shots/133-settings-your-data.png)  
-Settings > Your data
-
-- Settings > Your data: opened a new screen
-
-![Settings > Recycle bin](shots/134-settings-recycle-bin.png)  
-Settings > Recycle bin
-
-- Settings > Recycle bin: opened a new screen
-
-![Settings > Photos](shots/135-settings-photos.png)  
-Settings > Photos
-
-- Settings > Photos: opened a new screen
-
-![Settings > Picture processing](shots/136-settings-picture-processing.png)  
-Settings > Picture processing
-
-- Settings > Picture processing: opened a new screen
-
-![Settings > Models](shots/137-settings-models.png)  
-Settings > Models
-
-- Settings > Models: opened a new screen
-
-![Settings > Videos](shots/138-settings-videos.png)  
-Settings > Videos
-
-- Settings > Videos: opened a new screen
-
-![Settings > Scanning](shots/139-settings-scanning.png)  
-Settings > Scanning
-
-- Settings > Scanning: opened a new screen
-
-![Settings > Buttons and gestures](shots/140-settings-buttons-and-gestures.png)  
-Settings > Buttons and gestures
-
-- Settings > Buttons and gestures: opened a new screen
-
-![Settings > When Camera opens](shots/141-settings-when-camera-opens.png)  
-Settings > When Camera opens
-
-- Settings > When Camera opens: opened a new screen
-
-![Settings > Where photos are saved](shots/142-settings-where-photos-are-saved.png)  
-Settings > Where photos are saved
-
-- Settings > Where photos are saved: opened a new screen
-
-![Settings > Permissions](shots/143-settings-permissions.png)  
-Settings > Permissions
-
-- Settings > Permissions: opened a new screen
-
-![Settings > Make it yours](shots/144-settings-make-it-yours.png)  
-Settings > Make it yours
-
-- Settings > Make it yours: opened a new screen
-
-![Settings > Accessibility](shots/145-settings-accessibility.png)  
-Settings > Accessibility
-
-- Settings > Accessibility: opened a new screen
-
-![Settings > Language and region](shots/146-settings-language-and-region.png)  
-Settings > Language and region
-
-- Settings > Language and region: opened a new screen
-
-![Settings > Format](shots/147-settings-format.png)  
-Settings > Format
-
-- Settings > Format: opened a new screen
-
-![Settings > Privacy and security](shots/148-settings-privacy-and-security.png)  
-Settings > Privacy and security
-
-- Settings > Privacy and security: opened a new screen
-
-- Settings > Help: opened another app (com.android.chrome)
-
-![Settings > About](shots/149-settings-about.png)  
-Settings > About
-
-- Settings > About: opened a new screen
-
-
-## The icon on the home screen
-
-
-![app drawer](shots/150-app-drawer.png)  
-app drawer
+None.
+
+## normal
+
+- `001.png` normal: first open 1
+- `002.png` normal: main screen
+- `003.png` normal: Settings
+- `004.png` normal: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `005.png` normal: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+  - From a file: opened another app or Android's own screen
+- `006.png` normal: Settings › Your data › What's stored (over the page)
+  - What's stored: changed the page
+- `007.png` normal: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `008.png` normal: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `009.png` normal: Settings › Photos
+  - Photos: opened Photos
+- `010.png` normal: Settings › Photos › Format, JPEG (over the page)
+  - Format, JPEG: opened a dialog
+- `011.png` normal: Settings › Photos › Quality, Better (over the page)
+  - Quality, Better: opened a dialog
+- `012.png` normal: Settings › Photos › Why are some options missing? (over the page)
+  - Why are some options missing?: changed the page
+- `013.png` normal: Settings › Picture processing
+  - Picture processing: opened Picture processing
+- `014.png` normal: Settings › Picture processing › Processing level, Medium (over the page)
+  - Processing level, Medium: opened a dialog
+- `015.png` normal: Settings › Picture processing › Never make me wait (switched)
+  - Never make me wait: switched on, then back
+- `016.png` normal: Settings › Picture processing › Keep the original too (switched)
+  - Keep the original too: switched on, then back
+- `017.png` normal: Settings › Models
+  - Models: opened Models
+- `018.png` normal: Settings › Videos
+  - Videos: opened Videos
+- `019.png` normal: Settings › Videos › Frames per second, 30 (over the page)
+  - Frames per second, 30: opened a dialog
+- `020.png` normal: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
+  - Time-lapse speed, ×10. What Auto means on the Time-lapse chip: opened a dialog
+- `021.png` normal: Settings › Videos › Microphone, The phone (over the page)
+  - Microphone, The phone: opened a dialog
+- `022.png` normal: Settings › Scanning
+  - Scanning: opened Scanning
+- `023.png` normal: Settings › Scanning › Start Scan in, Auto (over the page)
+  - Start Scan in, Auto: opened a dialog
+- `024.png` normal: Settings › Scanning › Open safe links straight away (switched)
+  - Open safe links straight away: switched on, then back
+- `025.png` normal: Settings › Buttons and gestures
+  - Buttons and gestures: opened Buttons and gestures
+- `026.png` normal: Settings › Buttons and gestures › Volume buttons, Shutter (over the page)
+  - Volume buttons, Shutter: opened a dialog
+- `027.png` normal: Settings › Buttons and gestures › Bluetooth shutter buttons (switched)
+  - Bluetooth shutter buttons: switched on, then back
+- `028.png` normal: Settings › Buttons and gestures › Hold the shutter for a burst (switched)
+  - Hold the shutter for a burst: switched on, then back
+- `029.png` normal: Settings › When Camera opens
+  - When Camera opens: opened When Camera opens
+- `030.png` normal: Settings › When Camera opens › Remember quick settings (switched)
+  - Remember quick settings: switched on, then back
+- `031.png` normal: Settings › When Camera opens › Remember the last tab (switched)
+  - Remember the last tab: switched on, then back
+- `032.png` normal: Settings › Where photos are saved
+  - Where photos are saved: opened Where photos are saved
+  - Folder, DCIM/Camera: opened another app or Android's own screen
+- `033.png` normal: Settings › Permissions
+  - Permissions: opened Permissions
+  - Camera, Not allowed. To show you the picture and take photos and video.: opened another app or Android's own screen
+  - Microphone, Not allowed. To record sound with your videos.: opened another app or Android's own screen
+  - Location, Not allowed. Only to put the place in a photo, if you turn that on.: opened another app or Android's own screen
+  - Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `034.png` normal: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `035.png` normal: Settings › Make it yours › Add the Quick Settings tile (over the page)
+  - Add the Quick Settings tile: changed the page
+- `036.png` normal: Settings › Make it yours › Theme, Follow phone (over the page)
+  - Theme, Follow phone: opened a dialog
+  - App colour: did nothing on screen
+  - Accent: did nothing on screen
+- `037.png` normal: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `038.png` normal: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `039.png` normal: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `040.png` normal: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `041.png` normal: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
