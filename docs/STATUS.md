@@ -1,6 +1,6 @@
 # Plenty Camera status
 
-**Released:** 0.3.3 (beta, Kotlin). **On `rust`:** 0.21.0, VERSION_CODE 6, on Plenty Core `camera-core` (Core main 0.23.0 merged in; its note is for **0.24.0**). Part A 15 Dec, part B 15/16 Dec, Declan's own camera check 16 Dec, final laptop pass 16 Dec. Outline: inbox `4-Apps/Camera/20261215 Plenty Camera Rust outline 1.0.1.md`. Inventory: `docs/REWRITE.md`. Ready for the main session to release Core 0.24.0, then Camera 0.21.0.
+**Released:** **0.21.0 (beta), rewritten in Rust** (16 Dec 2026), on `main` and `rust`, VERSION_CODE 6 (APKs 61, 62, 63), on **Plenty Core 0.24.0** (d3430d5, Camera's pieces released). **Released with known problems at Declan's word: see "Known problems in the released 0.21.0" below.** Before it: 0.3.3 (beta), Kotlin.
 
 ## Declan's check (16 Dec, debug build, Pixel 9a at a test card)
 - Worked: photos take, save and look right; the thumbnail; Scan reads the QR code and the words live; video records and plays back.
@@ -17,6 +17,34 @@
 ## Not checked on the phone, and why
 - Everything from the final pass (no phone in this pass): the picture's shape and Full behind the controls, sound, the four video modes, Always on, slow motion, time-lapse, RAW, HEIC, App lock, Transfer, PDFs in Documents/Scans.
 - From before: the lock-screen camera, Pro with a picture, Panorama/Astro/Long/Dual with a picture, spoken framing help, the chosen-folder takeover with a granted permission, Send feedback, Bring it back from the bin.
+
+## Known problems in the released 0.21.0, and how to fix them (for the next agent)
+
+Released as a beta on 16 Dec 2026 at Declan's word ("release camera how it is... note down all of its problems, note down what your solutions are"). Fix these before anything else:
+
+1. **Live view wrong shape (all shapes, worst in Video): squashed, big black bar at the bottom.**
+   - **First, make it visible to the agent.** In the debug build set `plenty_screenshots_asked` in `camera.json` (Hide from screenshots off), put the phone on a stand facing `test-card-laptop.jpg` on the laptop, and take adb screenshots after each change. Declan only checks the end result.
+   - **Then measure, don't guess.** Log the camera's chosen preview size (CameraX `Preview` resolution and `ResolutionInfo`), the sensor orientation (90° on the Pixel 9a), the display rotation, the `PreviewView`/`SurfaceView` size, the NativeActivity window size, and the rectangle Slint leaves see-through (and its insets).
+   - **Likely causes:**
+     - width and height not swapped for a 90° sensor (that alone gives a squash);
+     - the preview's buffer size not matching the view, so it's scaled non-uniformly;
+     - the bottom bar's height or the navigation inset taken off twice (the big bottom bar);
+     - Video using a different, 16:9 resolution from Photo's 4:3, without the scale being redone.
+   - **The fix:**
+     - pick one preview resolution per shape (4:3 for photos, 16:9 for video, either for Full);
+     - set the view's transform from the measured numbers (uniform scale, centre crop for Full, fit for the boxed shapes);
+     - take the insets once.
+   - **If see-through still fights back:** the outline's fallback is the picture in its own `TextureView` box with the controls drawn around it.
+2. **No shutter feedback.** Add a short vibration on capture (`HapticFeedbackConstants.CONFIRM` or a 20 ms `VibrationEffect`), with a Settings › Buttons and gestures switch "Vibrate when taking a photo" (on by default). Also add a brief change on the shutter button (it dims, or its ring shrinks for about 150 ms). No big animation.
+3. **Flash icons:**
+   - one Core icon per choice, drawn as Core icons:
+     - bolt with an A: Auto;
+     - bolt with a small camera: On when taking a photo;
+     - plain bolt: Always on (torch);
+     - bolt with a line through it: Off.
+   - Always on currently has no icon and the button vanishes.
+4. **Not yet tried on a phone:** video sound (asks for the microphone first), the Video mode row, time-lapse, slow motion, Always on, RAW, HEIC, App lock, Transfer, scans into Documents/Scans. Check each in the next phone check.
+5. **Still held:** the palm timer (needs a hand-finder model, about a day).
 
 ## Declan's recheck on the Pixel (16 Dec, about 11:35, debug build from Build 49689025557)
 **Not ready to release.** Declan, pointing the phone at the test card:

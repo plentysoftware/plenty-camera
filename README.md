@@ -38,6 +38,8 @@ Plenty Camera is a camera that reads what your phone can do and shows only that.
 
 > **Beta.** Plenty Camera is in beta (versions 0.x; the badge above shows the newest). It works, but expect rough edges. Releases marked "(beta)" may not have been tried on every phone yet.
 
+> **Known problems in 0.21.0 (beta):** the live picture on the screen is the wrong shape (squashed, with black bars, worst in Video), there's no feedback yet when a photo is taken, and Flash's Always on has no icon. The photos and videos themselves come out right. These are being fixed in the next version; see `docs/STATUS.md`.
+
 ## What it does
 
 - **Photo, Video, Scan and Pro**: four tabs along the bottom. Photo and Video are quick to the shutter. Scan reads codes, turns pages into PDFs and reads text. Pro (on phones that allow it) puts brightness in your hands.
