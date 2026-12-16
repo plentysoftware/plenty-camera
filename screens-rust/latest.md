@@ -1,76 +1,26 @@
-# screens-rust: failure
+# screens-rust: success
 
-- commit: 44f329ae736c2d2c020c3c0e96b113f2985da0e4
+- commit: 06cdec0a41de87b77e627db03dce5920228be793
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49687645547
-- time: 2026-12-16T01:00:51Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49689025605
+- time: 2026-12-16T01:23:30Z
 
 ## Errors
 ```
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:processDebugMainManifest' (registered by plugin 'com.android.internal.application').
-> Manifest merger failed with multiple errors, see logs
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
 ```
 ## End of the log
 ```
-   Compiling plenty-ocr v0.23.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-ocr)
-    Finished `release` profile [optimized] target(s) in 4m 31s
-     Copying libraries to /home/runner/work/plenty-camera/plenty-camera/crates/app/jniLibs
-plenty-ocr models ready in android/app/src/main/assets
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-> Task :app:preBuild UP-TO-DATE
-> Task :app:preDebugBuild UP-TO-DATE
-> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateDebugResources
-> Task :app:packageDebugResources
-> Task :shell:preBuild UP-TO-DATE
-> Task :shell:preDebugBuild UP-TO-DATE
-> Task :shell:processDebugNavigationResources
-> Task :shell-camera:preBuild UP-TO-DATE
-> Task :shell-camera:preDebugBuild UP-TO-DATE
-> Task :shell-camera:processDebugNavigationResources
-> Task :app:processDebugNavigationResources
-> Task :shell:generateDebugResources
-> Task :shell:packageDebugResources
-> Task :shell-camera:generateDebugResources
-> Task :shell:javaPreCompileDebug
-> Task :app:parseDebugLocalResources
-> Task :shell-camera:packageDebugResources
-> Task :shell:parseDebugLocalResources
-> Task :shell-camera:javaPreCompileDebug
-> Task :app:javaPreCompileDebug
-> Task :app:generateDebugAssets UP-TO-DATE
-> Task :shell:generateDebugAssets UP-TO-DATE
-> Task :shell-camera:parseDebugLocalResources
-> Task :shell:generateDebugRFile
-> Task :app:generateDebugRFile
-> Task :shell:mergeDebugAssets
-> Task :shell:compileDebugKotlin NO-SOURCE
-
-> Task :shell:compileDebugJavaWithJavac
-Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-
-> Task :shell-camera:generateDebugAssets UP-TO-DATE
-> Task :shell-camera:mergeDebugAssets
-> Task :shell-camera:generateDebugRFile
-> Task :shell:bundleLibCompileToJarDebug
-> Task :app:mergeDebugAssets
-> Task :shell-camera:compileDebugKotlin NO-SOURCE
 
 > Task :shell-camera:compileDebugJavaWithJavac
 Note: /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android-camera/src/main/java/org/plentysoftware/shell/camera/PlentyCamera.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
+> Task :shell-camera:generateDebugAssets UP-TO-DATE
 > Task :shell-camera:bundleLibCompileToJarDebug
+> Task :shell-camera:mergeDebugAssets
 > Task :app:compileDebugKotlin NO-SOURCE
 > Task :app:compileDebugJavaWithJavac
+> Task :app:mergeDebugAssets
 > Task :app:compressDebugAssets
 > Task :app:generateDebugGlobalSynthetics
 > Task :app:compressDebugJavaRes NO-SOURCE
@@ -91,44 +41,84 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :shell:extractDeepLinksDebug
 > Task :app:mergeLibDexDebug
 > Task :shell-camera:extractDeepLinksDebug
+> Task :shell-camera:processDebugManifest
+> Task :shell:mapDebugSourceSetPaths
 
 > Task :shell:processDebugManifest
 /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android/src/main/AndroidManifest.xml:79:9-80:96 Warning:
 	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:79 to replace other declarations but no other declaration present
 
-> Task :shell:mapDebugSourceSetPaths
-> Task :shell-camera:processDebugManifest
-> Task :shell:compileDebugLibraryResources
 > Task :app:mergeDebugResources
-> Task :app:mergeExtDexDebug
+> Task :shell:compileDebugLibraryResources
 
-> Task :app:processDebugMainManifest FAILED
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/main/AndroidManifest.xml:41:37-70 Warning:
+> Task :app:processDebugMainManifest
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/main/AndroidManifest.xml:43:37-70 Warning:
 	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
 The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Error:
-	uses-sdk:minSdkVersion 26 cannot be smaller than version 28 declared in library [androidx.heifwriter:heifwriter:1.1.0] /home/runner/.gradle/caches/9.8.2/transforms/9b0a3e5b07ace8e4ca1a2b4da43b0b8c/transformed/heifwriter-1.1.0/AndroidManifest.xml as the library might be using APIs not available in 26
-	Suggestion: use a compatible library with a minSdk of at most 26,
-		or increase this project's minSdk version to at least 28,
-		or use tools:overrideLibrary="androidx.heifwriter" to force usage (may lead to runtime failures)
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.USE_FINGERPRINT was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.INTERNET was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.CHANGE_WIFI_MULTICAST_STATE was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
 
-See https://developer.android.com/r/studio-ui/build/manifest-merger for more information about the manifest merger.
+> Task :app:processDebugManifest
+> Task :shell-camera:mapDebugSourceSetPaths
+> Task :shell-camera:compileDebugLibraryResources
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeExtDexDebug
+> Task :app:mergeDebugJniLibFolders
+> Task :shell:mergeDebugJniLibFolders
+> Task :shell:mergeDebugNativeLibs NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectOnly
+> Task :shell-camera:mergeDebugJniLibFolders
+> Task :shell-camera:mergeDebugNativeLibs NO-SOURCE
+> Task :shell-camera:copyDebugJniLibsProjectOnly
+> Task :app:processDebugResources
+> Task :app:validateSigningDebug
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :app:mergeDebugNativeLibs
+> Task :shell:extractDebugAnnotations
+> Task :shell:extractDeepLinksForAarDebug
+> Task :shell:mergeDebugGeneratedProguardFiles
+> Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
 
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797382757496.json
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libocrs.so, libplenty_camera.so, librten.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :shell:mergeDebugJavaResource
+> Task :shell:syncDebugLibJars
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+> Task :shell-camera:stripDebugDebugSymbols NO-SOURCE
+> Task :shell-camera:extractDebugAnnotations
+> Task :shell-camera:extractDeepLinksForAarDebug
+> Task :shell-camera:mergeDebugGeneratedProguardFiles
+> Task :shell-camera:mergeDebugConsumerProguardFiles
+> Task :shell-camera:prepareDebugArtProfile
+> Task :shell-camera:checkDebugAarMetadata
+> Task :shell-camera:prepareLintJarForPublish
+> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
+> Task :shell-camera:mergeDebugJavaResource
+> Task :shell-camera:syncDebugLibJars
+> Task :shell-camera:bundleDebugAar
+> Task :shell-camera:assembleDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797383202699.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/android/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:processDebugMainManifest' (registered by plugin 'com.android.internal.application').
-> Manifest merger failed with multiple errors, see logs
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -136,6 +126,8 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 1m 15s
-50 actionable tasks: 50 executed
+BUILD SUCCESSFUL in 1m 8s
+91 actionable tasks: 91 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+41 screenshots, 0 problems: out/report.md
 ```
