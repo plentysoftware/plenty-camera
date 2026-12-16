@@ -2425,6 +2425,10 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
                 if was != now {
                     s.phone.torch(now);
                 }
+                // straight to the camera, so the next photo doesn't wait for it (0.35 s measured)
+                if !s.view.is_video() {
+                    s.phone.flash(&s.view.shell_flash());
+                }
             }
             "timer" => s.view.cycle_timer(s.palm_model()),
             "more" => {
