@@ -5,7 +5,8 @@ name: Screens
 # camera, so the viewfinder shows its "can't open" state; the live picture is checked on a real phone. The app is
 # built once for the emulator (x86_64), with the text reader's models, then checked on each screen. Screenshots and a report go to the
 # ci-results branch: "screens" and "screens-<variant>" for main, "screens-<branch>" and "screens-<branch>-<variant>"
-# for a work branch (rust).
+# for a work branch (rust). Before the first start, tools/screens_seed.sh has the made-up person allow screenshots
+# (a new install hides itself from them until asked), so the pictures show the app; a broken seed fails the check.
 on:
   workflow_dispatch:
   push:
@@ -103,6 +104,7 @@ jobs:
           emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
             adb install -r screens.apk
+            bash -c 'set -o pipefail; bash tools/screens_seed.sh org.plentysoftware.camera.debug 2>&1 | tee -a build.log'
             bash -c 'set -o pipefail; PLENTY_SCREEN_VARIANTS=${{ matrix.variant }} python3 plenty-core/tools/screens.py org.plentysoftware.camera.debug out 2>&1 | tee -a build.log'
       - name: Save the screenshots and report
         if: always()
