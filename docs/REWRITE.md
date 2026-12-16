@@ -9,6 +9,12 @@ and nobody could be there to hold the phone at a test card, so those were not ru
 the phone could check without a picture of the room was checked: the takeover, every screen and Settings page, Back,
 reading codes and words from chosen pictures. Items that need the camera have no **P**.
 
+**16 Dec, Declan on the Pixel 9a at a test card (debug build):** photos take, save and look right; the thumbnail
+works; Scan reads the QR code and the words live; video records and plays back. He found the live picture squashed
+with black bars (fixed: it now keeps the camera's shape and fills the screen behind the controls) and videos with no
+sound (fixed: the microphone is asked for before filming with sound, and a video filmed without sound says so). The
+final laptop pass (16 Dec) built everything that was held except the palm timer. Its new pieces have no **P** yet.
+
 ## Data (handover §9)
 
 - [x] `Prefs.xml` (65 settings, every Camera key) taken over once, the old file only read — E L P
@@ -26,12 +32,12 @@ reading codes and words from chosen pictures. Items that need the camera have no
 - [x] Quick settings (switches, Volume buttons choice, All settings; Back closes it) — S P
 - [x] Scan: modes, From a photo, the code card (link: Open, Copy, Share), Words read card — S P
 - [x] Pro (Brightness, ISO, Shutter, Focus, White balance rows) — S P (no live picture)
-- [ ] Live picture under the screen, tap to focus, zoom, lens buttons — S
-- [ ] Photo saved into DCIM/Camera with Light, shutter time — E L S
-- [ ] Video with pause and carry on — S
+- [ ] Live picture under the screen (its shape fixed 16 Dec, not yet seen), tap to focus, zoom, lens buttons — S
+- [x] Photo saved into DCIM/Camera with Light — E L S P (Declan, 16 Dec; shutter time against 0.3.3 not timed)
+- [ ] Video with pause and carry on — S P (records and plays back, Declan 16 Dec; sound fixed after)
 - [ ] Panorama, Astro, Long exposure, Dual exposure — E L S
-- [ ] Slow motion, Time-lapse (held, hidden until they record) — E
-- [ ] Just taken (and its locked form) — S
+- [ ] The Video strip: Video · Video with no sound · Time-lapse · Slow motion (Declan, 16 Dec), the last remembered; Slow motion only where the phone films fast — E L S
+- [ ] Just taken (and its locked form) — S (the thumbnail works, Declan 16 Dec)
 - [ ] The lock-screen camera — S
 - [ ] Answering another app (photo and video requests) — S
 - [x] First open and the Recycle bin (two taken-over photos) — S P
@@ -40,16 +46,16 @@ reading codes and words from chosen pictures. Items that need the camera have no
 
 ## Features (handover §10)
 
-- [ ] Quick to the shutter: zoom, tap to focus, timer, grid, level, flash, shape; volume keys, Bluetooth button, headset button — E L S
+- [ ] Quick to the shutter: zoom, tap to focus, timer, grid, level, flash (Auto, On, Off and Always on, the torch, new 16 Dec), shape; volume keys, Bluetooth button, headset button — E L S
 - [ ] Reads the phone: real lenses only, hold and slide to zoom, sizes and modes found on the phone, hidden not greyed — E L S
 - [ ] Picture processing None, Light, Medium; Never make me wait; Keep the original too; never lose a picture — E L
 - [ ] Bursts with the sharpest as the cover; burst merge in Medium — E L
-- [ ] Formats: JPEG, Ultra HDR (HEIC and RAW held: HEIC saves JPEG) — E
+- [ ] Formats: JPEG, Ultra HDR, HEIC (the shell's HeifWriter, as 0.3.3), RAW beside the JPEG (CameraX RAW+JPEG) — E S
 - [ ] H.264 and HDR video — E
 - [x] Scan: a QR code read from a chosen picture, the right next step (link card, Open, Copy, Share, safe link opened straight away when that switch is on) — E L S P
 - [x] Scan: text read from a chosen picture ("Words read": Copy, Share) — E L S P
-- [ ] Scan: live codes, Wi-Fi, contact, event, place, email, phone, message, member card to Wallet — E L
-- [ ] Scan: pages straightened and cleaned into a PDF (share sheet for now; Documents/Scans held) — E L S
+- [ ] Scan: live codes (QR read live, Declan 16 Dec), Wi-Fi, contact, event, place, email, phone, message, member card to Wallet — E L P
+- [ ] Scan: pages straightened and cleaned into a PDF in Documents/Scans (the share sheet only if the phone won't take it there) — E L S
 - [ ] Lock-screen camera with only that visit's photos — E L S
 - [ ] Default camera; answers other apps' photo and video requests — S
 - [ ] Private: location off by default and removed when sharing; nothing downloaded; no internet permission — E L
@@ -58,6 +64,6 @@ reading codes and words from chosen pictures. Items that need the camera have no
 - [ ] Microphone choice: phone, USB, Bluetooth; pause and carry on while filming — E L S
 - [ ] Quick Settings tile; Record video and Scan shortcuts — S
 - [x] The shared parts: Your data, Recycle bin, Permissions, Make it yours, Accessibility, Language and region, Format, Privacy and security, Help (opens the help page), Send feedback (not opened), About — S P
-- [ ] App lock and Transfer between devices wired (the pages show; the lock does nothing yet) — held
-- [ ] **New rows:** Also save RAW (held) · Use the phone's own Portrait and Night · Slow motion speed (held) · Time-lapse speed (held) · Microphone — S
+- [ ] App lock (as Calculator's: PIN, pattern, fingerprint; not over the lock-screen camera) and Transfer between devices (Camera's settings to a file or the share sheet, in from a file; no Wi-Fi) — L S
+- [ ] **New rows:** Also save RAW · Use the phone's own Portrait and Night · Slow motion speed · Time-lapse speed · Microphone — S
 - [ ] **New features:** Spoken framing help · Dual exposure · Palm timer (held)

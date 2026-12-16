@@ -86,6 +86,11 @@
     "cam_nt_zoom_shown": "%1$s×",
     "cam_nt_more": "Quick settings",
     "cam_nt_lens_label": "Zoom to %1$s",
-    "cam_nt_choose_folder": "Choose a folder"
+    "cam_nt_choose_folder": "Choose a folder",
+    "cam_nt_mode_mute": "Video with no sound",
+    "cam_nt_flash_torch": "Always on",
+    "cam_nt_no_sound": "Filming without sound: the microphone isn't allowed. You can allow it in Settings › Permissions.",
+    "cam_nt_sound_failed": "The microphone stopped working, so this video has no sound.",
+    "cam_nt_mic_ask": "Allow the microphone to film with sound, then tap Record again. Video with no sound films without asking."
   }
 }

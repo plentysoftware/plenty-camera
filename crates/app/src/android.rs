@@ -118,6 +118,12 @@ impl Phone for Android {
     fn folder_ok(&self, tree: &str) -> bool {
         cam::folder_ok(self.0, tree)
     }
+    fn heic(&self, from: &str, to: &str, quality: i32) -> bool {
+        cam::heic(self.0, from, to, quality)
+    }
+    fn save_to(&self, path: &str, name: &str, mime: &str, folder: &str) -> Option<String> {
+        plenty_shell::media::save(self.0, path, name, mime, folder, false).ok()
+    }
     fn copy_out(&self, uri: &str, path: &str) -> Option<u64> {
         cam::copy_out(self.0, uri, path)
     }
@@ -197,6 +203,17 @@ impl Phone for Android {
         let d = plenty_shell::files::asset(self.0, plenty_ocr::DETECTION.name, MAX_ASSET).ok()?;
         let r = plenty_shell::files::asset(self.0, plenty_ocr::RECOGNITION.name, MAX_ASSET).ok()?;
         Some((d, r))
+    }
+    fn ask_fingerprint(&self, then: Box<dyn FnOnce(i32) + Send>) {
+        let title = plenty_ui::words::word("plenty_core_lock_fingerprint").to_string();
+        let cancel = plenty_ui::words::word("cancel").to_string();
+        let _ = plenty_shell::biometric::ask(self.0, &title, &cancel, move |a| {
+            then(match a {
+                plenty_shell::biometric::Answer::Yes => 1,
+                plenty_shell::biometric::Answer::No => 0,
+                plenty_shell::biometric::Answer::NotHere => -1,
+            });
+        });
     }
 }
 

@@ -226,6 +226,31 @@ impl View {
             pending: 0,
             torch: false,
         }
+        .with_torch()
+    }
+
+    /// Photo's "always on" flash carries into Video: its torch starts on.
+    fn with_torch(mut self) -> View {
+        self.torch = self.is_video() && self.quick.flash == "torch";
+        self
+    }
+
+    /// Goes to a tab: Video's torch starts as Photo's flash says (on for "always on"), Scan's starts off.
+    pub fn set_tab(&mut self, tab: &str) {
+        self.tab = tab.to_string();
+        self.torch = self.is_video() && self.quick.flash == "torch";
+    }
+
+    /// The flash the shell opens the camera with: Photo's choice (`auto`, `on`, `off`, `torch`; the front camera's
+    /// screen flash is Camera's own, so `off` to the shell), and for Video and Scan their torch (`torch` or `off`).
+    pub fn shell_flash(&self) -> String {
+        if self.is_video() || self.tab == "scan" {
+            return if self.torch { "torch" } else { "off" }.into();
+        }
+        if self.front {
+            return "off".into();
+        }
+        self.quick.flash.clone()
     }
 
     /// Kept for next time: the tab and modes (when remembered) and the quick settings.
@@ -294,6 +319,7 @@ impl View {
             "long" => "cam_mode_long",
             "dual" => "cam_nt_mode_dual",
             "slow" => "cam_mode_slow",
+            "mute" => "cam_nt_mode_mute",
             "lapse" => "cam_mode_lapse",
             "video" => "cam_tab_video",
             "auto" => "cam_scan_auto",
@@ -330,17 +356,22 @@ impl View {
                 } else {
                     "off"
                 }
+            } else if self.front && self.quick.flash == "torch" {
+                // no torch on the front camera: its screen flash is off then
+                "off"
             } else {
                 self.quick.flash.as_str()
             };
             let icon = match f {
                 "on" => "cam_flash_on",
                 "off" => "cam_flash_off",
+                "torch" => "cam_torch",
                 _ => "cam_flash_auto",
             };
             let word = w(match f {
                 "on" => "cam_on",
                 "off" => "cam_off",
+                "torch" => "cam_nt_flash_torch",
                 _ => "cam_auto",
             });
             v.push(BarIcon {
@@ -477,13 +508,20 @@ impl View {
         self.quick.timer = cs::next_timer(&self.quick.timer, palm_model && self.front).into();
     }
 
-    /// The Flash button tapped (Video: the torch).
-    pub fn cycle_flash(&mut self) {
+    /// The Flash button tapped (Video: the torch). `torch`: the phone has a flash for "always on" (never on the
+    /// front camera).
+    pub fn cycle_flash(&mut self, torch: bool) {
         if self.is_video() {
             self.torch = !self.torch;
         } else {
-            self.quick.flash = cs::next_flash(&self.quick.flash, false).into();
+            self.quick.flash =
+                cs::next_flash(&self.quick.flash, false, torch && !self.front).into();
         }
+    }
+
+    /// Filming with sound now (Video and Pro's video; not Video with no sound, Time-lapse or Slow motion).
+    pub fn films_sound(&self) -> bool {
+        (self.tab == "video" && self.video_mode == "video") || (self.tab == "pro" && self.pro_video)
     }
 
     /// The badge's words ("2 photos still being finished"), or None.
@@ -782,8 +820,28 @@ mod tests {
         assert_eq!(v.quick.timer, "10");
         v.cycle_timer(false);
         assert_eq!(v.quick.timer, "off");
-        v.cycle_flash();
+        v.cycle_flash(true);
         assert_eq!(v.quick.flash, "on");
+        v.cycle_flash(true);
+        v.cycle_flash(true);
+        assert_eq!(v.quick.flash, "torch");
+        assert_eq!(v.bar_icons(&caps())[0].icon, "cam_torch");
+        assert_eq!(v.shell_flash(), "torch");
+        // always on carries into Video as its torch, and back out
+        v.set_tab("video");
+        assert!(v.torch);
+        assert_eq!(v.shell_flash(), "torch");
+        v.cycle_flash(true);
+        assert_eq!(v.shell_flash(), "off");
+        v.set_tab("scan");
+        assert!(!v.torch);
+        v.set_tab("photo");
+        v.cycle_flash(true);
+        assert_eq!(v.quick.flash, "auto");
+        v.cycle_flash(false);
+        v.cycle_flash(false);
+        v.cycle_flash(false);
+        assert_eq!(v.quick.flash, "auto");
         v.pending = 2;
         assert_eq!(v.badge().unwrap(), "2 photos still being finished");
     }

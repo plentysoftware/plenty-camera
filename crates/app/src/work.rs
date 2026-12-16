@@ -69,6 +69,15 @@ pub enum Job {
         /// Keep both pictures too.
         keep: bool,
     },
+    /// A file saved exactly as the camera made it, then taken out of the cache (RAW's DNG beside a photo).
+    File {
+        /// The camera's file.
+        path: PathBuf,
+        /// Its name.
+        name: String,
+        /// Its type.
+        mime: String,
+    },
     /// A panorama.
     Pano {
         /// The pictures, left to right.
@@ -163,18 +172,46 @@ fn save_bytes(phone: &dyn Phone, bytes: &[u8], name: &str, tree: &str) -> Option
     let dir = phone.cache()?;
     let tmp = dir.join(format!("save-{}", phone.now_ms()));
     std::fs::write(&tmp, bytes).ok()?;
-    let mime = names::mime_for(name.rsplit('.').next().unwrap_or("jpg"));
-    let uri = phone.save(&tmp.to_string_lossy(), name, mime, tree);
+    let done = save_file(phone, &tmp, name, tree);
     let _ = std::fs::remove_file(&tmp);
-    uri.map(|u| Done::Saved(u, name.to_string(), mime.to_string(), size_of(bytes)))
+    done
+}
+
+/// HEIC chosen: the finished JPEG is made into a HEIC by the shell (as 0.3.3 did). The JPEG's name back if it
+/// couldn't be, so the picture is never lost and never mislabelled.
+fn as_heic(phone: &dyn Phone, path: &Path, name: &str) -> Option<(PathBuf, String)> {
+    let heic = name.to_ascii_lowercase().ends_with(".heic");
+    if !heic {
+        return None;
+    }
+    let out = path.with_extension("heic");
+    if phone.heic(&path.to_string_lossy(), &out.to_string_lossy(), 90) {
+        Some((out, name.to_string()))
+    } else {
+        let _ = std::fs::remove_file(&out);
+        let stem = name.rsplit_once('.').map_or(name, |(s, _)| s);
+        Some((path.to_path_buf(), format!("{stem}.jpg")))
+    }
 }
 
 fn save_file(phone: &dyn Phone, path: &Path, name: &str, tree: &str) -> Option<Done> {
     let bytes = std::fs::read(path).ok()?;
+    let size = size_of(&bytes);
+    let (path, name, made) = match as_heic(phone, path, name) {
+        Some((p, n)) => {
+            let made = p != path;
+            (p, n, made)
+        }
+        None => (path.to_path_buf(), name.to_string(), false),
+    };
     let mime = names::mime_for(name.rsplit('.').next().unwrap_or("jpg"));
-    phone
-        .save(&path.to_string_lossy(), name, mime, tree)
-        .map(|u| Done::Saved(u, name.to_string(), mime.to_string(), size_of(&bytes)))
+    let saved = phone
+        .save(&path.to_string_lossy(), &name, mime, tree)
+        .map(|u| Done::Saved(u, name.clone(), mime.to_string(), size));
+    if made {
+        let _ = std::fs::remove_file(&path);
+    }
+    saved
 }
 
 /// Light on a JPEG: the tidied JPEG with the camera's details, or None to keep it as it is.
@@ -231,6 +268,13 @@ fn decode_all(paths: &[PathBuf]) -> Vec<Rgb> {
 /// Does one job.
 pub fn run(phone: &dyn Phone, job: &Job, tree: &str) -> Vec<Done> {
     let out = match job {
+        Job::File { path, name, mime } => {
+            let saved = phone.save(&path.to_string_lossy(), name, mime, tree);
+            let _ = std::fs::remove_file(path);
+            vec![saved.map_or(Done::Failed, |u| {
+                Done::Saved(u, name.clone(), mime.clone(), (0, 0))
+            })]
+        }
         Job::Photo {
             path,
             name,
@@ -442,7 +486,7 @@ pub fn run(phone: &dyn Phone, job: &Job, tree: &str) -> Vec<Done> {
     };
     // the camera's files in the cache are let go
     let paths: Vec<&PathBuf> = match job {
-        Job::Photo { path, .. } => vec![path],
+        Job::Photo { path, .. } | Job::File { path, .. } => vec![path],
         Job::Burst { paths, .. } | Job::Stack { paths, .. } | Job::Pano { paths, .. } => {
             paths.iter().collect()
         }

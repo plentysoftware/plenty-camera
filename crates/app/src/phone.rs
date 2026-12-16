@@ -85,6 +85,10 @@ pub trait Phone: Send + Sync {
     fn save(&self, path: &str, name: &str, mime: &str, tree: &str) -> Option<String>;
     /// Whether a chosen folder is still ours.
     fn folder_ok(&self, tree: &str) -> bool;
+    /// Makes a HEIC from a JPEG (Android 9 and later): false if it couldn't.
+    fn heic(&self, from: &str, to: &str, quality: i32) -> bool;
+    /// Saves a copy of a file into a shared folder such as `Documents/Scans`: where it went.
+    fn save_to(&self, path: &str, name: &str, mime: &str, folder: &str) -> Option<String>;
     /// Copies a saved picture's bytes into `path`.
     fn copy_out(&self, uri: &str, path: &str) -> Option<u64>;
     /// Takes a saved picture out of the camera folder.
@@ -128,6 +132,8 @@ pub trait Phone: Send + Sync {
     fn open_system(&self, page: &str);
     /// The text reader's two models, from the APK's assets.
     fn ocr_models(&self) -> Option<(Vec<u8>, Vec<u8>)>;
+    /// Android's fingerprint prompt (App lock): 1 yes, 0 no, -1 none on this phone.
+    fn ask_fingerprint(&self, then: Box<dyn FnOnce(i32) + Send>);
 }
 
 /// The stand-in on the computer: no camera, nothing saved.
@@ -209,6 +215,12 @@ impl Phone for Desk {
     fn folder_ok(&self, _tree: &str) -> bool {
         false
     }
+    fn heic(&self, _from: &str, _to: &str, _quality: i32) -> bool {
+        false
+    }
+    fn save_to(&self, _path: &str, _name: &str, _mime: &str, _folder: &str) -> Option<String> {
+        None
+    }
     fn copy_out(&self, _uri: &str, _path: &str) -> Option<u64> {
         None
     }
@@ -251,5 +263,8 @@ impl Phone for Desk {
     fn open_system(&self, _page: &str) {}
     fn ocr_models(&self) -> Option<(Vec<u8>, Vec<u8>)> {
         None
+    }
+    fn ask_fingerprint(&self, then: Box<dyn FnOnce(i32) + Send>) {
+        then(-1);
     }
 }
