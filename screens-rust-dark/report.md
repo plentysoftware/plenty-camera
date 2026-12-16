@@ -1,0 +1,100 @@
+# Screens check: org.plentysoftware.camera.debug
+
+## Problems
+
+None.
+
+## dark
+
+- `001.png` dark: first open 1
+- `002.png` dark: main screen
+- `003.png` dark: Settings
+- `004.png` dark: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `005.png` dark: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: opened another app or Android's own screen
+  - From a file: opened another app or Android's own screen
+- `006.png` dark: Settings › Your data › What's stored (over the page)
+  - What's stored: changed the page
+- `007.png` dark: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `008.png` dark: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `009.png` dark: Settings › Photos
+  - Photos: opened Photos
+- `010.png` dark: Settings › Photos › Format, JPEG (over the page)
+  - Format, JPEG: opened a dialog
+- `011.png` dark: Settings › Photos › Quality, Better (over the page)
+  - Quality, Better: opened a dialog
+- `012.png` dark: Settings › Photos › Why are some options missing? (over the page)
+  - Why are some options missing?: changed the page
+- `013.png` dark: Settings › Picture processing
+  - Picture processing: opened Picture processing
+- `014.png` dark: Settings › Picture processing › Processing level, Medium (over the page)
+  - Processing level, Medium: opened a dialog
+- `015.png` dark: Settings › Picture processing › Never make me wait (switched)
+  - Never make me wait: switched on, then back
+- `016.png` dark: Settings › Picture processing › Keep the original too (switched)
+  - Keep the original too: switched on, then back
+- `017.png` dark: Settings › Models
+  - Models: opened Models
+- `018.png` dark: Settings › Videos
+  - Videos: opened Videos
+- `019.png` dark: Settings › Videos › Frames per second, 30 (over the page)
+  - Frames per second, 30: opened a dialog
+- `020.png` dark: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
+  - Time-lapse speed, ×10. What Auto means on the Time-lapse chip: opened a dialog
+- `021.png` dark: Settings › Videos › Microphone, The phone (over the page)
+  - Microphone, The phone: opened a dialog
+- `022.png` dark: Settings › Scanning
+  - Scanning: opened Scanning
+- `023.png` dark: Settings › Scanning › Start Scan in, Auto (over the page)
+  - Start Scan in, Auto: opened a dialog
+- `024.png` dark: Settings › Scanning › Open safe links straight away (switched)
+  - Open safe links straight away: switched on, then back
+- `025.png` dark: Settings › Buttons and gestures
+  - Buttons and gestures: opened Buttons and gestures
+- `026.png` dark: Settings › Buttons and gestures › Volume buttons, Shutter (over the page)
+  - Volume buttons, Shutter: opened a dialog
+- `027.png` dark: Settings › Buttons and gestures › Bluetooth shutter buttons (switched)
+  - Bluetooth shutter buttons: switched on, then back
+- `028.png` dark: Settings › Buttons and gestures › Hold the shutter for a burst (switched)
+  - Hold the shutter for a burst: switched on, then back
+- `029.png` dark: Settings › When Camera opens
+  - When Camera opens: opened When Camera opens
+- `030.png` dark: Settings › When Camera opens › Remember quick settings (switched)
+  - Remember quick settings: switched on, then back
+- `031.png` dark: Settings › When Camera opens › Remember the last tab (switched)
+  - Remember the last tab: switched on, then back
+- `032.png` dark: Settings › Where photos are saved
+  - Where photos are saved: opened Where photos are saved
+  - Folder, DCIM/Camera: opened another app or Android's own screen
+- `033.png` dark: Settings › Permissions
+  - Permissions: opened Permissions
+  - Camera, Not allowed. To show you the picture and take photos and video.: opened another app or Android's own screen
+  - Microphone, Not allowed. To record sound with your videos.: opened another app or Android's own screen
+  - Location, Not allowed. Only to put the place in a photo, if you turn that on.: opened another app or Android's own screen
+  - Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `034.png` dark: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `035.png` dark: Settings › Make it yours › Add the Quick Settings tile (over the page)
+  - Add the Quick Settings tile: changed the page
+- `036.png` dark: Settings › Make it yours › Theme, Follow phone (over the page)
+  - Theme, Follow phone: opened a dialog
+  - App colour: did nothing on screen
+  - Accent: did nothing on screen
+- `037.png` dark: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `038.png` dark: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `039.png` dark: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `040.png` dark: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `041.png` dark: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
