@@ -2,7 +2,7 @@
 
 **Released:** **0.21.0 (beta), rewritten in Rust** (16 Dec 2026, `v0.21.0` at 409ac3c, VERSION_CODE 6), on Plenty Core 0.24.0, released with known problems at Declan's word. Before it: 0.3.3 (beta), Kotlin.
 
-**Ready to release: 0.21.1** (VERSION_CODE 7; APKs 71, 72, 73) on branch `rust`, on Plenty Core branch `camera2-core` (Core main 0.26.0 merged in; no version bump). **For the main session:** release Core's `camera2-core` as the next Core version, point the `plenty-core` submodule at that release, then push `rust` to `main` by sha. Build green at 45458b9 (run 49756682334, everything in it); Core's Check green at 5f3ef88.
+**Ready to release: 0.21.1** (VERSION_CODE 7; APKs 71, 72, 73) on branch `rust`, on Plenty Core branch `camera2-core` (Core main 0.26.0 merged in; no version bump). **For the main session:** release Core's `camera2-core` as the next Core version, point the `plenty-core` submodule at that release, then push `rust` to `main` by sha. Build green at 58d5a72 (run 49768489741, everything in it); Core branch at af6eb02 (its Check is queued on GitHub; the app's Build compiled and tested it).
 
 ## Fixed in 0.21.1
 - **The live picture's shape (all shapes, worst in Video).** Cause, measured: CameraX's PreviewView lays its SurfaceView out at the camera's buffer size (1600 x 1200 for photos, 1920 x 1080 for video, sideways) and corrects it with setScaleX/Y; a NativeActivity window draws no views, so that scale never reached the screen and the picture sat squashed in a landscape box at the top, with black below. Now the shell feeds its own SurfaceView whose size is the picture's shape, and logs every size (`adb logcat -s PlentyCamLayout plenty`).
@@ -11,15 +11,15 @@
 - **The saved photo matches the box again** (as 0.3.3): in 16:9 and 1:1 the photo is cut from the middle of the camera's 4:3 picture; Full and 4:3 keep it whole. HEIC gets the same cut (it's made from the cut JPEG); the details give the new size and drop the old whole-picture preview. RAW (DNG) stays whole, as camera RAW always is. Ultra HDR, bursts, Dual, Panorama, Astro and Long keep the whole picture.
 
 ## Speed and smoothness pass (16 Dec evening, after Declan's "a little bit laggy")
-Measured on the Pixel 9a indoors in the evening (dim), as text only: `am start -W`, SurfaceFlinger's frame times and TimeStats (the app draws with Slint, so gfxinfo sees nothing), CameraX's and the app's own log times (`PlentyCamTime`), accessibility events for the thumbnail. Flash Off for the shutter numbers. Before = 45458b9, after = this branch.
+Measured on the Pixel 9a indoors in the evening (dim), as text only: `am start -W`, SurfaceFlinger's frame times and TimeStats (the app draws with Slint, so gfxinfo sees nothing), CameraX's and the app's own log times (`PlentyCamTime`), accessibility events for the thumbnail. Flash Off for the shutter numbers. Before = 45458b9, after = 58d5a72 (Build 49768489741).
 
 | | Before | After |
 |---|---|---|
 | Cold start: first window frame / first preview frame | 0.28–0.30 s / 0.71–0.74 s | 0.28–0.30 s / 0.70–0.74 s |
 | Warm start | 32–40 ms | 29–46 ms |
-| Shutter → photo taken | 0.44–0.45 s | 0.11–0.13 s |
-| Shutter → thumbnail shown | 1.28–1.52 s | 0.46–0.50 s |
-| Shutter → saved | 0.94–1.07 s | 0.71–0.74 s |
+| Shutter → photo taken | 0.44–0.45 s | 0.10–0.15 s (also the first after changing Flash) |
+| Shutter → thumbnail shown | 1.28–1.52 s | 0.46–0.64 s |
+| Shutter → saved | 0.94–1.07 s | 0.71–0.79 s |
 | Tab change → new picture | 0.38–0.56 s, screen black meanwhile | 0.43–0.49 s, last picture held |
 | Preview, Photo and Scan (dim room) | 16.5–17 a second | 25 a second |
 | Preview, Video | 30 a second | 30 a second |
