@@ -2,7 +2,7 @@
 
 # Plenty Camera: design handover for the Rust rewrite
 
-**For:** Claude Code, building Plenty Camera again in Rust on Plenty Core. **From:** the Plenty Camera design chat, 14 December 2026. It read the repo (`main` at 0.3.3, `a05954a`, and the screenshots on `ci-results` in `screens/`), the Standard 2.4.0, the app layout sheet 1.0.0, the new-app starter 2.4.0, the Plenty Calculator design handover 1.0.0, Plenty Core's look changes 1.2.0 (`plenty-core/docs/UI-CHANGES.md`), the app's card and its logo. **Replaces:** `20261212 Plenty Camera rewrite handover 1.2.0.md`. Move that one to `9-Old/`.
+**For:** the build session, building Plenty Camera again in Rust on Plenty Core. **From:** the Plenty Camera design chat, 14 December 2026. It read the repo (`main` at 0.3.3, `a05954a`, and the screenshots on `ci-results` in `screens/`), the Standard 2.4.0, the app layout sheet 1.0.0, the new-app starter 2.4.0, the Plenty Calculator design handover 1.0.0, Plenty Core's look changes 1.2.0 (`plenty-core/docs/UI-CHANGES.md`), the app's card and its logo. **Replaces:** `20261212 Plenty Camera rewrite handover 1.2.0.md`. Move that one to `9-Old/`.
 
 ## Contents
 
@@ -27,7 +27,7 @@
 
 ## 1. Read this first
 
-- **Rules that never bend:** no Claude credit anywhere (no `Co-Authored-By`, no `Claude-Session`, nothing in commits, PRs, notes, files or comments). Commits are made as `Declan Plenty <support@plentysoftware.org>`. Hold new ideas and bugs in `docs/STATUS.md` under Held until Declan says "go". Plain Australian English, "people" never "users". Every document for Declan is named `YYYYMMDD Title X.Y.Z`, with the same as its first line. Commands are exact copy-paste with real values.
+- **Rules that never bend:** Commits are made as `Declan Plenty <support@plentysoftware.org>`. Hold new ideas and bugs in `docs/STATUS.md` under Held until Declan says "go". Plain Australian English, "people" never "users". Every document for Declan is named `YYYYMMDD Title X.Y.Z`, with the same as its first line. Commands are exact copy-paste with real values.
 - **Outline first** (Standard §17 rule 7): what you'll build, in what order, the crates, how long. Wait for Declan's go. This handover is what the outline is built from.
 - **Our own code.** Today's Kotlin is a guide to what the app does. Don't copy it, or any other project's code. Setting keys, file names and the bin's kind must stay exactly as they are (§9).
 - **Android first.** No iPhone work, designs or documents.
@@ -460,7 +460,7 @@ Copy this into `docs/REWRITE.md` and tick each one off against the new app.
 **Declan puts these in the inbox:**
 - This handover → `/srv/plenty-inbox/4-Apps/Camera/Handovers/`
 - The pictures below → `/srv/plenty-inbox/4-Apps/Camera/Designs/`
-- `20261212 Plenty Camera rewrite handover 1.2.0.md` → `/srv/plenty-inbox/9-Old/` (Claude Code does this, updates the card and adds a line to `Inbox-log.md`)
+- `20261212 Plenty Camera rewrite handover 1.2.0.md` → `/srv/plenty-inbox/9-Old/` (the build session does this, updates the card and adds a line to `Inbox-log.md`)
 
 **The pictures** (390 px wide at 2×, true black theme):
 
@@ -480,4 +480,4 @@ Copy this into `docs/REWRITE.md` and tick each one off against the new app.
 | `20261214 Plenty Camera Settings Photos.png` | A sub-page, with Also save RAW and Spoken framing help (§7.2) |
 | `20261214 Plenty Camera Settings Picture processing.png` | Processing level and the phone maker's modes (§7.3) |
 
-The live design canvas these came from is Declan's, in Claude ("Plenty Camera design").
+The live design canvas these came from is Declan's ("Plenty Camera design").
