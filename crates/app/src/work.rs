@@ -104,6 +104,39 @@ pub enum Done {
     Failed,
     /// Pictures still being finished.
     Pending(usize),
+    /// The thumbnail for the newest picture (RGBA, width, height), made off the screen's thread; None for one that
+    /// has none (a video).
+    Thumb(Option<(u32, u32, Vec<u8>)>),
+}
+
+/// A small upright copy of a picture for the thumbnail, cut to the shape like the photo: (width, height, RGBA).
+pub fn thumb_of(bytes: &[u8], shape: &str) -> Option<(u32, u32, Vec<u8>)> {
+    let read = plenty_ui::picture::Read {
+        max_side: 160,
+        upright: true,
+    };
+    let pic = plenty_ui::picture::decode(bytes, &read).ok()?;
+    let rgba = pic.to_rgba();
+    let (w, h) = (pic.width, pic.height);
+    let Some((x0, y0, cw, ch)) = pictures::shape_crop(w, h, shape) else {
+        return Some((w, h, rgba));
+    };
+    let mut out = Vec::with_capacity((cw * ch * 4) as usize);
+    for y in y0..y0 + ch {
+        let from = ((y * w + x0) * 4) as usize;
+        out.extend_from_slice(rgba.get(from..from + (cw * 4) as usize)?);
+    }
+    Some((cw, ch, out))
+}
+
+/// The thumbnail of something already saved (read back from where it went).
+fn thumb_of_saved(phone: &dyn Phone, uri: &str) -> Option<(u32, u32, Vec<u8>)> {
+    let tmp = phone.cache()?.join(format!("thumb-{}", phone.now_ms()));
+    let tmp_s = tmp.to_string_lossy().to_string();
+    phone.copy_out(uri, &tmp_s)?;
+    let bytes = std::fs::read(&tmp).ok();
+    let _ = std::fs::remove_file(&tmp);
+    thumb_of(&bytes?, "full")
 }
 
 /// The worker: one thread, one job at a time.
@@ -125,7 +158,34 @@ impl Worker {
         std::thread::spawn(move || {
             while let Ok(job) = recv.recv() {
                 let folder = tree.lock().map(|t| t.clone()).unwrap_or_default();
-                let out = run(phone.as_ref(), &job, &folder);
+                // a photo's thumbnail shows as soon as it's read, made beside the photo's own work (measured: it
+                // waited for the save, then took the screen's thread 0.4 s to read the saved photo back)
+                let early = if let Job::Photo { path, shape, .. } = &job {
+                    let (path, shape, d2) = (path.clone(), shape.clone(), d.clone());
+                    Some(std::thread::spawn(move || {
+                        let t = std::fs::read(&path).ok().and_then(|b| thumb_of(&b, &shape));
+                        if let Ok(mut q) = d2.lock() {
+                            q.push(Done::Thumb(t));
+                        }
+                    }))
+                } else {
+                    None
+                };
+                let mut out = run(phone.as_ref(), &job, &folder);
+                match early {
+                    Some(h) => {
+                        let _ = h.join();
+                    }
+                    None => {
+                        let last = out.iter().rev().find_map(|o| match o {
+                            Done::Saved(uri, ..) => Some(uri.clone()),
+                            _ => None,
+                        });
+                        if let Some(uri) = last {
+                            out.push(Done::Thumb(thumb_of_saved(phone.as_ref(), &uri)));
+                        }
+                    }
+                }
                 if let Ok(mut q) = d.lock() {
                     q.extend(out);
                     let left = wt.lock().map(|mut n| {
