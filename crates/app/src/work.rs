@@ -379,6 +379,8 @@ pub fn run(phone: &dyn Phone, job: &Job, tree: &str) -> Vec<Done> {
                     *quality,
                     false,
                     false,
+                    // a burst keeps the whole picture (decision 16 Dec)
+                    "full",
                     tree,
                 ));
             }
