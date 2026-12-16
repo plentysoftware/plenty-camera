@@ -22,6 +22,13 @@
 **Not ready to release.** Declan, pointing the phone at the test card:
 - **Live view still wrong in every shape.** Full: the picture still looks squashed, with an even bigger black bar at the bottom ("massive"). 1:1: a smaller black bar, but it looks wrong. 16:9: looks bad. **Video's live view is worse.** Saved photos look right.
 - **No feedback when a photo is taken.** Wanted: a short vibration (with a Settings switch to turn it off) and a visible change on the shutter button (not a big animation).
+- **Flash icons (Declan):** Always on currently has no icon, so the button disappears. Wanted, one icon for each choice:
+  - a lightning bolt with an A for **Auto**;
+  - a lightning bolt with a small camera for **On when taking a photo**;
+  - a plain lightning bolt for **Always on** (like a torch);
+  - a lightning bolt with a line through it for **Off**.
+
+  Draw them as Core icons (Android's fonts lack such symbols), and never let the button go blank.
 - Scan works.
 - Not reached in this check: video sound, the Video mode row, time-lapse, slow motion, Always on flash.
 - Test photos deleted (only the debug app's own, found by owner package); debug app uninstalled.
