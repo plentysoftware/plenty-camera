@@ -1,6 +1,6 @@
 # Plenty Camera status
 
-**Released:** 0.3.3 (beta, Kotlin). **On `rust`:** 0.21.0, VERSION_CODE 6, on Plenty Core `camera-core` (Core 0.22.0 merged in; its note is for **0.23.0**). Part A 15 Dec, part B 15/16 Dec, Declan's own camera check 16 Dec, final laptop pass 16 Dec. Outline: inbox `4-Apps/Camera/20261215 Plenty Camera Rust outline 1.0.1.md`. Inventory: `docs/REWRITE.md`. Ready for the main session to release Core 0.23.0, then Camera 0.21.0.
+**Released:** 0.3.3 (beta, Kotlin). **On `rust`:** 0.21.0, VERSION_CODE 6, on Plenty Core `camera-core` (Core main 0.23.0 merged in; its note is for **0.24.0**). Part A 15 Dec, part B 15/16 Dec, Declan's own camera check 16 Dec, final laptop pass 16 Dec. Outline: inbox `4-Apps/Camera/20261215 Plenty Camera Rust outline 1.0.1.md`. Inventory: `docs/REWRITE.md`. Ready for the main session to release Core 0.24.0, then Camera 0.21.0.
 
 ## Declan's check (16 Dec, debug build, Pixel 9a at a test card)
 - Worked: photos take, save and look right; the thumbnail; Scan reads the QR code and the words live; video records and plays back.
