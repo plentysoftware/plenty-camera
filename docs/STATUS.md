@@ -89,3 +89,7 @@ Screen 1080 x 2424, Slint scale 2.625, bars 152 top and 63 bottom (Slint's inset
 
 ## Open questions
 - The thumbnail opens Just taken (as designed); with nothing taken it opens the phone's gallery. Say if it should always open Gallery.
+
+## Screens pictures (17 Dec 2026)
+
+- Screens screenshots were black (the app hides itself from screenshots until "Allow screenshots?" is answered, and the check never answered it). Fixed on `rust` d451351: `tools/screens_seed.sh` writes `files/camera.json` with only the two screenshot settings before the first start, on the emulator's debug build only (run-as), so first open is still a new person's; a broken seed fails the check. Screens 49888194216 green; the pictures on ci-results `screens-rust*` show the app (the viewfinder in its no-camera state). Release builds still start hidden.
