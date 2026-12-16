@@ -66,12 +66,14 @@ None.
   - Bluetooth shutter buttons: switched on, then back
 - `029.png` large-text: Settings › Buttons and gestures › Hold the shutter for a burst (switched)
   - Hold the shutter for a burst: switched on, then back
-- `030.png` large-text: Settings › When Camera opens
+- `030.png` large-text: Settings › Buttons and gestures › Vibrate when taking a photo (switched)
+  - Vibrate when taking a photo: switched on, then back
+- `031.png` large-text: Settings › When Camera opens
   - When Camera opens: opened When Camera opens
-- `031.png` large-text: Settings › When Camera opens › Remember quick settings (switched)
+- `032.png` large-text: Settings › When Camera opens › Remember quick settings (switched)
   - Remember quick settings: switched on, then back
-- `032.png` large-text: Settings › When Camera opens › Remember the last tab (switched)
+- `033.png` large-text: Settings › When Camera opens › Remember the last tab (switched)
   - Remember the last tab: switched on, then back
-- `033.png` large-text: Settings › Where photos are saved
+- `034.png` large-text: Settings › Where photos are saved
   - Where photos are saved: opened Where photos are saved
   - Folder, DCIM/Camera: opened another app or Android's own screen
