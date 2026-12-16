@@ -220,9 +220,8 @@ fn save_file(phone: &dyn Phone, path: &Path, name: &str, tree: &str) -> Option<D
 /// camera's details and its new size; None when the shape keeps it whole or it can't be read (then it's saved as
 /// the camera made it, so a picture is never lost).
 pub fn shaped(bytes: &[u8], shape: &str, level: Processing, quality: u8) -> Option<Vec<u8>> {
-    if pictures::shape_crop(4, 3, shape).is_none() {
-        return None;
-    }
+    // only 16:9 and 1:1 cut anything: don't read the picture for the others
+    pictures::shape_crop(4, 3, shape)?;
     let p = pictures::decode(bytes, LIGHT_MAX_PIXELS).ok()?;
     let (x, y, w, h) = pictures::shape_crop(p.w, p.h, shape)?;
     let cut = pictures::crop(&p, x, y, w, h);
