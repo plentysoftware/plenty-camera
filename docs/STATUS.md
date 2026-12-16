@@ -1,6 +1,6 @@
 # Plenty Camera status
 
-**Released:** **0.21.0 (beta), rewritten in Rust** (16 Dec 2026), on `main` and `rust`, VERSION_CODE 6 (APKs 61, 62, 63), on **Plenty Core 0.24.0** (d3430d5, Camera's pieces released). **Released with known problems at Declan's word: see "Known problems in the released 0.21.0" below.** Before it: 0.3.3 (beta), Kotlin.
+**Released:** **0.21.0 (beta), rewritten in Rust** (16 Dec 2026, `v0.21.0 at 409ac3c`), on `main` and `rust`, VERSION_CODE 6 (APKs 61, 62, 63), on **Plenty Core 0.24.0** (d3430d5, Camera's pieces released). **Released with known problems at Declan's word: see "Known problems in the released 0.21.0" below.** Before it: 0.3.3 (beta), Kotlin.
 
 ## Declan's check (16 Dec, debug build, Pixel 9a at a test card)
 - Worked: photos take, save and look right; the thumbnail; Scan reads the QR code and the words live; video records and plays back.
