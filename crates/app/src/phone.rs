@@ -34,6 +34,8 @@ pub trait Phone: Send + Sync {
     fn installed(&self, package: &str) -> bool;
     /// A line for the phone's log (ids and counts only).
     fn log(&self, line: &str);
+    /// A short, firm vibration: a photo taken.
+    fn click(&self);
     /// The action of the intent that opened Camera.
     fn opened_action(&self) -> Option<String>;
 
@@ -168,6 +170,7 @@ impl Phone for Desk {
         false
     }
     fn log(&self, _line: &str) {}
+    fn click(&self) {}
     fn opened_action(&self) -> Option<String> {
         None
     }

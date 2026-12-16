@@ -3,7 +3,7 @@
 # as Plenty Core's sample and the other released apps do, until those changes are released.
 [package]
 name = "plenty-camera"
-version = "0.21.0"
+version = "0.21.1"
 edition = "2021"
 license = "GPL-3.0-or-later"
 publish = false

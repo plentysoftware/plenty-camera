@@ -150,6 +150,12 @@ export component CameraWindow inherits PlentyWindow {
     in property <length> pic-w;
     in property <length> pic-h;
     out property <length> room-top: PlentyTheme.inset-top + 56px;
+    // the bars' insets, for the live picture's measurements log
+    out property <length> inset-top: PlentyTheme.inset-top;
+    out property <length> inset-bottom: PlentyTheme.inset-bottom;
+    // a photo was just taken: the shutter dims and its middle shrinks for about 150 ms (Declan, 16 Dec)
+    in-out property <bool> shot-dim;
+    shot-timer := Timer { interval: 150ms; running: root.shot-dim; triggered => { root.shot-dim = false; } }
     // the controls' height, told by the controls themselves (an id inside the viewfinder can't be read out here)
     in-out property <length> controls-h: 260px;
     out property <length> room-bottom: root.height - root.controls-h;
@@ -496,8 +502,10 @@ export component CameraWindow inherits PlentyWindow {
                     accessible-label: root.shutter-spoken;
                     accessible-action-default => { root.shutter-pressed(); }
                     Rectangle {
-                        width: root.shutter-kind == 2 ? 30px : 64px; height: self.width;
-                        border-radius: root.shutter-kind == 2 ? 6px : 32px;
+                        width: root.shutter-kind == 2 ? 30px : root.shot-dim ? 52px : 64px; height: self.width;
+                        opacity: root.shot-dim ? 0.55 : 1;
+                        animate width, opacity { duration: 70ms; }
+                        border-radius: root.shutter-kind == 2 ? 6px : self.width / 2;
                         background: root.shutter-kind == 1 || root.shutter-kind == 2 ? #E53935 : root.shutter-kind == 3 ? PlentyTheme.accent : (shutter-area.pressed ? #DDDDDD : #FFFFFF);
                     }
                     property <bool> was-held;

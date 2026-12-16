@@ -102,7 +102,7 @@ pub enum Shutter {
 pub struct BarIcon {
     /// `flash`, `timer`, `more`, `settings`.
     pub id: &'static str,
-    /// The icon's name (`cam_flash_auto`...).
+    /// The icon's name (`flash-auto`, Plenty Core's...).
     pub icon: &'static str,
     /// What a screen reader says ("Flash: Auto").
     pub spoken: String,
@@ -362,13 +362,15 @@ impl View {
             } else {
                 self.quick.flash.as_str()
             };
-            let icon = match f {
-                "on" => "cam_flash_on",
-                "off" => "cam_flash_off",
-                "torch" => "cam_torch",
-                _ => "cam_flash_auto",
+            // Plenty Core's four flash icons (Declan, 16 Dec): Video's torch on is "always on"
+            let icon = match (f, self.is_video()) {
+                ("on", true) | ("torch", _) => "flash-always",
+                ("on", false) => "flash-photo",
+                ("off", _) => "flash-off",
+                _ => "flash-auto",
             };
             let word = w(match f {
+                "on" if !self.is_video() => "cam_nt_flash_photo",
                 "on" => "cam_on",
                 "off" => "cam_off",
                 "torch" => "cam_nt_flash_torch",
@@ -825,7 +827,7 @@ mod tests {
         v.cycle_flash(true);
         v.cycle_flash(true);
         assert_eq!(v.quick.flash, "torch");
-        assert_eq!(v.bar_icons(&caps())[0].icon, "cam_torch");
+        assert_eq!(v.bar_icons(&caps())[0].icon, "flash-always");
         assert_eq!(v.shell_flash(), "torch");
         // always on carries into Video as its torch, and back out
         v.set_tab("video");

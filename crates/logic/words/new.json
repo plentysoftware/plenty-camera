@@ -89,6 +89,9 @@
     "cam_nt_choose_folder": "Choose a folder",
     "cam_nt_mode_mute": "Video with no sound",
     "cam_nt_flash_torch": "Always on",
+    "cam_nt_flash_photo": "On when taking a photo",
+    "cam_nt_shutter_vibrate": "Vibrate when taking a photo",
+    "cam_nt_shutter_vibrate_info": "A short buzz the moment a photo is taken.",
     "cam_nt_no_sound": "Filming without sound: the microphone isn't allowed. You can allow it in Settings › Permissions.",
     "cam_nt_sound_failed": "The microphone stopped working, so this video has no sound.",
     "cam_nt_mic_ask": "Allow the microphone to film with sound, then tap Record again. Video with no sound films without asking."

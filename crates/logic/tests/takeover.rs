@@ -76,8 +76,12 @@ fn every_setting_comes_across_byte_for_byte() {
         k.prefs.text(key::SAVE_FOLDER),
         "content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FHoliday & more"
     );
-    // and every one of Camera's 46 keys is there with 0.3.3's value
+    // and every one of Camera's 46 keys from 0.3.3 is there with 0.3.3's value (0.21.1's new vibrate switch isn't)
     for (key, _) in camera::settings::defaults() {
+        if key == key::SHUTTER_VIBRATE {
+            assert!(!k.prefs.map.contains_key(key));
+            continue;
+        }
         assert!(k.prefs.map.contains_key(key), "{key} missing");
     }
 }
