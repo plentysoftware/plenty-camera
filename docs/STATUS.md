@@ -2,7 +2,7 @@
 
 **Released:** **0.21.0 (beta), rewritten in Rust** (16 Dec 2026, `v0.21.0` at 409ac3c, VERSION_CODE 6), on Plenty Core 0.24.0, released with known problems at Declan's word. Before it: 0.3.3 (beta), Kotlin.
 
-**Ready to release: 0.21.1** (VERSION_CODE 7; APKs 71, 72, 73) on branch `rust`, on Plenty Core branch `camera2-core` (Core main 0.26.0 merged in; no version bump). **For the main session:** release Core's `camera2-core` as the next Core version, point the `plenty-core` submodule at that release, then push `rust` to `main` by sha. Build green at 2e73bfa (everything in it); Core's Check green at 5f3ef88.
+**Ready to release: 0.21.1** (VERSION_CODE 7; APKs 71, 72, 73) on branch `rust`, on Plenty Core branch `camera2-core` (Core main 0.26.0 merged in; no version bump). **For the main session:** release Core's `camera2-core` as the next Core version, point the `plenty-core` submodule at that release, then push `rust` to `main` by sha. Build green at 45458b9 (run 49756682334, everything in it); Core's Check green at 5f3ef88.
 
 ## Fixed in 0.21.1
 - **The live picture's shape (all shapes, worst in Video).** Cause, measured: CameraX's PreviewView lays its SurfaceView out at the camera's buffer size (1600 x 1200 for photos, 1920 x 1080 for video, sideways) and corrects it with setScaleX/Y; a NativeActivity window draws no views, so that scale never reached the screen and the picture sat squashed in a landscape box at the top, with black below. Now the shell feeds its own SurfaceView whose size is the picture's shape, and logs every size (`adb logcat -s PlentyCamLayout plenty`).
