@@ -1,133 +1,133 @@
 # screens-small-phone: success
 
-- commit: eb4e4addca04516b7325ebc3c982e5d854b10856
+- commit: 409ac3ca3fe065845236e430a982ede033df06f1
 - ref: main
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49176159868
-- time: 2026-12-14T04:13:57Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49696205180
+- time: 2026-12-16T02:13:32Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-- Settings > When Camera opens > About Remember quick settings: opened a dialog
-- Settings > When Camera opens > Remember the last tab: changed something on the page
-- Settings > When Camera opens > About Remember the last tab: opened a dialog
-- Settings > Where photos are saved: opened a new screen
-- Settings > Where photos are saved > Folder, DCIM/Camera: opened another app (com.google.android.documentsui)
-- Settings > Where photos are saved > About Folder: opened a dialog
-- Settings > Permissions: opened a new screen
-- Settings > Permissions > Microphone, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Microphone: opened a dialog
-- Settings > Permissions > Camera, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Camera: opened a dialog
-- Settings > Permissions > Location, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Location: opened a dialog
-- Settings > Permissions > Nearby devices, Allowed: opened another app (com.android.settings)
-- Settings > Permissions > About Nearby devices: opened a dialog
-- Settings > Permissions > App permissions: opened another app (com.android.settings)
-- Settings > Permissions > About App permissions: opened a dialog
-- Settings > Make it yours: opened a new screen
-- Settings > Make it yours > Light or dark, Follow phone: opened a dialog
-- Settings > Make it yours > About Light or dark: opened a dialog
-- Settings > Make it yours > Style, Plenty: opened a dialog
-- Settings > Make it yours > About Style: opened a dialog
-- Settings > Make it yours > True black in dark mode: changed something on the page
-- Settings > Make it yours > About True black in dark mode: opened a dialog
-- Settings > Make it yours > Use the Plenty Apps colours: changed something on the page
-- Settings > Make it yours > About Use the Plenty Apps colours: opened a dialog
-- Settings > Make it yours > Accent colour, Orange #F5B33A: opened a dialog
-- Settings > Make it yours > About Accent colour: opened a dialog
-- Settings > Make it yours > Theme colour, Black #000000: opened a dialog
-- Settings > Make it yours > About Theme colour: opened a dialog
-- Settings > Make it yours > Corners, Round: opened a dialog
-- Settings > Make it yours > About Corners: opened a dialog
-- Settings > Make it yours > Spacing, Normal: opened a dialog
-- Settings > Make it yours > About Spacing: opened a dialog
-- Settings > Make it yours > Names under the tabs, Always: opened a dialog
-- Settings > Make it yours > About Names under the tabs: opened a dialog
-- Settings > Accessibility: opened a new screen
-- Settings > Accessibility > Bold text: changed something on the page
-- Settings > Accessibility > About Bold text: opened a dialog
-- Settings > Accessibility > High contrast: changed something on the page
-- Settings > Accessibility > About High contrast: opened a dialog
-- Settings > Accessibility > Easier reading spacing: changed something on the page
-- Settings > Accessibility > About Easier reading spacing: opened a dialog
-- Settings > Accessibility > Show ticks on switches: changed something on the page
-- Settings > Accessibility > About Show ticks on switches: opened a dialog
-- Settings > Accessibility > Bigger buttons: changed something on the page
-- Settings > Accessibility > About Bigger buttons: opened a dialog
-- Settings > Accessibility > No swiping: changed something on the page
-- Settings > Accessibility > About No swiping: opened a dialog
-- Settings > Accessibility > Less motion: changed something on the page
-- Settings > Accessibility > About Less motion: opened a dialog
-- Settings > Accessibility > Messages stay longer: changed something on the page
-- Settings > Accessibility > About Messages stay longer: opened a dialog
-- Settings > Accessibility > Phone's accessibility settings: opened another app (com.android.settings)
-- Settings > Language and region: opened a new screen
-- Settings > Language and region > Language, English: opened a dialog
-- Settings > Language and region > About Language: opened a dialog
-- Settings > Language and region > Region, As the phone: United States: opened a dialog
-- Settings > Language and region > About Region: opened a dialog
-- Settings > Language and region > Format: opened a new screen
-- Settings > Format: opened a new screen
-- Settings > Format > Units, Region default: Imperial: opened a dialog
-- Settings > Format > About Units: opened a dialog
-- Settings > Format > Temperature, Region default: Fahrenheit (°F): opened a dialog
-- Settings > Format > About Temperature: opened a dialog
-- Settings > Format > Currency, Region default: US Dollar (USD): opened a dialog
-- Settings > Format > About Currency: opened a dialog
-- Settings > Format > Date format, Region default: 12/14/2026: opened a dialog
-- Settings > Format > About Date format: opened a dialog
-- Settings > Format > Time format, Region default: 12-hour: opened a dialog
-- Settings > Format > About Time format: opened a dialog
-- Settings > Format > First day of the week, Region default: Sunday: opened a dialog
-- Settings > Format > About First day of the week: opened a dialog
-- Settings > Privacy and security: opened a new screen
-- Settings > Privacy and security > App lock, Off: opened a dialog
-- Settings > Privacy and security > About App lock: opened a dialog
-- Settings > Privacy and security > Hide from screenshots: changed something on the page
-- Settings > Privacy and security > About Hide from screenshots: opened a dialog
-- Settings > Privacy and security > Add where photos were taken: changed something on the page
-- Settings > Privacy and security > About Add where photos were taken: opened a dialog
-- Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened a new screen
-- Settings > About > Version, 0.3.3 (5): changed something on the page
-- Settings > About > About Version: opened a dialog
-- Settings > About > Made by, Plenty Software: opened another app (com.android.chrome)
-- Settings > About > Privacy: opened another app (com.android.chrome)
-- Settings > About > About Privacy: opened a dialog
-- Settings > About > What's new: opened another app (com.android.chrome)
-- Settings > About > Fossify: opened another app (com.android.chrome)
-- Settings > About > About Fossify: opened a dialog
-- Settings > About > CameraX (Apache 2.0): opened another app (com.android.chrome)
-- Settings > About > AndroidX HeifWriter (Apache 2.0): opened another app (com.android.chrome)
-- Settings > About > zxing-cpp (Apache 2.0): opened another app (com.android.chrome)
-- Settings > About > Tesseract (Apache 2.0): opened another app (com.android.chrome)
-- Settings > About > Tesseract4Android (Apache 2.0): opened another app (com.android.chrome)
 
-## dark (true black)
+> Task :shell-camera:compileDebugKotlin NO-SOURCE
+> Task :shell:bundleLibCompileToJarDebug
 
-- Settings > Your data: opened a new screen
-- Settings > Recycle bin: opened a new screen
-- Settings > Photos: opened a new screen
-- Settings > Picture processing: opened a new screen
-- Settings > Models: opened a new screen
-- Settings > Videos: opened a new screen
-- Settings > Scanning: opened a new screen
-- Settings > Buttons and gestures: opened a new screen
-- Settings > When Camera opens: opened a new screen
-- Settings > Where photos are saved: opened a new screen
-- Settings > Permissions: opened a new screen
-- Settings > Make it yours: opened a new screen
-- Settings > Accessibility: opened a new screen
-- Settings > Language and region: opened a new screen
-- Settings > Format: opened a new screen
-- Settings > Privacy and security: opened a new screen
-- Settings > Help: opened another app (com.android.chrome)
-- Settings > About: opened a new screen
+> Task :shell-camera:compileDebugJavaWithJavac
+Note: /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android-camera/src/main/java/org/plentysoftware/shell/camera/PlentyCamera.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
 
-## The icon on the home screen
+> Task :shell-camera:bundleLibCompileToJarDebug
+> Task :app:compileDebugKotlin NO-SOURCE
+> Task :app:compileDebugJavaWithJavac
+> Task :app:compressDebugAssets
+> Task :app:generateDebugGlobalSynthetics
+> Task :app:compressDebugJavaRes NO-SOURCE
+> Task :shell:compressDebugJavaRes NO-SOURCE
+> Task :shell-camera:compressDebugJavaRes NO-SOURCE
+> Task :app:mergeDebugJavaResource
+> Task :app:desugarDebugFileDependencies
+> Task :app:checkDebugDuplicateClasses
+> Task :shell-camera:bundleLibRuntimeToDirDebug
+> Task :shell:bundleLibRuntimeToDirDebug
+> Task :shell:writeDebugAarMetadata
+> Task :shell-camera:writeDebugAarMetadata
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :shell:extractDeepLinksDebug
+> Task :app:mergeDebugResources
+> Task :shell-camera:extractDeepLinksDebug
+> Task :app:mergeLibDexDebug
+> Task :shell:mapDebugSourceSetPaths
 
-0 problems
+> Task :shell:processDebugManifest
+/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android/src/main/AndroidManifest.xml:79:9-80:96 Warning:
+	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:79 to replace other declarations but no other declaration present
+
+> Task :shell-camera:processDebugManifest
+> Task :shell:compileDebugLibraryResources
+> Task :app:mergeExtDexDebug
+
+> Task :app:processDebugMainManifest
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/main/AndroidManifest.xml:43:37-70 Warning:
+	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
+The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.USE_FINGERPRINT was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.INTERNET was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.CHANGE_WIFI_MULTICAST_STATE was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+
+> Task :app:processDebugManifest
+> Task :shell-camera:mapDebugSourceSetPaths
+> Task :shell-camera:compileDebugLibraryResources
+> Task :app:processDebugManifestForPackage
+> Task :app:mergeDebugJniLibFolders
+> Task :shell:mergeDebugJniLibFolders
+> Task :shell:mergeDebugNativeLibs NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectOnly
+> Task :shell-camera:mergeDebugJniLibFolders
+> Task :shell-camera:mergeDebugNativeLibs NO-SOURCE
+> Task :shell-camera:copyDebugJniLibsProjectOnly
+> Task :app:processDebugResources
+> Task :app:validateSigningDebug
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:checkDebugAarMetadata
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :app:mergeDebugNativeLibs
+> Task :shell:extractDebugAnnotations
+> Task :shell:extractDeepLinksForAarDebug
+> Task :shell:mergeDebugGeneratedProguardFiles
+> Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libocrs.so, libplenty_camera.so, librten.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :shell:mergeDebugJavaResource
+> Task :shell:syncDebugLibJars
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+> Task :shell-camera:stripDebugDebugSymbols NO-SOURCE
+> Task :shell-camera:checkDebugAarMetadata
+> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
+> Task :shell-camera:extractDebugAnnotations
+> Task :shell-camera:extractDeepLinksForAarDebug
+> Task :shell-camera:mergeDebugGeneratedProguardFiles
+> Task :shell-camera:mergeDebugConsumerProguardFiles
+> Task :shell-camera:prepareDebugArtProfile
+> Task :shell-camera:mergeDebugJavaResource
+> Task :shell-camera:prepareLintJarForPublish
+> Task :shell-camera:syncDebugLibJars
+> Task :shell-camera:bundleDebugAar
+> Task :shell-camera:assembleDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797386164960.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 28s
+91 actionable tasks: 91 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+42 screenshots, 0 problems: out/report.md
 ```
