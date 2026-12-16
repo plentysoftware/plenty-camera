@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <!-- the picture itself (with the shell's camera library); asked for when the viewfinder first opens -->
+    <!-- HeifWriter says Android 9; Camera runs from Android 8 and makes HEIC only from 9 (as 0.3.3) -->
+    <uses-sdk tools:overrideLibrary="androidx.heifwriter" />
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- only for video with sound (asked for when someone first films) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
