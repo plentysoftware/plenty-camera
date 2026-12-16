@@ -59,6 +59,8 @@ pub trait Phone: Send + Sync {
     fn stop(&self);
     /// The torch.
     fn torch(&self, on: bool);
+    /// The photo's flash, given to the camera as soon as it's chosen.
+    fn flash(&self, mode: &str);
     /// The zoom ratio.
     fn zoom(&self, ratio: f32);
     /// The zoom range.
@@ -186,6 +188,7 @@ impl Phone for Desk {
     fn resume(&self) {}
     fn stop(&self) {}
     fn torch(&self, _on: bool) {}
+    fn flash(&self, _mode: &str) {}
     fn zoom(&self, _ratio: f32) {}
     fn zoom_range(&self) -> (f32, f32) {
         (1.0, 1.0)

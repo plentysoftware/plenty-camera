@@ -79,6 +79,9 @@ impl Phone for Android {
     fn torch(&self, on: bool) {
         let _ = cam::torch(self.0, on);
     }
+    fn flash(&self, mode: &str) {
+        let _ = cam::flash(self.0, mode);
+    }
     fn zoom(&self, ratio: f32) {
         let _ = cam::zoom(self.0, ratio);
     }

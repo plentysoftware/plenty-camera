@@ -4,6 +4,7 @@ Fixes for the problems in 0.21.0:
 - **The live picture is the right shape again.** In 0.21.0 it was squashed, with a big black bar at the bottom (worst in Video). Now Full fills the screen, 4:3, 16:9 and 1:1 sit in their box, and Video fills the screen, all without stretching. The photos and videos themselves were always right.
 - **You can feel a photo being taken:** a short buzz, and the shutter button dims for a moment. Turn the buzz off in Settings › Buttons and gestures › Vibrate when taking a photo.
 - **Photos taken in 16:9 or 1:1 are cut to that shape again,** as in 0.3.3, so the photo matches the box on the screen. Full and 4:3 keep the whole picture, and a RAW file always does.
+- **Faster and smoother:** the photo is taken about a third of a second sooner, the little picture by the shutter shows in half a second instead of about one and a half, the live picture stays smooth in dim rooms (25 frames a second instead of 16), and changing tab no longer blanks the screen.
 - **The flash button has its own picture for each choice:** a bolt with an A for Auto, a bolt with a small camera for On when taking a photo, a plain bolt for Always on, and a bolt with a line through it for Off. It no longer goes blank on Always on.
 
 **From 0.21.0**

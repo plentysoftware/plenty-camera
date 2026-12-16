@@ -10,6 +10,29 @@
 - **Flash icons:** Core's four (bolt with A, bolt with a camera, plain bolt, bolt struck through); the button is never blank.
 - **The saved photo matches the box again** (as 0.3.3): in 16:9 and 1:1 the photo is cut from the middle of the camera's 4:3 picture; Full and 4:3 keep it whole. HEIC gets the same cut (it's made from the cut JPEG); the details give the new size and drop the old whole-picture preview. RAW (DNG) stays whole, as camera RAW always is. Ultra HDR, bursts, Dual, Panorama, Astro and Long keep the whole picture.
 
+## Speed and smoothness pass (16 Dec evening, after Declan's "a little bit laggy")
+Measured on the Pixel 9a indoors in the evening (dim), as text only: `am start -W`, SurfaceFlinger's frame times and TimeStats (the app draws with Slint, so gfxinfo sees nothing), CameraX's and the app's own log times (`PlentyCamTime`), accessibility events for the thumbnail. Flash Off for the shutter numbers. Before = 45458b9, after = this branch.
+
+| | Before | After |
+|---|---|---|
+| Cold start: first window frame / first preview frame | 0.28–0.30 s / 0.71–0.74 s | 0.28–0.30 s / 0.70–0.74 s |
+| Warm start | 32–40 ms | 29–46 ms |
+| Shutter → photo taken | 0.44–0.45 s | 0.11–0.13 s |
+| Shutter → thumbnail shown | 1.28–1.52 s | 0.46–0.50 s |
+| Shutter → saved | 0.94–1.07 s | 0.71–0.74 s |
+| Tab change → new picture | 0.38–0.56 s, screen black meanwhile | 0.43–0.49 s, last picture held |
+| Preview, Photo and Scan (dim room) | 16.5–17 a second | 25 a second |
+| Preview, Video | 30 a second | 30 a second |
+| App window: dropped / janky frames (tabs, shapes, Settings, scrolling) | 0 / 0 % | 0 / 0 % |
+
+What made the difference:
+- **The shutter waited 0.3 s for the flash setting** (set again before every photo). It's now set only when it changes, and straight away when Flash is tapped.
+- **The thumbnail was made on the screen's thread** after the save, by reading the whole saved photo back (0.4 s). It's now made from the camera's own file, beside the photo's processing.
+- **The picture dropped to 16.7 a second in dim light** (the camera's default range is 15 to 30). Photo, Pro and Scan now ask for 24 to 30.
+- **Changing tab closed the camera and its view**, so the screen went black. The view now stays, showing the last picture until the new one comes. Swapping the use cases as one CameraX SessionConfig was tried too: CameraX still closed and reopened the camera, so it gained nothing and was dropped.
+- Looked at and fine already: start-up (no models loaded until needed), Slint redraws (about 2 a second; the picture never makes it redraw), the vibration (it doesn't hold the shutter up), the preview's size (1600 × 1200 and 1920 × 1080 for a 1080 × 2424 screen).
+- Not ours: with Flash Auto in a dim room, CameraX meters for the flash first (2.3 s before the photo). That's the flash working.
+
 ## Measured on the Pixel 9a (16 Dec, debug build of 23f4895; preview only, no screenshots, no photos)
 Screen 1080 x 2424, Slint scale 2.625, bars 152 top and 63 bottom (Slint's insets 57.9 and 24, taken once; content frame at 0,0), display rotation 0, sensor 90. SurfaceFlinger's own transform for the picture, read as text:
 - **Full** (photo, buffer 1600 x 1200, turned 90): view 1818 x 2424 at -369,0; scale 1.515 x 1.515; covers the screen, centre crop.
@@ -55,6 +78,8 @@ Screen 1080 x 2424, Slint scale 2.625, bars 152 top and 63 bottom (Slint's inset
 - 16 Dec (0.21.1): flash icons are Plenty Core's (`flash-auto`, `flash-photo`, `flash-always`, `flash-off`), line icons like the rest of Core; Video's torch on shows `flash-always`. The spoken name of On is now "On when taking a photo".
 - 16 Dec (audit, Declan's answers): the old Kotlin `app/` tree (with Tesseract's model) and the Kotlin-only root `settings.gradle.kts`, `build.gradle.kts` and `gradle/libs.versions.toml` removed; every workflow builds `-p android` (the Rust app), screens.yml included. `the working notes` is no longer tracked (kept locally, in `.git/info/exclude` with `.the build session/`), and the handovers' assistant mentions are reworded. The `plenty-apps` submodule stays for now (nothing builds it).
 - 16 Dec (0.21.1): the saved photo is cut to the shape again in 16:9 and 1:1 (Photo and Pro single photos), because the family rule is that a rewrite keeps what 0.3.3 did. The cut keeps the picture's long side and trims the short side, from the middle, on the picture as the camera stored it, so it's right however the phone was held. RAW stays whole (camera RAW always is); Ultra HDR stays whole (cutting would lose its brightness layer); bursts, Dual, Panorama, Astro and Long stay whole for now. A photo too big to work on (over 24 MP) is saved whole rather than lost.
+- 16 Dec (0.21.1, speed): Photo, Pro and Scan ask the camera for 24 to 30 pictures a second (it allowed 15 to 30), so the picture stays smooth in dim light. In dim light a photo's exposure is then at most 1/24 s rather than 1/15 s (a little more grain in a dim room; daylight is the same). Night mode is there for the dark. Video, Slow motion, Time-lapse and the phone maker's modes are unchanged.
+- 16 Dec (0.21.1, speed): the thumbnail comes from the camera's own picture as soon as it's taken (cut to the shape like the photo), not from the saved file; a video's or a multi-shot's still comes from the saved file, off the screen's thread.
 
 ## Held (suggestion built where possible)
 - **Palm timer:** needs a hand finder on the phone. Suggestion: MediaPipe's palm detector (Apache-2.0, about 2 MB) converted to ONNX once in CI with tf2onnx, pinned by SHA-256 and fetched like the text reader's models, run through `plenty-ml` (which would gain a small detector: anchors and box decoding). About a day; left out of 0.21.0 so it doesn't hold the release. Palm stays hidden; a stored `palm` reads as 3 s.
