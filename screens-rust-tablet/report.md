@@ -162,13 +162,13 @@ None.
 - `072.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched (no change shown), then back
   - Add where photos were taken: opened another app or Android's own screen
-  - Help: did nothing on screen
+  - Help: opened another app or Android's own screen
 - `073.png` tablet: Settings › About
   - About: opened About
 - `074.png` tablet: Settings › About › App version, 0.21.0 (over the page)
   - App version, 0.21.0: changed the page
-- `075.png` tablet: Settings › About › Core version, 0.23.0 (over the page)
-  - Core version, 0.23.0: changed the page
+- `075.png` tablet: Settings › About › Core version, 0.24.0 (over the page)
+  - Core version, 0.24.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - Privacy: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
