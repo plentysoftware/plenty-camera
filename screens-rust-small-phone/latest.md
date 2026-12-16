@@ -1,17 +1,18 @@
 # screens-rust-small-phone: cancelled
 
-- commit: 2e73bfa41205a87176301dfd8de52769bd3d6b3a
+- commit: d97b833efbb89bc8c3cd5a68f6d90068b29ca76d
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49749268568
-- time: 2026-12-16T08:37:23Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/49755763079
+- time: 2026-12-16T08:46:45Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
 
-> Task :shell-camera:compileDebugKotlin NO-SOURCE
 > Task :shell:bundleLibCompileToJarDebug
 
 > Task :shell-camera:compileDebugJavaWithJavac
@@ -19,7 +20,6 @@ Note: /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-sh
 Note: Recompile with -Xlint:deprecation for details.
 
 > Task :shell-camera:bundleLibCompileToJarDebug
-> Task :app:mergeDebugAssets
 > Task :app:compileDebugKotlin NO-SOURCE
 > Task :app:compileDebugJavaWithJavac
 > Task :app:compressDebugAssets
@@ -30,8 +30,8 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:mergeDebugJavaResource
 > Task :app:desugarDebugFileDependencies
 > Task :app:checkDebugDuplicateClasses
-> Task :shell:bundleLibRuntimeToDirDebug
 > Task :shell-camera:bundleLibRuntimeToDirDebug
+> Task :shell:bundleLibRuntimeToDirDebug
 > Task :shell:writeDebugAarMetadata
 > Task :shell-camera:writeDebugAarMetadata
 > Task :app:checkDebugAarMetadata
@@ -65,9 +65,10 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :app:processDebugManifest
 > Task :shell:mapDebugSourceSetPaths
 > Task :app:processDebugManifestForPackage
-> Task :shell:compileDebugLibraryResources
 > Task :shell-camera:mapDebugSourceSetPaths
+> Task :shell:compileDebugLibraryResources
 > Task :shell-camera:compileDebugLibraryResources
+> Task :app:mergeLibDexDebug
 > Task :app:mergeDebugJniLibFolders
 > Task :shell:mergeDebugJniLibFolders
 > Task :shell:mergeDebugNativeLibs NO-SOURCE
@@ -75,41 +76,40 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :shell-camera:mergeDebugJniLibFolders
 > Task :shell-camera:mergeDebugNativeLibs NO-SOURCE
 > Task :shell-camera:copyDebugJniLibsProjectOnly
-> Task :app:mergeLibDexDebug
-> Task :app:mergeDebugNativeLibs
-> Task :app:processDebugResources
 > Task :app:mergeExtDexDebug
+> Task :app:processDebugResources
 > Task :app:validateSigningDebug
 > Task :app:dexBuilderDebug
-> Task :app:writeDebugAppMetadata
 > Task :app:mergeProjectDexDebug
+> Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
-
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libocrs.so, libplenty_camera.so, librten.so, libsurface_util_jni.so. Run with --info option to learn more.
-
-> Task :shell:checkDebugAarMetadata
 > Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:checkDebugAarMetadata
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :app:mergeDebugNativeLibs
 > Task :shell:extractDebugAnnotations
 > Task :shell:extractDeepLinksForAarDebug
 > Task :shell:mergeDebugGeneratedProguardFiles
 > Task :shell:mergeDebugConsumerProguardFiles
 > Task :shell:prepareDebugArtProfile
 > Task :shell:prepareLintJarForPublish
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libocrs.so, libplenty_camera.so, librten.so, libsurface_util_jni.so. Run with --info option to learn more.
+
 > Task :shell:mergeDebugJavaResource
-> Task :shell-camera:checkDebugAarMetadata
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
 > Task :shell-camera:stripDebugDebugSymbols NO-SOURCE
-> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
 > Task :shell-camera:extractDebugAnnotations
 > Task :shell-camera:extractDeepLinksForAarDebug
 > Task :shell-camera:mergeDebugGeneratedProguardFiles
 > Task :shell-camera:mergeDebugConsumerProguardFiles
 > Task :shell-camera:prepareDebugArtProfile
 > Task :shell-camera:prepareLintJarForPublish
+> Task :shell-camera:checkDebugAarMetadata
+> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
 > Task :shell-camera:mergeDebugJavaResource
 > Task :shell-camera:syncDebugLibJars
 > Task :shell-camera:bundleDebugAar
@@ -117,7 +117,7 @@ Unable to strip the following libraries, packaging them as they are: libimage_pr
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797409547374.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797410594168.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/android/build/reports/problems/problems-report.html
 
@@ -127,7 +127,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 23s
+BUILD SUCCESSFUL in 31s
 91 actionable tasks: 91 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 ```
