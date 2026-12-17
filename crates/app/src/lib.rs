@@ -2863,7 +2863,9 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
         let st2 = st.clone();
         wire_colour(win, move |key, c| {
             let Some(win) = weak.upgrade() else { return };
-            let Ok(mut guard) = st2.try_borrow_mut() else { return };
+            let Ok(mut guard) = st2.try_borrow_mut() else {
+                return;
+            };
             let s: &mut Ui = &mut guard;
             set_value(&win, s, key, &Value::Int(i64::from(c)));
             show_settings(&win, s);
