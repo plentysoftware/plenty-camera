@@ -2,7 +2,7 @@
 
 **Released:** **0.21.1 (beta)** (16 Dec 2026, VERSION_CODE 7 (APKs 71, 72, 73), on **Plenty Core 0.27.0** (5602622): the live picture's true shape, shutter feedback, four flash icons, saved photos cut to the chosen shape, and the speed pass (a photo taken 0.1 s after the tap). Declan's hand-held check passed. Fallback: 0.21.0 (`v0.21.0` at 409ac3c, on Plenty Core 0.24.0). Before it: 0.3.3 (beta), Kotlin.
 
-**Ready to release: 0.21.1** (VERSION_CODE 7; APKs 71, 72, 73) on branch `rust`, on Plenty Core branch `camera2-core` (Core main 0.26.0 merged in; no version bump). **For the main session:** release Core's `camera2-core` as the next Core version, point the `plenty-core` submodule at that release, then push `rust` to `main` by sha. Build green at 58d5a72 (run 49768489741, everything in it); Core branch at af6eb02, Check green (after one re-run for the known flaky two_phones_pair_sync_and_unpair).
+**Alignment round (18 Dec, on `rust`, for 0.22.0):** Settings › Make it yours › App colour and Accent open Plenty Core's colour picker (they did nothing: `Tapped::Colour` was dropped); the Allow camera card scrolls above the mode strip at large text (it lay over Panorama, Photo, Astro); the microphone choice is hidden until the recorder uses it (stereo and wind noise were never shown). 6d5ea51 and 54ff48c (cargo fmt): Build 50074759402 and Screens 50074759454 green; Screens shows App colour and Accent opening their list of 10.
 
 ## Fixed in 0.21.1
 - **The live picture's shape (all shapes, worst in Video).** Cause, measured: CameraX's PreviewView lays its SurfaceView out at the camera's buffer size (1600 x 1200 for photos, 1920 x 1080 for video, sideways) and corrects it with setScaleX/Y; a NativeActivity window draws no views, so that scale never reached the screen and the picture sat squashed in a landscape box at the top, with black below. Now the shell feeds its own SurfaceView whose size is the picture's shape, and logs every size (`adb logcat -s PlentyCamLayout plenty`).
@@ -84,7 +84,7 @@ Screen 1080 x 2424, Slint scale 2.625, bars 152 top and 63 bottom (Slint's inset
 ## Held (suggestion built where possible)
 - **Palm timer:** needs a hand finder on the phone. Suggestion: MediaPipe's palm detector (Apache-2.0, about 2 MB) converted to ONNX once in CI with tf2onnx, pinned by SHA-256 and fetched like the text reader's models, run through `plenty-ml` (which would gain a small detector: anchors and box decoding). About a day; left out of 0.21.0 so it doesn't hold the release. Palm stays hidden; a stored `palm` reads as 3 s.
 - Spoken framing help, the lock-screen camera and Pro need a check with the camera.
-- Microphone choice (USB, Bluetooth), stereo and wind noise are kept as settings but not yet applied to the recorder.
+- Microphone choice (USB, Bluetooth), stereo and wind noise are kept as settings but not yet applied to the recorder, so none of them is shown (the microphone row hidden 18 Dec).
 - The Transfer page says "add a password when you're asked", but Camera's Transfer asks none (decision 16 Dec): Core's shared words; for the Plenty Core chat.
 
 ## Open questions
