@@ -48,8 +48,8 @@ None.
   - Frames per second, 30: opened a dialog
 - `020.png` sideways: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
   - Time-lapse speed, ×10. What Auto means on the Time-lapse chip: opened a dialog
-- `021.png` sideways: Settings › Videos › Microphone, The phone (over the page)
-  - Microphone, The phone: opened a dialog
+- `021.png` sideways: Settings › Videos › Why are some options missing? (over the page)
+  - Why are some options missing?: changed the page
 - `022.png` sideways: Settings › Scanning
   - Scanning: opened Scanning
 - `023.png` sideways: Settings › Scanning › Start Scan in, Auto (over the page)
@@ -88,15 +88,17 @@ None.
   - Add the Quick Settings tile: changed the page
 - `037.png` sideways: Settings › Make it yours › Theme, Follow phone (over the page)
   - Theme, Follow phone: opened a dialog
-  - App colour: did nothing on screen
-  - Accent: did nothing on screen
-- `038.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `038.png` sideways: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `039.png` sideways: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `040.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `039.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+- `041.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `040.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+- `042.png` sideways: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `041.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+- `043.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `042.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `044.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
