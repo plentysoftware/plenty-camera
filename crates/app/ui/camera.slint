@@ -2,7 +2,7 @@
 // picture is the shell's, under this window: the viewfinder paints nothing where the picture goes (see-through).
 // The Rust in src/ fills the properties and answers the callbacks; nothing here decides anything.
 
-import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, QuickPanel, QuickRowData, ActionCard, PlentySlider, TopBar, ScreenshotBlocked, LockScreen } from "@plenty/plenty.slint";
+import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, QuickPanel, QuickRowData, ActionCard, PlentySlider, TopBar, ScreenshotBlocked, LockScreen, ColourPicker } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, BinItem, Tab, QuickRowData }
 
@@ -90,8 +90,24 @@ export component CameraWindow inherits PlentyWindow {
     // 0 the viewfinder, 1 settings, 2 first open, 4 just taken, 5 the bin, 9 blocked for privacy
     in-out property <int> screen: 0;
     callback screen-changed(int);
-    // 0 none, 1 a choice, 5 confirm
+    // 0 none, 1 a choice, 5 confirm, 6 colour
     in-out property <int> dialog;
+    // the colour picker (Settings › Make it yours › App colour and Accent)
+    in property <string> colour-title;
+    in property <[color]> colour-palette;
+    in property <color> colour-chosen;
+    in property <image> colour-wheel;
+    in-out property <float> colour-brightness: 1.0;
+    in-out property <string> colour-code;
+    in property <string> colour-swatch;
+    in property <string> colour-brightness-label;
+    in property <string> colour-code-label;
+    in property <string> colour-hint;
+    callback colour-swatch-chosen(int);
+    callback colour-picked(length, length, length);
+    callback colour-brightness-moved(float);
+    callback colour-code-typed(string);
+    callback colour-use();
     in-out property <string> message;
     in property <bool> message-undo;
     in property <bool> long-messages;
@@ -548,17 +564,24 @@ export component CameraWindow inherits PlentyWindow {
             badge-words := Text { text: root.badge; color: PlentyTheme.on-accent; font-size: 0.857rem; font-weight: 700; }
         }
         // asked when the viewfinder first opens, never on first open (handover §4 #11)
+        // it stays above the mode strip: with large text it scrolls rather than run over the strip
         if !root.allowed: Rectangle {
             x: 0; y: root.room-top; width: parent.width; height: root.room-bottom - root.room-top;
             background: #000000;
-            VerticalLayout {
-                padding: 32px;
-                spacing: 16px;
-                alignment: center;
-                Image { source: @image-url("icons/cam_photo.svg"); colorize: PlentyTheme.accent; width: 56px; height: 56px; x: (parent.width - self.width) / 2; }
-                Text { text: root.allow-title; color: #FFFFFF; font-size: 1.571rem; font-weight: 700; horizontal-alignment: center; wrap: word-wrap; }
-                Text { text: root.allow-body; color: #FFFFFFC0; font-size: 1.071rem; horizontal-alignment: center; wrap: word-wrap; }
-                Button { label: root.allow-button; main: true; clicked => { root.allow-pressed(); } }
+            clip: true;
+            allow-f := Flickable {
+                viewport-height: max(self.height, allow-lay.preferred-height);
+                allow-lay := VerticalLayout {
+                    width: allow-f.width;
+                    height: allow-f.viewport-height;
+                    padding: 32px;
+                    spacing: 16px;
+                    alignment: center;
+                    Image { source: @image-url("icons/cam_photo.svg"); colorize: PlentyTheme.accent; width: 56px; height: 56px; x: (parent.width - self.width) / 2; }
+                    Text { text: root.allow-title; color: #FFFFFF; font-size: 1.571rem; font-weight: 700; horizontal-alignment: center; wrap: word-wrap; }
+                    Text { text: root.allow-body; color: #FFFFFFC0; font-size: 1.071rem; horizontal-alignment: center; wrap: word-wrap; }
+                    Button { label: root.allow-button; main: true; clicked => { root.allow-pressed(); } }
+                }
             }
         }
         // after the permission card, so a result read from a chosen photo shows even before the camera is allowed
@@ -702,6 +725,27 @@ export component CameraWindow inherits PlentyWindow {
         for name[i] in root.choice-options: Choice { label: name; chosen: root.choice-index == i; clicked => { root.choice-index = i; } }
         main => { root.dialog = 0; root.chose(root.choice-index); }
         cancel => { root.dialog = 0; root.chose(-1); }
+    }
+    if root.dialog == 6: Dialog {
+        title: root.colour-title;
+        main-label: root.w-use;
+        ColourPicker {
+            palette: root.colour-palette;
+            chosen: root.colour-chosen;
+            wheel: root.colour-wheel;
+            brightness <=> root.colour-brightness;
+            code <=> root.colour-code;
+            swatch-label: root.colour-swatch;
+            brightness-label: root.colour-brightness-label;
+            code-label: root.colour-code-label;
+            wheel-hint: root.colour-hint;
+            swatch(i) => { root.colour-swatch-chosen(i); }
+            picked(x, y, s) => { root.colour-picked(x, y, s); }
+            brightness-moved(v) => { root.colour-brightness-moved(v); }
+            code-typed(t) => { root.colour-code-typed(t); }
+        }
+        main => { root.colour-use(); root.dialog = 0; }
+        cancel => { root.dialog = 0; }
     }
     if root.dialog == 5: Dialog {
         title: root.confirm-title;

@@ -299,7 +299,7 @@ fn processing(p: &Prefs, c: &Caps, heavy_model: bool) -> Page {
     )
 }
 
-fn videos(p: &Prefs, c: &Caps, usb: bool, bluetooth: bool) -> Page {
+fn videos(p: &Prefs, c: &Caps) -> Page {
     let res = c.resolutions();
     let mut rec = Vec::new();
     if !res.is_empty() {
@@ -385,19 +385,6 @@ fn videos(p: &Prefs, c: &Caps, usb: bool, bluetooth: bool) -> Page {
             .lined(&w("cam_nt_lapse_line")),
         );
     }
-    let mut mics = vec![(text("phone"), w("cam_nt_mic_phone"))];
-    if usb {
-        mics.push((text("usb"), w("cam_nt_mic_usb")));
-    }
-    if bluetooth {
-        mics.push((text("bluetooth"), w("cam_nt_mic_bluetooth")));
-    }
-    let mic = p.text(key::MICROPHONE);
-    let mic = if mics.iter().any(|(v, _)| *v == text(&mic)) {
-        mic
-    } else {
-        "phone".into()
-    };
     let mut sections = vec![make::section(Some(&w("cam_section_recording")), rec)];
     if !slow_lapse.is_empty() {
         sections.push(make::section(
@@ -405,16 +392,10 @@ fn videos(p: &Prefs, c: &Caps, usb: bool, bluetooth: bool) -> Page {
             slow_lapse,
         ));
     }
+    // the microphone choice (USB, Bluetooth) isn't shown until the recorder uses it; stereo and wind noise neither
     sections.push(make::section(
-        Some(&w("cam_nt_section_sound")),
+        None,
         vec![
-            make::choice(
-                &w("cam_nt_microphone"),
-                None,
-                key::MICROPHONE,
-                mics,
-                text(&mic),
-            ),
             make::action(
                 &w("cam_why_missing"),
                 Some(&w("cam_why_missing_info")),
@@ -677,7 +658,7 @@ pub fn page(n: &Needs<'_>, id: &str) -> Option<Page> {
         page::PHOTOS => photos(n.prefs, n.caps),
         page::PROCESSING => processing(n.prefs, n.caps, n.heavy_model),
         page::MODELS => models(),
-        page::VIDEOS => videos(n.prefs, n.caps, n.usb_mic, n.bt_mic),
+        page::VIDEOS => videos(n.prefs, n.caps),
         page::SCANNING => scanning(n.prefs),
         page::BUTTONS => buttons(n.prefs, n.caps),
         page::WHEN => when_opens(n.prefs),
@@ -828,7 +809,7 @@ mod tests {
         assert!(
             v.contains(&"Slow motion speed".to_string()) && v.contains(&"HDR video".to_string())
         );
-        assert!(v.contains(&"Microphone".to_string()));
+        assert!(!v.contains(&"Microphone".to_string()));
         for id in [
             page::SCANNING,
             page::BUTTONS,
