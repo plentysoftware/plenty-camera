@@ -50,6 +50,7 @@ mod ui {
 pub use ui::*;
 
 plenty_ui::slint_glue!(CameraWindow, app_icon);
+plenty_ui::colour_glue!(CameraWindow, 6);
 plenty_ui::lock_glue!(CameraWindow);
 
 /// The app's own icons (from 0.3.3's, `ui/icons`).
@@ -2841,9 +2842,33 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
             }
             Tapped::Set(k, v) => set_value(&win, s, &k, &v),
             Tapped::Action(id) => settings_action(&win, s, &id),
-            Tapped::Colour | Tapped::Nothing => {}
+            // App colour and Accent: Plenty Core's colour picker, as the other apps open it
+            Tapped::Colour => {
+                if let plenty_ui::settings::Row::Colour {
+                    title,
+                    key,
+                    palette,
+                    chosen,
+                    ..
+                } = r.base().clone()
+                {
+                    open_colour(&win, &title, key, &palette, chosen);
+                }
+            }
+            Tapped::Nothing => {}
         }
     });
+    {
+        let weak = win.as_weak();
+        let st2 = st.clone();
+        wire_colour(win, move |key, c| {
+            let Some(win) = weak.upgrade() else { return };
+            let Ok(mut guard) = st2.try_borrow_mut() else { return };
+            let s: &mut Ui = &mut guard;
+            set_value(&win, s, key, &Value::Int(i64::from(c)));
+            show_settings(&win, s);
+        });
+    }
     on!(
         win,
         st,
