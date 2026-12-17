@@ -48,56 +48,56 @@ None.
   - Frames per second, 30: opened a dialog
 - `020.png` small-phone: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
   - Time-lapse speed, ×10. What Auto means on the Time-lapse chip: opened a dialog
-- `021.png` small-phone: Settings › Videos › Microphone, The phone (over the page)
-  - Microphone, The phone: opened a dialog
-- `022.png` small-phone: Settings › Videos › Why are some options missing? (over the page)
+- `021.png` small-phone: Settings › Videos › Why are some options missing? (over the page)
   - Why are some options missing?: changed the page
-- `023.png` small-phone: Settings › Scanning
+- `022.png` small-phone: Settings › Scanning
   - Scanning: opened Scanning
-- `024.png` small-phone: Settings › Scanning › Start Scan in, Auto (over the page)
+- `023.png` small-phone: Settings › Scanning › Start Scan in, Auto (over the page)
   - Start Scan in, Auto: opened a dialog
-- `025.png` small-phone: Settings › Scanning › Open safe links straight away (switched)
+- `024.png` small-phone: Settings › Scanning › Open safe links straight away (switched)
   - Open safe links straight away: switched on, then back
-- `026.png` small-phone: Settings › Buttons and gestures
+- `025.png` small-phone: Settings › Buttons and gestures
   - Buttons and gestures: opened Buttons and gestures
-- `027.png` small-phone: Settings › Buttons and gestures › Volume buttons, Shutter (over the page)
+- `026.png` small-phone: Settings › Buttons and gestures › Volume buttons, Shutter (over the page)
   - Volume buttons, Shutter: opened a dialog
-- `028.png` small-phone: Settings › Buttons and gestures › Bluetooth shutter buttons (switched)
+- `027.png` small-phone: Settings › Buttons and gestures › Bluetooth shutter buttons (switched)
   - Bluetooth shutter buttons: switched on, then back
-- `029.png` small-phone: Settings › Buttons and gestures › Hold the shutter for a burst (switched)
+- `028.png` small-phone: Settings › Buttons and gestures › Hold the shutter for a burst (switched)
   - Hold the shutter for a burst: switched on, then back
-- `030.png` small-phone: Settings › Buttons and gestures › Vibrate when taking a photo (switched)
+- `029.png` small-phone: Settings › Buttons and gestures › Vibrate when taking a photo (switched)
   - Vibrate when taking a photo: switched on, then back
-- `031.png` small-phone: Settings › When Camera opens
+- `030.png` small-phone: Settings › When Camera opens
   - When Camera opens: opened When Camera opens
-- `032.png` small-phone: Settings › When Camera opens › Remember quick settings (switched)
+- `031.png` small-phone: Settings › When Camera opens › Remember quick settings (switched)
   - Remember quick settings: switched on, then back
-- `033.png` small-phone: Settings › When Camera opens › Remember the last tab (switched)
+- `032.png` small-phone: Settings › When Camera opens › Remember the last tab (switched)
   - Remember the last tab: switched on, then back
-- `034.png` small-phone: Settings › Where photos are saved
+- `033.png` small-phone: Settings › Where photos are saved
   - Where photos are saved: opened Where photos are saved
   - Folder, DCIM/Camera: opened another app or Android's own screen
-- `035.png` small-phone: Settings › Permissions
+- `034.png` small-phone: Settings › Permissions
   - Permissions: opened Permissions
   - Camera, Not allowed. To show you the picture and take photos and video.: opened another app or Android's own screen
   - Microphone, Not allowed. To record sound with your videos.: opened another app or Android's own screen
   - Location, Not allowed. Only to put the place in a photo, if you turn that on.: opened another app or Android's own screen
   - Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.: opened another app or Android's own screen
-- `036.png` small-phone: Settings › Make it yours
+- `035.png` small-phone: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `037.png` small-phone: Settings › Make it yours › Add the Quick Settings tile (over the page)
+- `036.png` small-phone: Settings › Make it yours › Add the Quick Settings tile (over the page)
   - Add the Quick Settings tile: changed the page
-- `038.png` small-phone: Settings › Make it yours › Theme, Follow phone (over the page)
+- `037.png` small-phone: Settings › Make it yours › Theme, Follow phone (over the page)
   - Theme, Follow phone: opened a dialog
-  - App colour: did nothing on screen
-  - Accent: did nothing on screen
-- `039.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `038.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `039.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `040.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `040.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+- `041.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `041.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+- `042.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `042.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+- `043.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `043.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `044.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
