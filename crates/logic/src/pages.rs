@@ -395,15 +395,13 @@ fn videos(p: &Prefs, c: &Caps) -> Page {
     // the microphone choice (USB, Bluetooth) isn't shown until the recorder uses it; stereo and wind noise neither
     sections.push(make::section(
         None,
-        vec![
-            make::action(
-                &w("cam_why_missing"),
-                Some(&w("cam_why_missing_info")),
-                "why_missing",
-                None,
-                false,
-            ),
-        ],
+        vec![make::action(
+            &w("cam_why_missing"),
+            Some(&w("cam_why_missing_info")),
+            "why_missing",
+            None,
+            false,
+        )],
     ));
     make::page(
         page::VIDEOS,
