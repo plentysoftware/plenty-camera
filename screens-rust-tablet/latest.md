@@ -1,15 +1,17 @@
-# screens-rust-tablet: success
+# screens-rust-tablet: cancelled
 
-- commit: 54ff48c3aecabe0a279bb7580cecdfaf53fe31a5
+- commit: 2dea4ea153edb180122432e76893f86107d10651
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50074759454
-- time: 2026-12-17T14:49:49Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50245424920
+- time: 2026-12-18T07:44:19Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+> Task :shell:bundleLibCompileToJarDebug
+
 > Task :shell-camera:compileDebugJavaWithJavac
 Note: /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android-camera/src/main/java/org/plentysoftware/shell/camera/PlentyCamera.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
@@ -28,9 +30,9 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :app:mergeDebugJavaResource
 > Task :app:desugarDebugFileDependencies
 > Task :app:checkDebugDuplicateClasses
+> Task :shell-camera:bundleLibRuntimeToDirDebug
 > Task :shell:bundleLibRuntimeToDirDebug
 > Task :shell:writeDebugAarMetadata
-> Task :shell-camera:bundleLibRuntimeToDirDebug
 > Task :shell-camera:writeDebugAarMetadata
 > Task :app:checkDebugAarMetadata
 > Task :app:mapDebugSourceSetPaths
@@ -40,14 +42,13 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :shell:extractDeepLinksDebug
 
 > Task :shell:processDebugManifest
-/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android/src/main/AndroidManifest.xml:79:9-80:96 Warning:
-	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:79 to replace other declarations but no other declaration present
+/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android/src/main/AndroidManifest.xml:95:9-96:96 Warning:
+	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:95 to replace other declarations but no other declaration present
 
 > Task :shell-camera:extractDeepLinksDebug
-> Task :app:mergeDebugResources
-> Task :shell:mapDebugSourceSetPaths
 > Task :shell-camera:processDebugManifest
-> Task :shell:compileDebugLibraryResources
+> Task :app:mergeDebugResources
+> Task :app:mergeLibDexDebug
 
 > Task :app:processDebugMainManifest
 /home/runner/work/plenty-camera/plenty-camera/android/app/src/main/AndroidManifest.xml:45:37-70 Warning:
@@ -63,10 +64,11 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 	uses-permission#android.permission.CHANGE_WIFI_MULTICAST_STATE was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
 
 > Task :app:processDebugManifest
+> Task :shell:mapDebugSourceSetPaths
 > Task :shell-camera:mapDebugSourceSetPaths
-> Task :shell-camera:compileDebugLibraryResources
+> Task :shell:compileDebugLibraryResources
 > Task :app:processDebugManifestForPackage
-> Task :app:mergeLibDexDebug
+> Task :shell-camera:compileDebugLibraryResources
 > Task :app:mergeDebugJniLibFolders
 > Task :shell:mergeDebugJniLibFolders
 > Task :shell:mergeDebugNativeLibs NO-SOURCE
@@ -78,31 +80,31 @@ The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml 
 > Task :app:mergeExtDexDebug
 > Task :app:validateSigningDebug
 > Task :app:dexBuilderDebug
-> Task :app:writeDebugAppMetadata
 > Task :app:mergeProjectDexDebug
+> Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
-> Task :shell:checkDebugAarMetadata
 > Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:checkDebugAarMetadata
 > Task :shell:copyDebugJniLibsProjectAndLocalJars
 > Task :app:mergeDebugNativeLibs
 > Task :shell:extractDebugAnnotations
 > Task :shell:extractDeepLinksForAarDebug
 > Task :shell:mergeDebugGeneratedProguardFiles
 > Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
+> Task :shell:mergeDebugJavaResource
 
 > Task :app:stripDebugDebugSymbols
 Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libocrs.so, libplenty_camera.so, librten.so, libsurface_util_jni.so. Run with --info option to learn more.
 
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-> Task :shell-camera:stripDebugDebugSymbols NO-SOURCE
-> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
-> Task :shell:mergeDebugJavaResource
 > Task :shell-camera:checkDebugAarMetadata
-> Task :shell-camera:extractDebugAnnotations
 > Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
+> Task :shell-camera:stripDebugDebugSymbols NO-SOURCE
+> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
+> Task :shell-camera:extractDebugAnnotations
 > Task :shell-camera:extractDeepLinksForAarDebug
 > Task :shell-camera:mergeDebugGeneratedProguardFiles
 > Task :shell-camera:mergeDebugConsumerProguardFiles
@@ -115,7 +117,7 @@ Unable to strip the following libraries, packaging them as they are: libimage_pr
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797517551526.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797577843545.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/android/build/reports/problems/problems-report.html
 
@@ -125,9 +127,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 22s
+BUILD SUCCESSFUL in 1m 3s
 91 actionable tasks: 91 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
-screenshots allowed (files/camera.json)
-77 screenshots, 0 problems: out/report.md
 ```
