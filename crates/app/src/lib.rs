@@ -447,7 +447,7 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
     {
         let p2 = phone.clone();
         let open_link = move |u: &str| {
-            let _ = p2.open_link(u);
+            p2.open_link(u);
         };
         help::wire(win, pages::app, open_link, |w: &CameraWindow, t: String| {
             w.set_message(t.into())
