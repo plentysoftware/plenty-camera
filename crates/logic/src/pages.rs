@@ -11,7 +11,7 @@ use plenty_ui::settings::{ids, make, App, Need, NeedGroup, Page, Row, Section, V
 use crate::words::{fill, w};
 
 /// The app's version.
-pub const VERSION: &str = "0.21.0";
+pub const VERSION: &str = "0.22.0";
 
 /// Page ids (0.3.3's settings sections).
 pub mod page {
@@ -41,7 +41,7 @@ pub fn app() -> App {
             vec![
                 make::opens(&w("cam_photos"), "cam_photo", page::PHOTOS),
                 make::opens(&w("cam_processing"), "cam_sparkle", page::PROCESSING),
-                make::opens(&w("cam_models"), "cam_tune", page::MODELS),
+                // Models is hidden until Heavy processing comes (its page only said there were none yet)
                 make::opens(&w("cam_videos"), "cam_video", page::VIDEOS),
                 make::opens(&w("cam_scanning"), "cam_scan", page::SCANNING),
                 make::opens(&w("cam_buttons"), "cam_volume_keys", page::BUTTONS),
@@ -61,6 +61,11 @@ pub fn app() -> App {
             make::note(&w("cam_nt_shortcuts_note")),
         ],
         bottom_bar: true,
+        // Camera's file has no password and no Plenty Connect details: Transfer's warning says so
+        export: plenty_ui::settings::Export {
+            password: false,
+            connect: false,
+        },
     }
 }
 

@@ -165,6 +165,7 @@ impl Phone for Android {
             Pick::Open(m) => plenty_shell::files::Pick::Open(m),
             Pick::Create(m, n) => plenty_shell::files::Pick::Create(m, n),
             Pick::Folder => plenty_shell::files::Pick::Folder,
+            Pick::Image => plenty_shell::files::Pick::Image,
         };
         let _ = plenty_shell::files::pick(self.0, &p, then);
     }

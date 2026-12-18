@@ -14,6 +14,8 @@ pub enum Pick {
     Create(String, String),
     /// A folder, kept across restarts.
     Folder,
+    /// A photo, through Android's photo picker (Plenty Core 0.32.0: never the file picker for photos).
+    Image,
 }
 
 /// The phone.

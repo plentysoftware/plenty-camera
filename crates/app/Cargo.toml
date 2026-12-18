@@ -1,11 +1,11 @@
 # Plenty Camera in Rust: the screens (Slint on plenty-ui), the phone and the camera (plenty-shell). Its own workspace:
-# it builds against Slint's screen-reader branch (the pinned download in ~/plenty/trial-deps, and in GitHub Actions),
+# it builds against Slint's screen-reader branch (from Plenty Core's one pinned source, plenty-core/tools/slint.sh),
 # as Plenty Core's sample and the other released apps do, until those changes are released.
 [package]
 name = "plenty-camera"
-version = "0.21.1"
+version = "0.22.0"
 edition = "2021"
-license = "GPL-3.0-or-later"
+license = "GPL-3.0-only"
 publish = false
 
 [lib]
@@ -23,14 +23,14 @@ plenty-codes = { path = "../../plenty-core/crates/plenty-codes" }
 plenty-ocr = { path = "../../plenty-core/crates/plenty-ocr" }
 plenty-pdf = { path = "../../plenty-core/crates/plenty-pdf" }
 serde_json = { version = "1", features = ["preserve_order"] }
-slint = { path = "/home/dev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/slint", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "renderer-femtovg"] }
+slint = { path = "../../../slint/api/rs/slint", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "accessibility", "renderer-femtovg"] }
 
 # the phone's time zone (plenty_sync::calendar_bridge::Zone), on Android only
 [target.'cfg(target_os = "android")'.dependencies]
 plenty-sync = { path = "../../plenty-core/crates/plenty-sync", default-features = false }
 
 [build-dependencies]
-slint-build = { path = "/home/dev/plenty/trial-deps/slint-a11y-a7e339888/api/rs/build" }
+slint-build = { path = "../../../slint/api/rs/build" }
 plenty-ui = { path = "../../plenty-core/crates/plenty-ui" }
 
 [lints.rust]
