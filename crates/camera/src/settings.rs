@@ -146,7 +146,7 @@ pub fn text_allowed(k: &str, v: &str) -> Option<bool> {
         VIDEO_FORMAT => any(&["h264", "h265", "av1"]),
         STABILISATION => any(&["off", "standard", "extra"]),
         TIMELAPSE => any(&["auto", "x10", "x30"]),
-        MICROPHONE => any(&["phone", "usb", "bluetooth"]),
+        MICROPHONE => any(&["phone", "usb", "bluetooth", "auto"]),
         SCAN_MODE => any(&["auto", "codes", "documents", "text"]),
         VOLUME_KEYS => any(&["shutter", "zoom", "off"]),
         SHAPE => any(&["4:3", "16:9", "1:1", "full"]),

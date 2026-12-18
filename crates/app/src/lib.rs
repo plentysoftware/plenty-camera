@@ -960,7 +960,8 @@ fn shutter(win: &CameraWindow, s: &mut Ui) {
                     .map(|p| p.with_extension("mp4").to_string_lossy().into_owned())
                     .unwrap_or_default()
             };
-            s.phone.record(&name, &path, sound);
+            let mic = s.k.prefs.text(key::MICROPHONE);
+            s.phone.record(&name, &path, sound, &mic);
             s.view.filming = Some(Filming {
                 ms: 0,
                 paused: false,
@@ -1548,6 +1549,7 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
             Event::VideoNoSound => win.set_message(w("cam_nt_no_sound").into()),
             Event::VideoSoundFailed => win.set_message(w("cam_nt_sound_failed").into()),
             Event::SlowFailed => win.set_message(w("cam_slow_failed").into()),
+            Event::VideoMicMissing => win.set_message(w("cam_mic_missing").into()),
             Event::FramesOff | Event::Turned(_) => {}
         }
     }
@@ -2110,12 +2112,13 @@ fn allowed(s: &Ui) -> Allowed {
 fn current_page(s: &Ui) -> Page {
     let sh = s.shared();
     let cx = ctx(s);
+    let mics = s.phone.mics();
     let n = Needs {
         prefs: &s.k.prefs,
         caps: &s.caps,
         allowed: allowed(s),
-        usb_mic: false,
-        bt_mic: false,
+        usb_mic: mics.iter().any(|m| m == "usb"),
+        bt_mic: mics.iter().any(|m| m == "bluetooth"),
         heavy_model: false,
     };
     let prefs = s.k.prefs.clone();
@@ -2134,12 +2137,13 @@ fn show_settings(win: &CameraWindow, s: &Ui) {
     let p = current_page(s);
     let sh = s.shared();
     let cx = ctx(s);
+    let mics = s.phone.mics();
     let n = Needs {
         prefs: &s.k.prefs,
         caps: &s.caps,
         allowed: allowed(s),
-        usb_mic: false,
-        bt_mic: false,
+        usb_mic: mics.iter().any(|m| m == "usb"),
+        bt_mic: mics.iter().any(|m| m == "bluetooth"),
         heavy_model: false,
     };
     let own = |id: &str| pages::page(&n, id);

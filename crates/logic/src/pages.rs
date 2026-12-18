@@ -304,7 +304,7 @@ fn processing(p: &Prefs, c: &Caps, heavy_model: bool) -> Page {
     )
 }
 
-fn videos(p: &Prefs, c: &Caps) -> Page {
+fn videos(p: &Prefs, c: &Caps, usb_mic: bool, bt_mic: bool) -> Page {
     let res = c.resolutions();
     let mut rec = Vec::new();
     if !res.is_empty() {
@@ -334,6 +334,25 @@ fn videos(p: &Prefs, c: &Caps) -> Page {
             None,
         ));
     }
+    // the microphone (as 0.3.3): Automatic and the phone's own always, a USB microphone or Bluetooth headset when
+    // one is connected (Plenty Core 0.33.0's camera microphone)
+    let mut mics = vec![
+        (text("auto"), w("cam_mic_auto")),
+        (text("phone"), w("cam_mic_phone")),
+    ];
+    if usb_mic {
+        mics.push((text("usb"), w("cam_mic_usb")));
+    }
+    if bt_mic {
+        mics.push((text("bluetooth"), w("cam_mic_bluetooth")));
+    }
+    rec.push(make::choice(
+        &w("cam_microphone"),
+        Some(&w("cam_microphone_info")),
+        key::MICROPHONE,
+        mics,
+        text(&p.text(key::MICROPHONE)),
+    ));
     let hdr = c.hdr10 && p.on(key::HDR_VIDEO);
     rec.push(Row::Fixed {
         title: w("cam_video_format"),
@@ -661,7 +680,7 @@ pub fn page(n: &Needs<'_>, id: &str) -> Option<Page> {
         page::PHOTOS => photos(n.prefs, n.caps),
         page::PROCESSING => processing(n.prefs, n.caps, n.heavy_model),
         page::MODELS => models(),
-        page::VIDEOS => videos(n.prefs, n.caps),
+        page::VIDEOS => videos(n.prefs, n.caps, n.usb_mic, n.bt_mic),
         page::SCANNING => scanning(n.prefs),
         page::BUTTONS => buttons(n.prefs, n.caps),
         page::WHEN => when_opens(n.prefs),
@@ -812,7 +831,7 @@ mod tests {
         assert!(
             v.contains(&"Slow motion speed".to_string()) && v.contains(&"HDR video".to_string())
         );
-        assert!(!v.contains(&"Microphone".to_string()));
+        assert!(v.contains(&"Microphone".to_string()));
         for id in [
             page::SCANNING,
             page::BUTTONS,
