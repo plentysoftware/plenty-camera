@@ -1942,13 +1942,23 @@ fn big_picture(s: &Ui, uri: &str) -> Option<slint::Image> {
     Some(slint::Image::from_rgba8(buf))
 }
 
-/// A copy to share: the place removed when that's on (Send to always removes it).
+/// A copy to share: the place removed when that's on (Send to always removes it); with Share privately (Privacy and
+/// security, on to start) the location and hidden details are taken out of the copy, and with plain file names it
+/// goes out as "photo-1.jpg" rather than the photo's own name.
 fn share_copy(s: &Ui, t: &Taken, always_clear: bool) -> Option<PathBuf> {
-    let path = s.phone.shared_path(&t.name)?;
+    let sh = s.shared();
+    let name = plenty_privacy::names::shared_name(sh.plain_names, &t.name, 1);
+    let path = s.phone.shared_path(&name)?;
     s.phone.copy_out(&t.uri, &path.to_string_lossy())?;
     if always_clear || s.k.prefs.on(key::REMOVE_LOCATION) {
         let b = std::fs::read(&path).ok()?;
         std::fs::write(&path, camera::exif::without_place(&b)).ok()?;
+    }
+    if sh.share_privately {
+        let b = std::fs::read(&path).ok()?;
+        if let Ok((clean, _)) = plenty_privacy::strip::strip_bytes(&b, &t.name) {
+            std::fs::write(&path, clean).ok()?;
+        }
     }
     Some(path)
 }
@@ -2057,7 +2067,19 @@ fn ctx(s: &Ui) -> Ctx {
             (l.on, l.after_ms)
         },
         online: Vec::new(),
-        privacy: Default::default(),
+        // the privacy round's pieces Camera turns on (Plenty Core's docs/PRIVACY-ROUND.md): Share privately and plain
+        // file names for the photos it shares, and Is this app genuine? in About. Camera never goes online (no internet
+        // permission), so no offline mode, proxy or What this app sent.
+        privacy: plenty_ui::privacy::Privacy {
+            pieces: plenty_ui::privacy::Pieces {
+                share_privately: true,
+                plain_names: true,
+                ..Default::default()
+            },
+            genuine: s.phone.genuine(),
+            sent: Vec::new(),
+            now: (s.now(), 0),
+        },
     }
 }
 

@@ -15,3 +15,7 @@ Changed:
 
 - **Scan › From a photo** opens Android's photo picker, so only the picture you choose is shared with Camera, and your file names stay private.
 - Settings you can't use yet are hidden: **Models** (it comes with Heavy processing) and the microphone choice.
+
+New:
+
+- **Privacy and security**: Share privately (on to start) takes the location and hidden details out of the photos you share, and plain file names send "photo-1.jpg" rather than the photo's own name. **About** says whether this is Plenty Software's own build (Is this app genuine?).

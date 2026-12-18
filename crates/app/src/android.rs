@@ -17,6 +17,13 @@ const MAX_ASSET: usize = 32 * 1024 * 1024;
 pub struct Android(pub &'static ShellPhone);
 
 impl Phone for Android {
+    fn genuine(&self) -> Option<bool> {
+        match plenty_privacy::genuine::verdict(&plenty_shell::signer::digests(self.0)) {
+            plenty_privacy::genuine::Genuine::Yes => Some(true),
+            plenty_privacy::genuine::Genuine::NotOurs => Some(false),
+            plenty_privacy::genuine::Genuine::Unknown => None,
+        }
+    }
     fn files(&self) -> Option<PathBuf> {
         self.0.files()
     }
