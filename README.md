@@ -39,6 +39,8 @@ Plenty Camera is a camera that reads what your phone can do and shows only that.
 > **Beta.** Plenty Camera is in beta (versions 0.x; the badge above shows the newest). It works, but expect rough edges. Releases marked "(beta)" may not have been tried on every phone yet.
 
 > **0.21.1 (beta)** fixes 0.21.0's known problems: the live picture is the right shape in every shape and in Video, you feel a buzz when a photo is taken (Settings › Buttons and gestures), and the flash button has its own icon for each choice.
+>
+> **0.22.0 (beta), next:** a fix-up release on Plenty Core 0.33.0, the same shared code as every other Plenty app. It is built and checked on GitHub, and not released yet.
 
 ## What it does
 
@@ -319,7 +321,7 @@ Still stuck? [Open an issue](https://github.com/plentysoftware/plenty-camera/iss
 
 ## Build
 
-Plenty Camera 0.21 is written in Rust on [Plenty Core](https://github.com/plentysoftware/plenty-core) (its screens in
+Plenty Camera (0.21 and later) is written in Rust on [Plenty Core](https://github.com/plentysoftware/plenty-core) (its screens in
 [Slint](https://slint.dev)); the camera itself is Android's CameraX, in Plenty Core's shell. GitHub Actions builds every APK
 (`.github/workflows/build.yml`); to build one yourself:
 
