@@ -18,11 +18,7 @@ pub struct Android(pub &'static ShellPhone);
 
 impl Phone for Android {
     fn genuine(&self) -> Option<bool> {
-        match plenty_privacy::genuine::verdict(&plenty_shell::signer::digests(self.0)) {
-            plenty_privacy::genuine::Genuine::Yes => Some(true),
-            plenty_privacy::genuine::Genuine::NotOurs => Some(false),
-            plenty_privacy::genuine::Genuine::Unknown => None,
-        }
+        plenty_shell::privacy_round::genuine(self.0)
     }
     fn files(&self) -> Option<PathBuf> {
         self.0.files()

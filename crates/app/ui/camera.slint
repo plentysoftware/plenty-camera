@@ -2,9 +2,11 @@
 // picture is the shell's, under this window: the viewfinder paints nothing where the picture goes (see-through).
 // The Rust in src/ fills the properties and answers the callbacks; nothing here decides anything.
 
+import { PlentyJoin, JoinStart, HelpScreen, HelpItem, FeedbackScreen } from "@plenty/plenty.slint";
 import { PlentyTheme, PlentyWindow, SettingsRowData, SettingsSectionData, SettingsPage, SettingsList, FirstOpen, RecycleBin, BinItem, Dialog, Choice, Message, BottomBar, Tab, Button, IconButton, Chip, QuickPanel, QuickRowData, ActionCard, PlentySlider, TopBar, ScreenshotBlocked, LockScreen, ColourPicker } from "@plenty/plenty.slint";
 import { ScrollView } from "std-widgets.slint";
 export { PlentyTheme, SettingsSectionData, SettingsRowData, BinItem, Tab, QuickRowData }
+export { PlentyJoin, HelpItem }
 
 // an icon on the viewfinder's top bar
 export struct CamIcon { id: string, icon: image, spoken: string, lit: bool }
@@ -67,16 +69,30 @@ component TapPill inherits Rectangle {
     TouchArea { clicked => { root.clicked(); } }
 }
 
+// Help and Send feedback (Plenty Core 0.33.0): the app's own Help page and the feedback form, over everything, filled
+// by crate::help (Help opened the GitHub README in another app before)
+export global HelpG {
+    in-out property <bool> help;
+    in-out property <bool> feedback;
+    in property <[HelpItem]> items;
+    in property <string> details;
+    callback web();
+    callback send(bool, string, bool);
+}
+
 export component CameraWindow inherits PlentyWindow {
     title: "Plenty Camera";
     see-through: root.screen == 0 && root.cam-live;
     background: root.screen == 0 && root.cam-live ? transparent : #000000;
     // Back: a dialog, the quick panel, the action card, filming's own; then the screen
-    depth: root.lock-shown ? (root.lock-can-cancel ? 1 : 0) : (root.dialog != 0 ? 1 : 0) + (root.quick-open ? 1 : 0) + (root.card-shown ? 1 : 0)
+    depth: (PlentyJoin.open ? 1 : 0) + (HelpG.help || HelpG.feedback ? 1 : 0) + (root.lock-shown ? (root.lock-can-cancel ? 1 : 0) : (root.dialog != 0 ? 1 : 0) + (root.quick-open ? 1 : 0) + (root.card-shown ? 1 : 0)
         + (root.screen == 1 || root.screen == 4 || root.screen == 5 ? 1 : 0)
-        + (root.screen == 0 && root.tab != 0 && !root.locked ? 1 : 0);
+        + (root.screen == 0 && root.tab != 0 && !root.locked ? 1 : 0));
     go-back => {
-        if (root.lock-shown) { root.lock-cancel(); }
+        if (PlentyJoin.open) { PlentyJoin.tapped("back"); }
+        else if (HelpG.feedback) { HelpG.feedback = false; HelpG.help = true; }
+        else if (HelpG.help) { HelpG.help = false; }
+        else if (root.lock-shown) { root.lock-cancel(); }
         else if (root.dialog != 0) { root.dialog = 0; root.chose(-1); }
         else if (root.quick-open) { root.quick-open = false; root.quick-closed(); }
         else if (root.card-shown) { root.card-closed(); }
@@ -787,4 +803,22 @@ export component CameraWindow inherits PlentyWindow {
         fingerprint => { root.lock-fingerprint(); }
         cancel => { root.lock-cancel(); }
     }
+    // Help and Send feedback, then Join Plenty Connect (Plenty Core 0.33.0's one join flow), over everything
+    if HelpG.help: HelpScreen {
+        width: parent.width;
+        height: parent.height;
+        items: HelpG.items;
+        go-back => { HelpG.help = false; }
+        web => { HelpG.web(); }
+        feedback => { HelpG.help = false; HelpG.feedback = true; }
+    }
+    if HelpG.feedback: FeedbackScreen {
+        width: parent.width;
+        height: parent.height;
+        details: HelpG.details;
+        go-back => { HelpG.feedback = false; }
+        email(m, d) => { HelpG.send(true, m, d); }
+        github(m, d) => { HelpG.send(false, m, d); }
+    }
+    if PlentyJoin.open: JoinStart { }
 }
