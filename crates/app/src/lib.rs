@@ -25,7 +25,7 @@ use camera_logic::keep::{self, Kept};
 use camera_logic::pages::{self, Allowed, Needs};
 use camera_logic::scan::{self, Found, Step};
 use camera_logic::view::{self, Filming, Framing, Opened, Shutter, View};
-use camera_logic::words::{count, fill, w};
+use camera_logic::words::{fill, w};
 use phone::{Phone, Pick};
 use plenty_shell::camera::{Event, Manual, Open};
 use plenty_store::takeover::BinEntry;
@@ -2048,7 +2048,7 @@ fn ctx(s: &Ui) -> Ctx {
         phone_country: s.phone.countries().first().cloned().unwrap_or_default(),
         phone_first_day: None,
         today: (st.year, st.month, st.day),
-        licence: "GPL-3.0".into(),
+        licence: "GPL-3.0-only".into(),
         credits: pages::credits(),
         internet: false,
         your_data: Vec::new(),
@@ -2057,6 +2057,7 @@ fn ctx(s: &Ui) -> Ctx {
             (l.on, l.after_ms)
         },
         online: Vec::new(),
+        privacy: Default::default(),
     }
 }
 
@@ -2230,17 +2231,24 @@ fn settings_action(win: &CameraWindow, s: &mut Ui, id: &str) {
             pick(s, Pick::Open("application/json".into()), "import");
             return;
         }
+        // What's stored (Plenty Core 0.32.0): the family's dialog, with Camera's own lines
         "whats_stored" => {
-            win.set_message(
-                format!(
-                    "{} · {}",
-                    count("cam_pages", 0).replace('0', &s.k.prefs.map.len().to_string()),
-                    s.k.bin.len()
-                )
-                .into(),
-            );
+            let own = vec![format!(
+                "{}: {}",
+                plenty_ui::words::word("plenty_bin"),
+                s.k.bin.len()
+            )];
+            let (title, body) = plenty_ui::transfer::whats_stored(s.files.as_deref(), &own);
+            s.confirming = Some("ok".into());
+            win.set_confirm_title(title.into());
+            win.set_confirm_body(body.into());
+            win.set_confirm_button(plenty_ui::words::word("ok").into());
+            win.set_confirm_danger(false);
+            win.set_dialog(5);
             return;
         }
+        // What's stored's OK: nothing more to do
+        "ok" => return,
         "app_lock" => {
             let lock = s.lock();
             let purpose = if lock.on {
@@ -2624,7 +2632,8 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
         show_view(&win, s);
     });
     on!(win, st, on_from_photo, |_win, s| {
-        pick(s, Pick::Open("image/*".into()), "from_photo");
+        // Android's photo picker, never the file picker (whose Recents shows people's own file names)
+        pick(s, Pick::Image, "from_photo");
     });
     on!(win, st, on_card_pressed, |win, s, i: i32| {
         if let Some(f) = s.found.clone() {
@@ -2854,6 +2863,12 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
                 {
                     open_colour(&win, &title, key, &palette, chosen);
                 }
+            }
+            // Transfer between devices' buttons and What's stored (Plenty Core 0.32.0): Camera's own answers
+            Tapped::Move(m) => settings_action(&win, s, m.id()),
+            // Help and About's links (Plenty Software, Help, the privacy policy)
+            Tapped::Open(url) => {
+                s.phone.open_link(&url);
             }
             Tapped::Nothing => {}
         }
