@@ -1,123 +1,31 @@
-# screens-rust-tablet: cancelled
+# screens-rust-tablet: success
 
-- commit: 2dea4ea153edb180122432e76893f86107d10651
+- commit: 3e92000a1f73fb8693f4e5f02faa88e1dfbd31d6
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50245424920
-- time: 2026-12-18T07:44:19Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50379963097
+- time: 2026-12-18T22:01:34Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :shell:bundleLibCompileToJarDebug
-
-> Task :shell-camera:compileDebugJavaWithJavac
-Note: /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android-camera/src/main/java/org/plentysoftware/shell/camera/PlentyCamera.java uses or overrides a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-
-> Task :shell-camera:generateDebugAssets UP-TO-DATE
-> Task :shell-camera:bundleLibCompileToJarDebug
-> Task :shell-camera:mergeDebugAssets
-> Task :app:compileDebugKotlin NO-SOURCE
-> Task :app:compileDebugJavaWithJavac
-> Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
-> Task :app:generateDebugGlobalSynthetics
-> Task :app:compressDebugJavaRes NO-SOURCE
-> Task :shell:compressDebugJavaRes NO-SOURCE
-> Task :shell-camera:compressDebugJavaRes NO-SOURCE
-> Task :app:mergeDebugJavaResource
-> Task :app:desugarDebugFileDependencies
-> Task :app:checkDebugDuplicateClasses
-> Task :shell-camera:bundleLibRuntimeToDirDebug
-> Task :shell:bundleLibRuntimeToDirDebug
-> Task :shell:writeDebugAarMetadata
-> Task :shell-camera:writeDebugAarMetadata
-> Task :app:checkDebugAarMetadata
-> Task :app:mapDebugSourceSetPaths
-> Task :app:compileDebugNavigationResources
-> Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-> Task :shell:extractDeepLinksDebug
-
-> Task :shell:processDebugManifest
-/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android/src/main/AndroidManifest.xml:95:9-96:96 Warning:
-	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:95 to replace other declarations but no other declaration present
-
-> Task :shell-camera:extractDeepLinksDebug
-> Task :shell-camera:processDebugManifest
-> Task :app:mergeDebugResources
-> Task :app:mergeLibDexDebug
-
-> Task :app:processDebugMainManifest
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/main/AndroidManifest.xml:45:37-70 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
-	uses-permission#android.permission.USE_FINGERPRINT was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
-	uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
-	uses-permission#android.permission.INTERNET was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
-	uses-permission#android.permission.CHANGE_WIFI_MULTICAST_STATE was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-
-> Task :app:processDebugManifest
-> Task :shell:mapDebugSourceSetPaths
-> Task :shell-camera:mapDebugSourceSetPaths
-> Task :shell:compileDebugLibraryResources
-> Task :app:processDebugManifestForPackage
-> Task :shell-camera:compileDebugLibraryResources
-> Task :app:mergeDebugJniLibFolders
-> Task :shell:mergeDebugJniLibFolders
-> Task :shell:mergeDebugNativeLibs NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectOnly
-> Task :shell-camera:mergeDebugJniLibFolders
-> Task :shell-camera:mergeDebugNativeLibs NO-SOURCE
-> Task :shell-camera:copyDebugJniLibsProjectOnly
-> Task :app:processDebugResources
-> Task :app:mergeExtDexDebug
-> Task :app:validateSigningDebug
-> Task :app:dexBuilderDebug
-> Task :app:mergeProjectDexDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :shell:checkDebugAarMetadata
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
-> Task :app:mergeDebugNativeLibs
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
-> Task :shell:mergeDebugGeneratedProguardFiles
-> Task :shell:mergeDebugConsumerProguardFiles
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-> Task :shell:mergeDebugJavaResource
-
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libocrs.so, libplenty_camera.so, librten.so, libsurface_util_jni.so. Run with --info option to learn more.
-
-> Task :shell-camera:checkDebugAarMetadata
-> Task :shell:syncDebugLibJars
-> Task :shell:bundleDebugAar
-> Task :shell:assembleDebug
-> Task :shell-camera:stripDebugDebugSymbols NO-SOURCE
-> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
-> Task :shell-camera:extractDebugAnnotations
-> Task :shell-camera:extractDeepLinksForAarDebug
-> Task :shell-camera:mergeDebugGeneratedProguardFiles
 > Task :shell-camera:mergeDebugConsumerProguardFiles
 > Task :shell-camera:prepareDebugArtProfile
 > Task :shell-camera:prepareLintJarForPublish
+> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
 > Task :shell-camera:mergeDebugJavaResource
 > Task :shell-camera:syncDebugLibJars
 > Task :shell-camera:bundleDebugAar
 > Task :shell-camera:assembleDebug
+> Task :app:processDebugResources
+> Task :app:dexBuilderDebug
+> Task :app:mergeExtDexDebug
+> Task :app:mergeProjectDexDebug
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797577843545.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797626084318.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/android/build/reports/problems/problems-report.html
 
@@ -127,7 +35,99 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 3s
+BUILD SUCCESSFUL in 44s
 91 actionable tasks: 91 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+walk: tablet: Settings › Your data
+walk: tablet: Settings › Your data › Choose what to export
+walk: tablet: Settings › Your data › Choose what to import
+walk: tablet: Settings › Your data › Transfer between devices
+walk: tablet: Settings › Your data › Transfer between devices › Save to a folder
+walk: tablet: Settings › Your data › Transfer between devices › Share
+walk: tablet: Settings › Your data › Transfer between devices › From a file
+walk: tablet: Settings › Your data › What's stored
+walk: tablet: Settings › Recycle bin
+walk: tablet: Settings › Recycle bin › Use the recycle bin
+walk: tablet: Settings › Photos
+walk: tablet: Settings › Photos › Format, JPEG
+walk: tablet: Settings › Photos › Quality, Better
+walk: tablet: Settings › Photos › Why are some options missing?
+walk: tablet: Settings › Picture processing
+walk: tablet: Settings › Picture processing › Processing level, Medium
+walk: tablet: Settings › Picture processing › Never make me wait
+walk: tablet: Settings › Picture processing › Keep the original too
+walk: tablet: Settings › Videos
+walk: tablet: Settings › Videos › Frames per second, 30
+walk: tablet: Settings › Videos › Microphone, The phone's own
+walk: tablet: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip
+walk: tablet: Settings › Videos › Why are some options missing?
+walk: tablet: Settings › Scanning
+walk: tablet: Settings › Scanning › Start Scan in, Auto
+walk: tablet: Settings › Scanning › Open safe links straight away
+walk: tablet: Settings › Buttons and gestures
+walk: tablet: Settings › Buttons and gestures › Volume buttons, Shutter
+walk: tablet: Settings › Buttons and gestures › Bluetooth shutter buttons
+walk: tablet: Settings › Buttons and gestures › Hold the shutter for a burst
+walk: tablet: Settings › Buttons and gestures › Vibrate when taking a photo
+walk: tablet: Settings › When Camera opens
+walk: tablet: Settings › When Camera opens › Remember quick settings
+walk: tablet: Settings › When Camera opens › Remember the last tab
+walk: tablet: Settings › Where photos are saved
+walk: tablet: Settings › Where photos are saved › Folder, DCIM/Camera
+walk: tablet: Settings › Permissions
+walk: tablet: Settings › Permissions › Camera, Not allowed. To show you the picture and take photos and video.
+walk: tablet: Settings › Permissions › Microphone, Not allowed. To record sound with your videos.
+walk: tablet: Settings › Permissions › Location, Not allowed. Only to put the place in a photo, if you turn that on.
+walk: tablet: Settings › Permissions › Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.
+walk: tablet: Settings › Permissions › App permissions
+walk: tablet: Settings › Make it yours
+walk: tablet: Settings › Make it yours › Add the Quick Settings tile
+walk: tablet: Settings › Make it yours › Theme, Follow phone
+walk: tablet: Settings › Make it yours › App colour
+walk: tablet: Settings › Make it yours › Accent
+walk: tablet: Settings › Make it yours › Same colours in every Plenty app
+walk: tablet: Settings › Make it yours › Style, Plenty
+walk: tablet: Settings › Make it yours › Corners, Round
+walk: tablet: Settings › Make it yours › Spacing, Normal
+walk: tablet: Settings › Make it yours › Names under the tabs, Always
+walk: tablet: Settings › Accessibility
+walk: tablet: Settings › Accessibility › Text size, Normal
+walk: tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: tablet: Settings › Accessibility › Bold text
+walk: tablet: Settings › Accessibility › High contrast
+walk: tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: tablet: Settings › Accessibility › Easier reading spacing
+walk: tablet: Settings › Accessibility › Show ticks on switches
+walk: tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: tablet: Settings › Accessibility › Bigger buttons
+walk: tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: tablet: Settings › Accessibility › No swiping
+walk: tablet: Settings › Accessibility › Less motion
+walk: tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: tablet: Settings › Accessibility › Messages stay longer
+walk: tablet: Settings › Accessibility › Phone's accessibility settings
+walk: tablet: Settings › Language and region
+walk: tablet: Settings › Format
+walk: tablet: Settings › Format › Units, Region default: Metric
+walk: tablet: Settings › Format › Temperature, Region default: Celsius (°C)
+walk: tablet: Settings › Format › Currency, Region default: AUD
+walk: tablet: Settings › Format › Thousands marks, $1,234.00
+walk: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ)
+walk: tablet: Settings › Format › Date format, Region default: 18/12/2026
+walk: tablet: Settings › Format › Time format, Region default: 12-hour
+walk: tablet: Settings › Format › First day of the week, Region default: Monday
+walk: tablet: Settings › Privacy and security
+walk: tablet: Settings › Privacy and security › App lock, Off
+walk: tablet: Settings › Privacy and security › Hide from screenshots
+walk: tablet: Settings › Privacy and security › Add where photos were taken
+walk: tablet: Settings › Help
+walk: tablet: Settings › About
+walk: tablet: Settings › About › App version, 0.22.0
+walk: tablet: Settings › About › Core version, 0.33.0
+walk: tablet: Settings › About › Made by, Plenty Software
+walk: tablet: Settings › About › What's new
+walk: tablet: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
+walk: tablet: Settings › About › Privacy
+walk: tablet: Settings › Plenty Software
+75 screenshots, 0 problems: out/report.md
 ```

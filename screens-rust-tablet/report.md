@@ -4,98 +4,102 @@
 
 None.
 
+The app's language: en-AU.
+Made-up content: tools/screens_seed.sh (done).
+
 ## tablet
 
 - `001.png` tablet: first open 1
-- `002.png` tablet: main screen
-- `003.png` tablet: Settings
-- `004.png` tablet: Settings › Your data
+- `002.png` tablet: first open 2
+  - (no Plenty Connect in Settings: Join Plenty Connect not checked)
+- `003.png` tablet: main screen
+- `004.png` tablet: Settings
+- `005.png` tablet: Settings › Your data
   - Your data: opened Your data
   - Choose what to export: opened another app or Android's own screen
   - Choose what to import: opened another app or Android's own screen
-- `005.png` tablet: Settings › Your data › Transfer between devices
+- `006.png` tablet: Settings › Your data › Transfer between devices
   - Transfer between devices: opened Move your data
   - Save to a folder: opened another app or Android's own screen
   - Share: opened another app or Android's own screen
   - From a file: opened another app or Android's own screen
-- `006.png` tablet: Settings › Your data › What's stored (over the page)
-  - What's stored: changed the page
-- `007.png` tablet: Settings › Recycle bin
+- `007.png` tablet: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `008.png` tablet: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `008.png` tablet: Settings › Recycle bin › Use the recycle bin (switched)
+- `009.png` tablet: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched on, then back
-- `009.png` tablet: Settings › Photos
+- `010.png` tablet: Settings › Photos
   - Photos: opened Photos
-- `010.png` tablet: Settings › Photos › Format, JPEG (over the page)
+- `011.png` tablet: Settings › Photos › Format, JPEG (over the page)
   - Format, JPEG: opened a dialog
-- `011.png` tablet: Settings › Photos › Quality, Better (over the page)
+- `012.png` tablet: Settings › Photos › Quality, Better (over the page)
   - Quality, Better: opened a dialog
-- `012.png` tablet: Settings › Photos › Why are some options missing? (over the page)
+- `013.png` tablet: Settings › Photos › Why are some options missing? (over the page)
   - Why are some options missing?: changed the page
-- `013.png` tablet: Settings › Picture processing
+- `014.png` tablet: Settings › Picture processing
   - Picture processing: opened Picture processing
-- `014.png` tablet: Settings › Picture processing › Processing level, Medium (over the page)
+- `015.png` tablet: Settings › Picture processing › Processing level, Medium (over the page)
   - Processing level, Medium: opened a dialog
-- `015.png` tablet: Settings › Picture processing › Never make me wait (switched)
+- `016.png` tablet: Settings › Picture processing › Never make me wait (switched)
   - Never make me wait: switched on, then back
-- `016.png` tablet: Settings › Picture processing › Keep the original too (switched)
+- `017.png` tablet: Settings › Picture processing › Keep the original too (switched)
   - Keep the original too: switched on, then back
-- `017.png` tablet: Settings › Models
-  - Models: opened Models
 - `018.png` tablet: Settings › Videos
   - Videos: opened Videos
 - `019.png` tablet: Settings › Videos › Frames per second, 30 (over the page)
   - Frames per second, 30: opened a dialog
-- `020.png` tablet: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
+- `020.png` tablet: Settings › Videos › Microphone, The phone's own (over the page)
+  - Microphone, The phone's own: opened a dialog
+- `021.png` tablet: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
   - Time-lapse speed, ×10. What Auto means on the Time-lapse chip: opened a dialog
-- `021.png` tablet: Settings › Videos › Why are some options missing? (over the page)
+- `022.png` tablet: Settings › Videos › Why are some options missing? (over the page)
   - Why are some options missing?: changed the page
-- `022.png` tablet: Settings › Scanning
+- `023.png` tablet: Settings › Scanning
   - Scanning: opened Scanning
-- `023.png` tablet: Settings › Scanning › Start Scan in, Auto (over the page)
+- `024.png` tablet: Settings › Scanning › Start Scan in, Auto (over the page)
   - Start Scan in, Auto: opened a dialog
-- `024.png` tablet: Settings › Scanning › Open safe links straight away (switched)
+- `025.png` tablet: Settings › Scanning › Open safe links straight away (switched)
   - Open safe links straight away: switched on, then back
-- `025.png` tablet: Settings › Buttons and gestures
+- `026.png` tablet: Settings › Buttons and gestures
   - Buttons and gestures: opened Buttons and gestures
-- `026.png` tablet: Settings › Buttons and gestures › Volume buttons, Shutter (over the page)
+- `027.png` tablet: Settings › Buttons and gestures › Volume buttons, Shutter (over the page)
   - Volume buttons, Shutter: opened a dialog
-- `027.png` tablet: Settings › Buttons and gestures › Bluetooth shutter buttons (switched)
+- `028.png` tablet: Settings › Buttons and gestures › Bluetooth shutter buttons (switched)
   - Bluetooth shutter buttons: switched on, then back
-- `028.png` tablet: Settings › Buttons and gestures › Hold the shutter for a burst (switched)
+- `029.png` tablet: Settings › Buttons and gestures › Hold the shutter for a burst (switched)
   - Hold the shutter for a burst: switched on, then back
-- `029.png` tablet: Settings › Buttons and gestures › Vibrate when taking a photo (switched)
+- `030.png` tablet: Settings › Buttons and gestures › Vibrate when taking a photo (switched)
   - Vibrate when taking a photo: switched on, then back
-- `030.png` tablet: Settings › When Camera opens
+- `031.png` tablet: Settings › When Camera opens
   - When Camera opens: opened When Camera opens
-- `031.png` tablet: Settings › When Camera opens › Remember quick settings (switched)
+- `032.png` tablet: Settings › When Camera opens › Remember quick settings (switched)
   - Remember quick settings: switched on, then back
-- `032.png` tablet: Settings › When Camera opens › Remember the last tab (switched)
+- `033.png` tablet: Settings › When Camera opens › Remember the last tab (switched)
   - Remember the last tab: switched on, then back
-- `033.png` tablet: Settings › Where photos are saved
+- `034.png` tablet: Settings › Where photos are saved
   - Where photos are saved: opened Where photos are saved
   - Folder, DCIM/Camera: opened another app or Android's own screen
-- `034.png` tablet: Settings › Permissions
+- `035.png` tablet: Settings › Permissions
   - Permissions: opened Permissions
   - Camera, Not allowed. To show you the picture and take photos and video.: opened another app or Android's own screen
   - Microphone, Not allowed. To record sound with your videos.: opened another app or Android's own screen
   - Location, Not allowed. Only to put the place in a photo, if you turn that on.: opened another app or Android's own screen
   - Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `035.png` tablet: Settings › Make it yours
+- `036.png` tablet: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `036.png` tablet: Settings › Make it yours › Add the Quick Settings tile (over the page)
+- `037.png` tablet: Settings › Make it yours › Add the Quick Settings tile (over the page)
   - Add the Quick Settings tile: changed the page
-- `037.png` tablet: Settings › Make it yours › Theme, Follow phone (over the page)
+- `038.png` tablet: Settings › Make it yours › Theme, Follow phone (over the page)
   - Theme, Follow phone: opened a dialog
-- `038.png` tablet: Settings › Make it yours › App colour (a list of 10)
+- `039.png` tablet: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `039.png` tablet: Settings › Make it yours › Accent (a list of 10)
+- `040.png` tablet: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `040.png` tablet: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `041.png` tablet: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `041.png` tablet: Settings › Make it yours › Style, Plenty (over the page)
-  - Style, Plenty: opened a dialog
+  - Style, Plenty: did nothing on screen
 - `042.png` tablet: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
 - `043.png` tablet: Settings › Make it yours › Spacing, Normal (over the page)
@@ -133,45 +137,42 @@ None.
 - `059.png` tablet: Settings › Accessibility › Messages stay longer (switched)
   - Messages stay longer: switched on, then back
   - Phone's accessibility settings: opened another app or Android's own screen
-- `060.png` tablet: Settings › Language and region
-  - Language and region: opened Language and region
-- `061.png` tablet: Settings › Language and region › Language, English (over the page)
-  - Language, English: opened a dialog
-- `062.png` tablet: Settings › Language and region › Region, As the phone: United States (a list of 14)
-  - Region, As the phone: United States: opened a list of 14 choices
-- `063.png` tablet: Settings › Language and region › Format
+  - Language and region: did nothing on screen
+- `060.png` tablet: Settings › Format
   - Format: opened Format
-- `064.png` tablet: Settings › Language and region › Format › Units, Region default: Imperial (over the page)
-  - Units, Region default: Imperial: opened a dialog
-- `065.png` tablet: Settings › Language and region › Format › Temperature, Region default: Fahrenheit (°F) (over the page)
-  - Temperature, Region default: Fahrenheit (°F): opened a dialog
-- `066.png` tablet: Settings › Language and region › Format › Currency, Region default: USD (a list of 14)
-  - Currency, Region default: USD: opened a list of 14 choices
-- `067.png` tablet: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+- `061.png` tablet: Settings › Format › Units, Region default: Metric (over the page)
+  - Units, Region default: Metric: opened a dialog
+- `062.png` tablet: Settings › Format › Temperature, Region default: Celsius (°C) (over the page)
+  - Temperature, Region default: Celsius (°C): opened a dialog
+- `063.png` tablet: Settings › Format › Currency, Region default: AUD (a list of 14)
+  - Currency, Region default: AUD: opened a list of 14 choices
+- `064.png` tablet: Settings › Format › Thousands marks, $1,234.00 (over the page)
   - Thousands marks, $1,234.00: opened a dialog
-- `068.png` tablet: Settings › Language and region › Format › Date format, Region default: 12/17/2026 (a list of 10)
-  - Date format, Region default: 12/17/2026: opened a list of 10 choices
-- `069.png` tablet: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+- `065.png` tablet: Settings › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+  - Energy, Region default: Kilojoules (kJ): opened a dialog
+- `066.png` tablet: Settings › Format › Date format, Region default: 18/12/2026 (a list of 10)
+  - Date format, Region default: 18/12/2026: opened a list of 10 choices
+- `067.png` tablet: Settings › Format › Time format, Region default: 12-hour (over the page)
   - Time format, Region default: 12-hour: opened a dialog
-- `070.png` tablet: Settings › Language and region › Format › First day of the week, Region default: Sunday (over the page)
-  - First day of the week, Region default: Sunday: opened a dialog
-- `071.png` tablet: Settings › Format
-  - Format: opened Format
-- `072.png` tablet: Settings › Privacy and security
+- `068.png` tablet: Settings › Format › First day of the week, Region default: Monday (over the page)
+  - First day of the week, Region default: Monday: opened a dialog
+- `069.png` tablet: Settings › Privacy and security
   - Privacy and security: opened Privacy and security
-- `073.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
+- `070.png` tablet: Settings › Privacy and security › App lock, Off (a list of 16)
   - App lock, Off: opened a list of 16 choices
-- `074.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
+- `071.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
   - Add where photos were taken: opened another app or Android's own screen
-  - Help: opened another app or Android's own screen
-- `075.png` tablet: Settings › About
+- `072.png` tablet: Settings › Help (over the page)
+  - Help: opened a dialog
+- `073.png` tablet: Settings › About
   - About: opened About
-- `076.png` tablet: Settings › About › App version, 0.21.0 (over the page)
-  - App version, 0.21.0: changed the page
-- `077.png` tablet: Settings › About › Core version, 0.27.0 (over the page)
-  - Core version, 0.27.0: changed the page
+- `074.png` tablet: Settings › About › App version, 0.22.0 (over the page)
+  - App version, 0.22.0: changed the page
+- `075.png` tablet: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
-  - Privacy: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
+  - This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.: did nothing on screen
+  - Privacy: opened another app or Android's own screen
   - Plenty Software: opened another app or Android's own screen
