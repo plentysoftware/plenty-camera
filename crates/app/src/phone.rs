@@ -32,6 +32,10 @@ pub trait Phone: Send + Sync {
     fn sdk(&self) -> i32;
     /// The SIM's, the network's and the phone's countries (for the shutter-sound law).
     fn countries(&self) -> Vec<String>;
+    /// Is this app genuine? (About): Some(true) signed with the Plenty app key, Some(false) not, None unknown.
+    fn genuine(&self) -> Option<bool> {
+        None
+    }
     /// Whether an app is installed.
     fn installed(&self, package: &str) -> bool;
     /// A line for the phone's log (ids and counts only).
