@@ -67,8 +67,16 @@ impl Phone for Android {
     fn take(&self, path: &str, flash: &str, mirror: bool, place: Option<(f64, f64)>) {
         let _ = cam::take(self.0, path, flash, mirror, place);
     }
-    fn record(&self, name: &str, path: &str, sound: bool) {
-        let _ = cam::record(self.0, name, path, sound);
+    fn record(&self, name: &str, path: &str, sound: bool, mic: &str) {
+        // 0.3.3's "phone" is the phone's own microphone
+        let id = if mic == "phone" { "builtin" } else { mic };
+        let _ = cam::record_with(self.0, name, path, sound, cam::Mic::from_id(id));
+    }
+    fn mics(&self) -> Vec<String> {
+        plenty_shell::audio::mics(self.0)
+            .into_iter()
+            .map(|m| m.kind.id().to_string())
+            .collect()
     }
     fn pause(&self) {
         let _ = cam::pause(self.0);

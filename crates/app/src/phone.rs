@@ -56,7 +56,12 @@ pub trait Phone: Send + Sync {
     /// Takes a photo into `path`.
     fn take(&self, path: &str, flash: &str, mirror: bool, place: Option<(f64, f64)>);
     /// Starts filming.
-    fn record(&self, name: &str, path: &str, sound: bool);
+    /// Starts filming, the sound from `mic` (the Microphone setting: auto, phone, usb, bluetooth).
+    fn record(&self, name: &str, path: &str, sound: bool, mic: &str);
+    /// The kinds of microphone connected now (builtin, wired, usb, bluetooth).
+    fn mics(&self) -> Vec<String> {
+        Vec::new()
+    }
     /// Pauses filming.
     fn pause(&self);
     /// Carries on filming.
@@ -189,7 +194,7 @@ impl Phone for Desk {
     fn cam_place(&self, _x: i32, _y: i32, _w: i32, _h: i32) {}
     fn cam_close(&self) {}
     fn take(&self, _path: &str, _flash: &str, _mirror: bool, _place: Option<(f64, f64)>) {}
-    fn record(&self, _name: &str, _path: &str, _sound: bool) {}
+    fn record(&self, _name: &str, _path: &str, _sound: bool, _mic: &str) {}
     fn pause(&self) {}
     fn resume(&self) {}
     fn stop(&self) {}
