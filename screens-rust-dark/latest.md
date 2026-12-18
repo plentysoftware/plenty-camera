@@ -1,105 +1,15 @@
-# screens-rust-dark: cancelled
+# screens-rust-dark: success
 
-- commit: 083d50cdda526fb91adbabde954f31ce8ed49512
+- commit: 3e92000a1f73fb8693f4e5f02faa88e1dfbd31d6
 - ref: rust
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50252379976
-- time: 2026-12-18T09:02:15Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50379963097
+- time: 2026-12-18T21:41:12Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
-> Task :shell:bundleLibCompileToJarDebug
-
-> Task :shell-camera:compileDebugJavaWithJavac
-Note: /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android-camera/src/main/java/org/plentysoftware/shell/camera/PlentyCamera.java uses or overrides a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-
-> Task :shell-camera:generateDebugAssets UP-TO-DATE
-> Task :shell-camera:bundleLibCompileToJarDebug
-> Task :shell-camera:mergeDebugAssets
-> Task :app:compileDebugKotlin NO-SOURCE
-> Task :app:compileDebugJavaWithJavac
-> Task :app:mergeDebugAssets
-> Task :app:compressDebugAssets
-> Task :app:generateDebugGlobalSynthetics
-> Task :app:compressDebugJavaRes NO-SOURCE
-> Task :shell:compressDebugJavaRes NO-SOURCE
-> Task :shell-camera:compressDebugJavaRes NO-SOURCE
-> Task :app:mergeDebugJavaResource
-> Task :app:desugarDebugFileDependencies
-> Task :app:checkDebugDuplicateClasses
-> Task :shell-camera:bundleLibRuntimeToDirDebug
-> Task :shell:writeDebugAarMetadata
-> Task :shell:bundleLibRuntimeToDirDebug
-> Task :shell-camera:writeDebugAarMetadata
-> Task :app:checkDebugAarMetadata
-> Task :app:mapDebugSourceSetPaths
-> Task :app:compileDebugNavigationResources
-> Task :app:createDebugCompatibleScreenManifests
-> Task :app:extractDeepLinksDebug
-> Task :shell:extractDeepLinksDebug
-> Task :app:mergeLibDexDebug
-> Task :shell-camera:extractDeepLinksDebug
-
-> Task :shell:processDebugManifest
-/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell/android/src/main/AndroidManifest.xml:95:9-96:96 Warning:
-	activity#com.journeyapps.barcodescanner.CaptureActivity@android:screenOrientation was tagged at AndroidManifest.xml:95 to replace other declarations but no other declaration present
-
-> Task :shell-camera:processDebugManifest
-> Task :shell:mapDebugSourceSetPaths
-> Task :app:mergeDebugResources
-
-> Task :app:processDebugMainManifest
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/main/AndroidManifest.xml:45:37-70 Warning:
-	android:extractNativeLibs should not be specified in this source AndroidManifest.xml file. See https://d.android.com/guide/topics/manifest/application-element#extractNativeLibs for more information.
-The AGP Upgrade Assistant can remove the attribute from the AndroidManifest.xml file and update the build file accordingly. See https://d.android.com/studio/build/agp-upgrade-assistant for more information.
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
-	uses-permission#android.permission.USE_FINGERPRINT was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
-	uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
-	uses-permission#android.permission.INTERNET was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
-	uses-permission#android.permission.CHANGE_WIFI_MULTICAST_STATE was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
-
-> Task :app:processDebugManifest
-> Task :app:processDebugManifestForPackage
-> Task :shell:compileDebugLibraryResources
-> Task :shell-camera:mapDebugSourceSetPaths
-> Task :shell-camera:compileDebugLibraryResources
-> Task :app:mergeDebugJniLibFolders
-> Task :shell:mergeDebugJniLibFolders
-> Task :shell:mergeDebugNativeLibs NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectOnly
-> Task :shell-camera:mergeDebugJniLibFolders
-> Task :shell-camera:mergeDebugNativeLibs NO-SOURCE
-> Task :shell-camera:copyDebugJniLibsProjectOnly
-> Task :app:processDebugResources
-> Task :app:mergeExtDexDebug
-> Task :app:validateSigningDebug
-> Task :app:dexBuilderDebug
-> Task :app:mergeProjectDexDebug
-> Task :app:writeDebugAppMetadata
-> Task :app:writeDebugSigningConfigVersions
-> Task :shell:checkDebugAarMetadata
-> Task :shell:stripDebugDebugSymbols NO-SOURCE
-> Task :shell:copyDebugJniLibsProjectAndLocalJars
-> Task :app:mergeDebugNativeLibs
-> Task :shell:extractDebugAnnotations
-> Task :shell:extractDeepLinksForAarDebug
-> Task :shell:mergeDebugGeneratedProguardFiles
-> Task :shell:mergeDebugConsumerProguardFiles
-> Task :shell:prepareDebugArtProfile
-> Task :shell:prepareLintJarForPublish
-
-> Task :app:stripDebugDebugSymbols
-Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libocrs.so, libplenty_camera.so, librten.so, libsurface_util_jni.so. Run with --info option to learn more.
-
-> Task :shell:mergeDebugJavaResource
-> Task :shell-camera:checkDebugAarMetadata
-> Task :shell:syncDebugLibJars
 > Task :shell:bundleDebugAar
 > Task :shell:assembleDebug
 > Task :shell-camera:stripDebugDebugSymbols NO-SOURCE
@@ -114,10 +24,14 @@ Unable to strip the following libraries, packaging them as they are: libimage_pr
 > Task :shell-camera:syncDebugLibJars
 > Task :shell-camera:bundleDebugAar
 > Task :shell-camera:assembleDebug
+> Task :app:processDebugResources
+> Task :app:dexBuilderDebug
+> Task :app:mergeExtDexDebug
+> Task :app:mergeProjectDexDebug
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797581971372.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797626084318.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/android/build/reports/problems/problems-report.html
 
@@ -127,7 +41,93 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 39s
+BUILD SUCCESSFUL in 44s
 91 actionable tasks: 91 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+walk: dark: Settings › Your data
+walk: dark: Settings › Your data › Choose what to export
+walk: dark: Settings › Your data › Choose what to import
+walk: dark: Settings › Your data › Transfer between devices
+walk: dark: Settings › Your data › Transfer between devices › Save to a folder
+walk: dark: Settings › Your data › Transfer between devices › Share
+walk: dark: Settings › Your data › Transfer between devices › From a file
+walk: dark: Settings › Your data › What's stored
+walk: dark: Settings › Recycle bin
+walk: dark: Settings › Recycle bin › Use the recycle bin
+walk: dark: Settings › Photos
+walk: dark: Settings › Photos › Format, JPEG
+walk: dark: Settings › Photos › Quality, Better
+walk: dark: Settings › Photos › Why are some options missing?
+walk: dark: Settings › Picture processing
+walk: dark: Settings › Picture processing › Processing level, Medium
+walk: dark: Settings › Picture processing › Never make me wait
+walk: dark: Settings › Picture processing › Keep the original too
+walk: dark: Settings › Videos
+walk: dark: Settings › Videos › Frames per second, 30
+walk: dark: Settings › Videos › Microphone, The phone's own
+walk: dark: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip
+walk: dark: Settings › Videos › Why are some options missing?
+walk: dark: Settings › Scanning
+walk: dark: Settings › Scanning › Start Scan in, Auto
+walk: dark: Settings › Scanning › Open safe links straight away
+walk: dark: Settings › Buttons and gestures
+walk: dark: Settings › Buttons and gestures › Volume buttons, Shutter
+walk: dark: Settings › Buttons and gestures › Bluetooth shutter buttons
+walk: dark: Settings › Buttons and gestures › Hold the shutter for a burst
+walk: dark: Settings › Buttons and gestures › Vibrate when taking a photo
+walk: dark: Settings › When Camera opens
+walk: dark: Settings › When Camera opens › Remember quick settings
+walk: dark: Settings › When Camera opens › Remember the last tab
+walk: dark: Settings › Where photos are saved
+walk: dark: Settings › Where photos are saved › Folder, DCIM/Camera
+walk: dark: Settings › Permissions
+walk: dark: Settings › Permissions › Camera, Not allowed. To show you the picture and take photos and video.
+walk: dark: Settings › Permissions › Microphone, Not allowed. To record sound with your videos.
+walk: dark: Settings › Permissions › Location, Not allowed. Only to put the place in a photo, if you turn that on.
+walk: dark: Settings › Permissions › Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.
+walk: dark: Settings › Permissions › App permissions
+walk: dark: Settings › Make it yours
+walk: dark: Settings › Accessibility
+walk: dark: Settings › Accessibility › Text size, Normal
+walk: dark: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: dark: Settings › Accessibility › Bold text
+walk: dark: Settings › Accessibility › High contrast
+walk: dark: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: dark: Settings › Accessibility › Easier reading spacing
+walk: dark: Settings › Accessibility › Show ticks on switches
+walk: dark: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: dark: Settings › Accessibility › Bigger buttons
+walk: dark: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: dark: Settings › Accessibility › No swiping
+walk: dark: Settings › Accessibility › Less motion
+walk: dark: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: dark: Settings › Accessibility › Messages stay longer
+walk: dark: Settings › Accessibility › Phone's accessibility settings
+walk: dark: Settings › Language and region
+walk: dark: Settings › Language and region › Language, English
+walk: dark: Settings › Language and region › Region, As the phone: Australia
+walk: dark: Settings › Language and region › Format
+walk: dark: Settings › Language and region › Format › Units, Region default: Metric
+walk: dark: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: dark: Settings › Language and region › Format › Currency, Region default: AUD
+walk: dark: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: dark: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: dark: Settings › Language and region › Format › Date format, Region default: 18/12/2026
+walk: dark: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: dark: Settings › Language and region › Format › First day of the week, Region default: Monday
+walk: dark: Settings › Format
+walk: dark: Settings › Privacy and security
+walk: dark: Settings › Privacy and security › App lock, Off
+walk: dark: Settings › Privacy and security › Hide from screenshots
+walk: dark: Settings › Privacy and security › Add where photos were taken
+walk: dark: Settings › Help
+walk: dark: Settings › About
+walk: dark: Settings › About › App version, 0.22.0
+walk: dark: Settings › About › Core version, 0.33.0
+walk: dark: Settings › About › Made by, Plenty Software
+walk: dark: Settings › About › What's new
+walk: dark: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
+walk: dark: Settings › About › Privacy
+walk: dark: Settings › Plenty Software
+68 screenshots, 0 problems: out/report.md
 ```
