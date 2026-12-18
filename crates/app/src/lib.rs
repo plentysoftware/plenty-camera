@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 
 #[cfg(target_os = "android")]
 mod android;
+mod help;
 pub mod phone;
 pub mod work;
 
@@ -353,6 +354,7 @@ fn caps_of(f: &plenty_shell::camera::Facts, own: &[String]) -> Caps {
 pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
     phone.log("start");
     let files = phone.files();
+    plenty_shell::privacy_round::start(files.clone(), privacy_pieces());
     let (mut k, report) = files.as_deref().map(keep::load).unwrap_or_default();
     if let Some(r) = &report {
         phone.log(&format!(
@@ -441,6 +443,18 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
         mic_asked: false,
         was_live: true,
     }));
+    // Help and Send feedback
+    {
+        let p2 = phone.clone();
+        let open_link = move |u: &str| {
+            let _ = p2.open_link(u);
+        };
+        help::wire(win, pages::app, open_link, |w: &CameraWindow, t: String| {
+            w.set_message(t.into())
+        });
+    }
+    // Share privately and plain file names, from the start
+    let _ = plenty_shell::privacy_round::apply(&st.borrow().shared());
     STATE.with(|s| *s.borrow_mut() = Some(st.clone()));
     {
         let mut s = st.borrow_mut();
@@ -1942,23 +1956,14 @@ fn big_picture(s: &Ui, uri: &str) -> Option<slint::Image> {
     Some(slint::Image::from_rgba8(buf))
 }
 
-/// A copy to share: the place removed when that's on (Send to always removes it); with Share privately (Privacy and
-/// security, on to start) the location and hidden details are taken out of the copy, and with plain file names it
-/// goes out as "photo-1.jpg" rather than the photo's own name.
+/// A copy to share: the place removed when that's on (Send to always removes it). Share privately and plain file
+/// names are applied by Plenty Core's share as it goes out (privacy_round).
 fn share_copy(s: &Ui, t: &Taken, always_clear: bool) -> Option<PathBuf> {
-    let sh = s.shared();
-    let name = plenty_privacy::names::shared_name(sh.plain_names, &t.name, 1);
-    let path = s.phone.shared_path(&name)?;
+    let path = s.phone.shared_path(&t.name)?;
     s.phone.copy_out(&t.uri, &path.to_string_lossy())?;
     if always_clear || s.k.prefs.on(key::REMOVE_LOCATION) {
         let b = std::fs::read(&path).ok()?;
         std::fs::write(&path, camera::exif::without_place(&b)).ok()?;
-    }
-    if sh.share_privately {
-        let b = std::fs::read(&path).ok()?;
-        if let Ok((clean, _)) = plenty_privacy::strip::strip_bytes(&b, &t.name) {
-            std::fs::write(&path, clean).ok()?;
-        }
     }
     Some(path)
 }
@@ -2070,16 +2075,23 @@ fn ctx(s: &Ui) -> Ctx {
         // the privacy round's pieces Camera turns on (Plenty Core's docs/PRIVACY-ROUND.md): Share privately and plain
         // file names for the photos it shares, and Is this app genuine? in About. Camera never goes online (no internet
         // permission), so no offline mode, proxy or What this app sent.
-        privacy: plenty_ui::privacy::Privacy {
-            pieces: plenty_ui::privacy::Pieces {
-                share_privately: true,
-                plain_names: true,
-                ..Default::default()
-            },
-            genuine: s.phone.genuine(),
-            sent: Vec::new(),
-            now: (s.now(), 0),
-        },
+        privacy: plenty_shell::privacy_round::privacy(
+            privacy_pieces(),
+            s.phone.genuine(),
+            s.now(),
+            0,
+        ),
+    }
+}
+
+/// The privacy round's pieces Camera turns on (Plenty Core's docs/PRIVACY-ROUND.md): Share privately and plain file
+/// names for the photos it shares. Camera never goes online (no internet permission): no offline mode, proxy or What
+/// this app sent.
+fn privacy_pieces() -> plenty_ui::privacy::Pieces {
+    plenty_ui::privacy::Pieces {
+        share_privately: true,
+        plain_names: true,
+        ..Default::default()
     }
 }
 
@@ -2196,6 +2208,9 @@ fn set_value(win: &CameraWindow, s: &mut Ui, k: &str, v: &Value) {
         }
         if k == "plenty_secure_screen" {
             s.phone.secure(sh.hide_screens);
+        }
+        if k.starts_with("plenty_share") || k == "plenty_plain_names" {
+            let _ = plenty_shell::privacy_round::apply(&sh);
         }
         apply_look(win, s);
     } else if !pages::set(&mut s.k.prefs, k, v) {
@@ -2339,6 +2354,11 @@ fn settings_action(win: &CameraWindow, s: &mut Ui, id: &str) {
             plenty_ui::actions::System::Notifications => "notifications",
             plenty_ui::actions::System::AppDetails => "app",
         }),
+        // Help and Send feedback, the app's own pages (Plenty Core 0.33.0)
+        Some(plenty_ui::actions::Do::Help) => crate::help::open_help(win),
+        Some(plenty_ui::actions::Do::Feedback) => {
+            crate::help::open_feedback(win, &app, &s.phone.sdk().to_string())
+        }
         Some(plenty_ui::actions::Do::Confirm {
             title,
             body,
@@ -2892,6 +2912,8 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
             Tapped::Open(url) => {
                 s.phone.open_link(&url);
             }
+            // Camera has no Plenty Connect (no internet permission): no Join row to answer
+            Tapped::Join => {}
             Tapped::Nothing => {}
         }
     });
