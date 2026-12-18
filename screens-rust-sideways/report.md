@@ -4,22 +4,25 @@
 
 None.
 
+The app's language: en-AU.
+Made-up content: tools/screens_seed.sh (done).
+
+(sideways: Android didn't turn the screen; it's made 2400 × 1080 instead)
+
 ## sideways
 
 - `001.png` sideways: first open 1
-- `002.png` sideways: main screen
-- `003.png` sideways: Settings
-- `004.png` sideways: Settings › Your data
+- `002.png` sideways: first open 2
+  - (no Plenty Connect in Settings: Join Plenty Connect not checked)
+- `003.png` sideways: main screen
+- `004.png` sideways: Settings
+- `005.png` sideways: Settings › Your data
   - Your data: opened Your data
-  - Choose what to export: opened another app or Android's own screen
+  - Choose what to export: did nothing on screen
   - Choose what to import: opened another app or Android's own screen
-- `005.png` sideways: Settings › Your data › Transfer between devices
-  - Transfer between devices: opened Move your data
-  - Save to a folder: opened another app or Android's own screen
-  - Share: opened another app or Android's own screen
-  - From a file: opened another app or Android's own screen
+  - Transfer between devices: did nothing on screen
 - `006.png` sideways: Settings › Your data › What's stored (over the page)
-  - What's stored: changed the page
+  - What's stored: opened a dialog
 - `007.png` sideways: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
 - `008.png` sideways: Settings › Recycle bin › Use the recycle bin (switched)
@@ -28,77 +31,140 @@ None.
   - Photos: opened Photos
 - `010.png` sideways: Settings › Photos › Format, JPEG (over the page)
   - Format, JPEG: opened a dialog
-- `011.png` sideways: Settings › Photos › Quality, Better (over the page)
-  - Quality, Better: opened a dialog
-- `012.png` sideways: Settings › Photos › Why are some options missing? (over the page)
+  - Quality, Better: did nothing on screen
+- `011.png` sideways: Settings › Photos › Why are some options missing? (over the page)
   - Why are some options missing?: changed the page
-- `013.png` sideways: Settings › Picture processing
+- `012.png` sideways: Settings › Picture processing
   - Picture processing: opened Picture processing
-- `014.png` sideways: Settings › Picture processing › Processing level, Medium (over the page)
+- `013.png` sideways: Settings › Picture processing › Processing level, Medium (over the page)
   - Processing level, Medium: opened a dialog
-- `015.png` sideways: Settings › Picture processing › Never make me wait (switched)
-  - Never make me wait: switched on, then back
-- `016.png` sideways: Settings › Picture processing › Keep the original too (switched)
+- `014.png` sideways: Settings › Picture processing › Never make me wait (switched)
+  - Never make me wait: switched (no change shown), then back
+- `015.png` sideways: Settings › Picture processing › Keep the original too (switched)
   - Keep the original too: switched on, then back
-- `017.png` sideways: Settings › Models
-  - Models: opened Models
-- `018.png` sideways: Settings › Videos
+- `016.png` sideways: Settings › Videos
   - Videos: opened Videos
-- `019.png` sideways: Settings › Videos › Frames per second, 30 (over the page)
+- `017.png` sideways: Settings › Videos › Frames per second, 30 (over the page)
   - Frames per second, 30: opened a dialog
-- `020.png` sideways: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
+  - Microphone, The phone's own: did nothing on screen
+- `018.png` sideways: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
   - Time-lapse speed, ×10. What Auto means on the Time-lapse chip: opened a dialog
-- `021.png` sideways: Settings › Videos › Why are some options missing? (over the page)
+- `019.png` sideways: Settings › Videos › Why are some options missing? (over the page)
   - Why are some options missing?: changed the page
-- `022.png` sideways: Settings › Scanning
+- `020.png` sideways: Settings › Scanning
   - Scanning: opened Scanning
-- `023.png` sideways: Settings › Scanning › Start Scan in, Auto (over the page)
+- `021.png` sideways: Settings › Scanning › Start Scan in, Auto (over the page)
   - Start Scan in, Auto: opened a dialog
-- `024.png` sideways: Settings › Scanning › Open safe links straight away (switched)
-  - Open safe links straight away: switched on, then back
-- `025.png` sideways: Settings › Buttons and gestures
-  - Buttons and gestures: opened Buttons and gestures
-- `026.png` sideways: Settings › Buttons and gestures › Volume buttons, Shutter (over the page)
-  - Volume buttons, Shutter: opened a dialog
-- `027.png` sideways: Settings › Buttons and gestures › Bluetooth shutter buttons (switched)
-  - Bluetooth shutter buttons: switched on, then back
-- `028.png` sideways: Settings › Buttons and gestures › Hold the shutter for a burst (switched)
-  - Hold the shutter for a burst: switched on, then back
-- `029.png` sideways: Settings › Buttons and gestures › Vibrate when taking a photo (switched)
-  - Vibrate when taking a photo: switched on, then back
-- `030.png` sideways: Settings › When Camera opens
+- `022.png` sideways: Settings › Scanning › Open safe links straight away (switched)
+  - Open safe links straight away: switched (no change shown), then back
+  - Buttons and gestures: did nothing on screen
+- `023.png` sideways: Settings › When Camera opens
   - When Camera opens: opened When Camera opens
-- `031.png` sideways: Settings › When Camera opens › Remember quick settings (switched)
+- `024.png` sideways: Settings › When Camera opens › Remember quick settings (switched)
   - Remember quick settings: switched on, then back
-- `032.png` sideways: Settings › When Camera opens › Remember the last tab (switched)
+- `025.png` sideways: Settings › When Camera opens › Remember the last tab (switched)
   - Remember the last tab: switched on, then back
-- `033.png` sideways: Settings › Where photos are saved
+- `026.png` sideways: Settings › Where photos are saved
   - Where photos are saved: opened Where photos are saved
   - Folder, DCIM/Camera: opened another app or Android's own screen
-- `034.png` sideways: Settings › Permissions
+- `027.png` sideways: Settings › Permissions
   - Permissions: opened Permissions
   - Camera, Not allowed. To show you the picture and take photos and video.: opened another app or Android's own screen
   - Microphone, Not allowed. To record sound with your videos.: opened another app or Android's own screen
   - Location, Not allowed. Only to put the place in a photo, if you turn that on.: opened another app or Android's own screen
   - Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.: opened another app or Android's own screen
   - App permissions: opened another app or Android's own screen
-- `035.png` sideways: Settings › Make it yours
+- `028.png` sideways: Settings › Make it yours
   - Make it yours: opened Make it yours
-- `036.png` sideways: Settings › Make it yours › Add the Quick Settings tile (over the page)
-  - Add the Quick Settings tile: changed the page
-- `037.png` sideways: Settings › Make it yours › Theme, Follow phone (over the page)
+  - Add the Quick Settings tile: did nothing on screen
+- `029.png` sideways: Settings › Make it yours › Theme, Follow phone (over the page)
   - Theme, Follow phone: opened a dialog
-- `038.png` sideways: Settings › Make it yours › App colour (a list of 10)
+- `030.png` sideways: Settings › Make it yours › App colour (a list of 10)
   - App colour: opened a list of 10 choices
-- `039.png` sideways: Settings › Make it yours › Accent (a list of 10)
+- `031.png` sideways: Settings › Make it yours › Accent (a list of 10)
   - Accent: opened a list of 10 choices
-- `040.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
+- `032.png` sideways: Settings › Make it yours › Same colours in every Plenty app (switched)
   - Same colours in every Plenty app: switched on, then back
-- `041.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
+- `033.png` sideways: Settings › Make it yours › Style, Plenty (over the page)
   - Style, Plenty: opened a dialog
-- `042.png` sideways: Settings › Make it yours › Corners, Round (over the page)
+- `034.png` sideways: Settings › Make it yours › Corners, Round (over the page)
   - Corners, Round: opened a dialog
-- `043.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
+- `035.png` sideways: Settings › Make it yours › Spacing, Normal (over the page)
   - Spacing, Normal: opened a dialog
-- `044.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
+- `036.png` sideways: Settings › Make it yours › Names under the tabs, Always (over the page)
   - Names under the tabs, Always: opened a dialog
+- `037.png` sideways: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `038.png` sideways: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `039.png` sideways: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched (no change shown), then back
+- `040.png` sideways: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched (no change shown), then back
+- `041.png` sideways: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched on, then back
+- `042.png` sideways: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
+- `043.png` sideways: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched on, then back
+- `044.png` sideways: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `045.png` sideways: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+- `046.png` sideways: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `047.png` sideways: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `048.png` sideways: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `049.png` sideways: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched (no change shown), then back
+- `050.png` sideways: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `051.png` sideways: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `052.png` sideways: Settings › Language and region
+  - Language and region: opened Language and region
+- `053.png` sideways: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `054.png` sideways: Settings › Language and region › Region, As the phone: Australia (over the page)
+  - Region, As the phone: Australia: opened a dialog
+- `055.png` sideways: Settings › Language and region › Format
+  - Format: opened Format
+- `056.png` sideways: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+  - Units, Region default: Metric: opened a dialog
+  - Temperature, Region default: Celsius (°C): did nothing on screen
+- `057.png` sideways: Settings › Language and region › Format › Currency, Region default: AUD (over the page)
+  - Currency, Region default: AUD: opened a dialog
+- `058.png` sideways: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+  - Thousands marks, $1,234.00: opened a dialog
+- `059.png` sideways: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+  - Energy, Region default: Kilojoules (kJ): opened a dialog
+- `060.png` sideways: Settings › Language and region › Format › Date format, Region default: 18/12/2026 (over the page)
+  - Date format, Region default: 18/12/2026: opened a dialog
+  - Time format, Region default: 12-hour: did nothing on screen
+- `061.png` sideways: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+  - First day of the week, Region default: Monday: opened a dialog
+  - Format: did nothing on screen
+- `062.png` sideways: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `063.png` sideways: Settings › Privacy and security › App lock, Off (a list of 12)
+  - App lock, Off: opened a list of 12 choices
+- `064.png` sideways: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
+- `065.png` sideways: Settings › Privacy and security › Add where photos were taken (switched)
+  - Add where photos were taken: switched (no change shown), then back
+- `066.png` sideways: Settings › Help (over the page)
+  - Help: opened a dialog
+- `067.png` sideways: Settings › About
+  - About: opened About
+- `068.png` sideways: Settings › About › App version, 0.22.0 (over the page)
+  - App version, 0.22.0: changed the page
+- `069.png` sideways: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.: did nothing on screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
