@@ -1,8 +1,43 @@
 # Plenty Camera status
 
+## Alignment round (18 Dec): 0.22.0 ready on `rust` (not released)
+
+**0.22.0 ready:** on Plenty Core 0.32.0 (Core `main` 43bf3ad), `VERSION_CODE` 8, release note `.github/release-note.md`. Runs on `rust`: Build 50252380118 green at 083d50c (earlier Builds ran out of Gradle's memory while packaging: `android/gradle.properties` now gives it 4 GB). **Paused (18 Dec, the laptop's drive at 58°C).** Screens queued at 083d50c; it needs Core v0.32.0 with the screens check's dialog fix (see Plenty Clock's STATUS), then the submodule moves to v0.32.0..
+
+- **Core 0.32.0 (from 0.27.0):** Transfer between devices' buttons and What's stored through `Tapped::Move` (Camera shows four: Save, Share, From a file, What's stored; no Wi-Fi rows, as Camera has no internet permission); What's stored is now the family's dialog (`plenty_ui::transfer::whats_stored`: Camera's folder sizes and the bin), it was a one-line message; Help, Plenty Software and the privacy policy through `Tapped::Open`; `export` says Camera's file has no password and no Plenty Connect details, so Transfer's warning no longer says "add a password when you're asked" (alignment part 2, Camera 4); Scan › From a photo through Android's photo picker (`Pick::Image`), never the file picker; licence `GPL-3.0-only`; Slint from `plenty-core/tools/slint.sh`; Screens with 180 minutes a screen and its seed through `PLENTY_SCREENS_BEFORE`. With the move come Plenty Core's fixes for every app: About shows the Core version and Privacy is last; wrapped rows no longer drawn over the next; scrolling shared pages keep clear of the gesture bar; tap to type (a swipe over a text box no longer opens the keyboard); first open's buttons scroll with the words at large text; bottom-bar labels keep their room; the screens walk reaches Settings' end and reports one that stops early.
+- **Models** hidden from Settings until Heavy processing comes (its page only said there were none yet; alignment 5).
+- **About said 0.21.0 on the released 0.21.1** (`crates/logic/src/pages.rs` kept its own version string): it says 0.22.0 now.
+- **GitHub's description** follows the family's pattern: "Plenty Camera: photos, video and scanning that stay on your phone. Free, open source, no ads, no tracking. Android." (alignment 9).
+- **The phone check's dead Welcome (findings 1.2.0 §16, Build 50074759402) was not reproduced.** On an Android emulator at API 35 and 36, launched from the launcher with nothing granted or answered, Start fresh worked on the released 0.21.1 APK and on that exact debug APK (Clock's branch `diag-first-open`, runs 50243150670 and 50243859414). See Plenty Clock's STATUS for what to capture if it happens again on the phone. The Welcome has no Join Plenty Connect because Camera has no Plenty Connect (no internet permission), by design.
+
+### Feature parity (0.22.0)
+
+Against 0.3.3 (the Kotlin app before the rewrite) and everything agreed since; REWRITE.md has each line's marks (E engine, L logic, S screen, P seen on the Pixel).
+
+- [x] Photo, Video, Scan and Pro; zoom, tap to focus, timer, grid, level, flash (Auto, On, Off, Always on); shape; volume keys, Bluetooth and headset buttons
+- [x] Real lenses only; sizes and modes the phone has; hidden, never greyed
+- [x] Picture processing None, Light, Medium; Never make me wait; Keep the original too
+- [x] Bursts with the sharpest as cover; Panorama, Astro, Long exposure, Dual exposure
+- [x] JPEG, Ultra HDR, HEIC, RAW beside the JPEG; H.264 and HDR video; Video, Video with no sound, Time-lapse, Slow motion
+- [x] Scan: live codes (Wi-Fi, contact, event, place, email, phone, message, member card to Wallet), words, pages into a PDF in Documents/Scans; From a photo
+- [x] Just taken; Send to Plants, Notes, Warranty, Recipes; Share; Edit; Favourite; Open in Gallery; delete to the bin with Undo
+- [x] The lock-screen camera with only that visit's photos; answers other apps' photo and video requests; the default camera
+- [x] Private: location off by default and removed when sharing; nothing downloaded; no internet permission
+- [x] Shutter sound forced on in Japan and South Korea; screen flash; mirror selfies
+- [x] Quick Settings tile; Record video and Scan shortcuts; App lock; Transfer between devices
+- [ ] **Microphone choice (USB, Bluetooth), stereo and wind noise.** In 0.3.3. Kept as settings but not applied, so hidden: the recorder in Plenty Core's camera shell (`android-camera`) needs an audio-source choice. Shared code: reported to the main session.
+- [ ] **Heavy processing and its Models page.** New in the rewrite, not in 0.3.3: needs its model in Plenty Core's `plenty-ml`; hidden until then.
+- [ ] **Palm timer.** New in the rewrite, not in 0.3.3: needs a hand finder (STATUS Held: MediaPipe's palm detector through `plenty-ml`, about a day of Core work); hidden until then.
+
+### Left, and why
+
+- The three above.
+- Declan's 5-minute check items (below) and the rest of the camera's pictures need the phone at the test card: the main session's phone round.
+- Open question (still): the thumbnail opens Just taken; with nothing taken it opens the phone's gallery.
+
 **Released:** **0.21.1 (beta)** (16 Dec 2026, VERSION_CODE 7 (APKs 71, 72, 73), on **Plenty Core 0.27.0** (5602622): the live picture's true shape, shutter feedback, four flash icons, saved photos cut to the chosen shape, and the speed pass (a photo taken 0.1 s after the tap). Declan's hand-held check passed. Fallback: 0.21.0 (`v0.21.0` at 409ac3c, on Plenty Core 0.24.0). Before it: 0.3.3 (beta), Kotlin.
 
-**Alignment round (18 Dec, on `rust`, for 0.22.0):** Settings › Make it yours › App colour and Accent open Plenty Core's colour picker (they did nothing: `Tapped::Colour` was dropped); the Allow camera card scrolls above the mode strip at large text (it lay over Panorama, Photo, Astro); the microphone choice is hidden until the recorder uses it (stereo and wind noise were never shown). 6d5ea51 and 54ff48c (cargo fmt): Build 50074759402 and Screens 50074759454 green; Screens shows App colour and Accent opening their list of 10.
+**Alignment round, first pass (18 Dec):** Settings › Make it yours › App colour and Accent open Plenty Core's colour picker (they did nothing: `Tapped::Colour` was dropped); the Allow camera card scrolls above the mode strip at large text (it lay over Panorama, Photo, Astro); the microphone choice is hidden until the recorder uses it (stereo and wind noise were never shown). 6d5ea51 and 54ff48c (cargo fmt): Build 50074759402 and Screens 50074759454 green; Screens shows App colour and Accent opening their list of 10.
 
 ## Fixed in 0.21.1
 - **The live picture's shape (all shapes, worst in Video).** Cause, measured: CameraX's PreviewView lays its SurfaceView out at the camera's buffer size (1600 x 1200 for photos, 1920 x 1080 for video, sideways) and corrects it with setScaleX/Y; a NativeActivity window draws no views, so that scale never reached the screen and the picture sat squashed in a landscape box at the top, with black below. Now the shell feeds its own SurfaceView whose size is the picture's shape, and logs every size (`adb logcat -s PlentyCamLayout plenty`).
