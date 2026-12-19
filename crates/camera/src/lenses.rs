@@ -237,7 +237,9 @@ mod tests {
     fn only_what_the_camera_reaches() {
         // the ultra-wide worked out from its lens (0.6) but the camera zooms out to 0.67: the button asks for 0.67
         let b = reachable(&[0.6, 1.0, 5.0], 0.67, 8.0);
-        assert_eq!(b, vec![0.67, 1.0]);
+        assert_eq!(b, vec![0.67, 1.0, 5.0]);
+        // a telephoto further than the camera zooms is left out
+        assert_eq!(reachable(&[0.6, 1.0, 5.0], 0.67, 4.0), vec![0.67, 1.0]);
         assert_eq!(label(b[0], false), ".7");
         // a camera that doesn't zoom out below 1: no ultra-wide button (it needs that lens opened by itself)
         assert_eq!(reachable(&[0.5, 1.0, 2.0], 1.0, 10.0), vec![1.0, 2.0]);
