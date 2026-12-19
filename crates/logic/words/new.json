@@ -2,7 +2,7 @@
   "about": "Plenty Camera's words newer than 0.3.3: from the design handover 1.0.0 (14 December 2026). A word here never replaces one in en.json; where the handover changes one of 0.3.3's words, the new one has its own key.",
   "words": {
     "cam_nt_allow_title": "Allow the camera",
-    "cam_nt_allow_body": "Plenty Camera needs it to show you the picture and take photos. Nothing leaves your phone.",
+    "cam_nt_allow_body": "Camera needs it to show you the picture and take photos. Nothing leaves your phone.",
     "cam_nt_promise": "Your photos, videos and scans stay on this phone. Nothing is sent anywhere, and there are no ads or tracking. Where a photo was taken is only added if you turn it on.",
     "cam_nt_settings_desc": "Photos, videos, scanning and how the buttons work",
     "cam_nt_processing_level": "Processing level",
@@ -94,6 +94,9 @@
     "cam_nt_shutter_vibrate_info": "A short buzz the moment a photo is taken.",
     "cam_nt_no_sound": "Filming without sound: the microphone isn't allowed. You can allow it in Settings › Permissions.",
     "cam_nt_sound_failed": "The microphone stopped working, so this video has no sound.",
-    "cam_nt_mic_ask": "Allow the microphone to film with sound, then tap Record again. Video with no sound films without asking."
+    "cam_nt_mic_ask": "Allow the microphone to film with sound, then tap Record again. Video with no sound films without asking.",
+    "cam_nt_hint_astro": "Prop it up or use a tripod. A photo takes a few minutes: many long pictures, lined up and joined",
+    "cam_nt_hint_night": "Hold still for a moment: a few pictures are lined up and joined",
+    "cam_nt_pro_meter": "Meter %1$s"
   }
 }

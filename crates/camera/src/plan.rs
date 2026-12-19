@@ -65,6 +65,38 @@ pub fn astro_seconds(minutes: u32) -> u32 {
     }
 }
 
+/// Camera's own Night (where the phone maker has none, or that setting is off): frames lined up and joined.
+pub const NIGHT_FRAMES: usize = 8;
+/// Night's longest frame, held in the hand (1/8 s).
+pub const NIGHT_LONGEST_NS: i64 = 125_000_000;
+/// Night's highest ISO.
+pub const NIGHT_ISO_CAP: i32 = 3200;
+/// Night is brought up at most this much.
+pub const NIGHT_MOST_GAIN: f32 = 4.0;
+/// Astro's longest frame (the camera may allow less).
+pub const ASTRO_LONGEST_NS: i64 = 16_000_000_000;
+/// Astro's highest ISO.
+pub const ASTRO_ISO_CAP: i32 = 3200;
+/// Astro aims a stop under mid-grey: the night sky should stay dark.
+pub const ASTRO_EV: f64 = -1.0;
+/// Astro is brought up at most this much.
+pub const ASTRO_MOST_GAIN: f32 = 8.0;
+/// Long exposure's longest single frame.
+pub const LONG_LONGEST_NS: i64 = 1_000_000_000;
+
+/// How much to bring a stack up: the light it wanted over what each frame got, from 1 to `most` times.
+pub fn stack_gain(wanted: f64, got: f64, most: f32) -> f32 {
+    if got <= 0.0 || !wanted.is_finite() {
+        return 1.0;
+    }
+    (wanted / got).clamp(1.0, f64::from(most.max(1.0))) as f32
+}
+
+/// How often a run takes a frame so its most frames spread over its time (0: one straight after another).
+pub fn frame_period_ms(run_ms: i64) -> i64 {
+    (run_ms / MAX_FRAMES as i64).max(0)
+}
+
 /// Time-lapse's chip choices.
 pub const LAPSE: [&str; 6] = ["auto", "5", "10", "30", "120", "walk"];
 /// Time-lapses play at 30 pictures a second.
@@ -181,6 +213,21 @@ pub mod pano {
             b -= 1;
         }
         (a, b)
+    }
+}
+
+#[cfg(test)]
+mod night_tests {
+    use super::*;
+
+    #[test]
+    fn gain_and_spacing() {
+        assert!((stack_gain(8.0, 2.0, 8.0) - 4.0).abs() < 1e-6);
+        assert!((stack_gain(80.0, 2.0, 8.0) - 8.0).abs() < 1e-6);
+        assert!((stack_gain(1.0, 2.0, 8.0) - 1.0).abs() < 1e-6);
+        assert!((stack_gain(1.0, 0.0, 8.0) - 1.0).abs() < 1e-6);
+        assert_eq!(frame_period_ms(120_000), 2000);
+        assert_eq!(frame_period_ms(0), 0);
     }
 }
 

@@ -69,7 +69,8 @@ impl Caps {
     }
 
     /// The Photo strip: Panorama · Portrait · Photo · Night · Astro · Long exposure · Dual exposure, with the phone
-    /// maker's two only when that setting is on and the phone has them.
+    /// maker's Portrait only when that setting is on and the phone has it. Night is always there: the phone maker's
+    /// where it has one and that setting is on, otherwise Camera's own (UI round, CAM-04).
     pub fn photo_modes(&self, own_modes: bool, limited: bool) -> Vec<&'static str> {
         if limited {
             return vec!["photo"];
@@ -78,12 +79,13 @@ impl Caps {
         if own_modes && self.portrait {
             v.push("portrait");
         }
-        v.push("photo");
-        if own_modes && self.night {
-            v.push("night");
-        }
-        v.extend(["astro", "long", "dual"]);
+        v.extend(["photo", "night", "astro", "long", "dual"]);
         v
+    }
+
+    /// Night is the phone maker's own (its extension), not Camera's stack of lined-up frames.
+    pub fn makers_night(&self, own_modes: bool) -> bool {
+        own_modes && self.night
     }
 
     /// The Video strip (Declan, 16 Dec 2026): Video · Video with no sound · Time-lapse · Slow motion, Slow motion only
@@ -228,15 +230,17 @@ mod tests {
         assert_eq!(p.tabs(true), vec!["photo", "video"]);
         assert_eq!(
             p.photo_modes(false, false),
-            vec!["panorama", "photo", "astro", "long", "dual"]
+            vec!["panorama", "photo", "night", "astro", "long", "dual"]
         );
         assert_eq!(
             p.photo_modes(true, false),
-            vec!["panorama", "photo", "astro", "long", "dual"]
+            vec!["panorama", "photo", "night", "astro", "long", "dual"]
         );
+        assert!(!p.makers_night(true));
         let mut n = p.clone();
         n.night = true;
         assert_eq!(n.photo_modes(true, false)[2], "night");
+        assert!(n.makers_night(true) && !n.makers_night(false));
         assert!(n.own_modes_row() && !p.own_modes_row());
         assert_eq!(p.video_modes(false), vec!["video", "mute", "lapse", "slow"]);
         assert_eq!(p.video_modes(true), vec!["video"]);

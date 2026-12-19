@@ -128,6 +128,57 @@ pub fn slide_zoom(start: f32, dx: f32, width: f32, min: f32, max: f32) -> f32 {
     (start.ln() + dx / width * span).exp().clamp(min, max)
 }
 
+/// The buttons the open camera really reaches, given its zoom range `min`..`max` (CAM-01). The phone's own camera
+/// turns to the ultra-wide when it zooms out below 1, so a wider lens is its widest zoom there (asked for exactly, so
+/// it's never refused); a lens it can't reach that way is left out until Camera can open that lens by itself. A
+/// longer lens shows when the zoom gets that far. 1 is always there.
+pub fn reachable(buttons: &[f32], min: f32, max: f32) -> Vec<f32> {
+    let mut out: Vec<f32> = vec![1.0];
+    for b in buttons {
+        let z = if *b < 0.99 {
+            if min < 0.95 {
+                min
+            } else {
+                continue;
+            }
+        } else if *b <= max + 0.01 {
+            *b
+        } else {
+            continue;
+        };
+        if !out.iter().any(|o| (o - z).abs() < 0.01) {
+            out.push(z);
+        }
+    }
+    out.sort_by(|a, b| a.total_cmp(b));
+    out
+}
+
+/// A zoom the camera takes: inside its range (1 when the range isn't known).
+pub fn clamp_zoom(z: f32, min: f32, max: f32) -> f32 {
+    let lo = min.max(0.1);
+    let hi = max.max(lo);
+    if z.is_finite() {
+        z.clamp(lo, hi)
+    } else {
+        1.0f32.clamp(lo, hi)
+    }
+}
+
+/// How much a slide changes the zoom: a slide the picture's whole width zooms four times (two stops), smooth and
+/// never too fast (Declan, 19 Dec).
+pub const SLIDE_FACTOR: f32 = 4.0;
+
+/// The zoom from a finger sliding `dx` across a picture `width` wide, from `start` (right zooms in, left out), on a
+/// log scale so it feels the same at every zoom, inside the camera's range.
+pub fn drag_zoom(start: f32, dx: f32, width: f32, min: f32, max: f32) -> f32 {
+    if width <= 0.0 {
+        return clamp_zoom(start, min, max);
+    }
+    let z = (start.max(0.1).ln() + dx / width * SLIDE_FACTOR.ln()).exp();
+    clamp_zoom(z, min, max)
+}
+
 #[cfg(test)]
 #[allow(clippy::indexing_slicing)]
 mod tests {
@@ -180,5 +231,29 @@ mod tests {
         let z = slide_zoom(1.0, 100.0, 100.0, 0.5, 10.0);
         assert!((z - 20.0f32.min(10.0)).abs() < 0.01 || z <= 10.0);
         assert_eq!(slide_zoom(1.0, 0.0, 100.0, 0.5, 10.0), 1.0);
+    }
+
+    #[test]
+    fn only_what_the_camera_reaches() {
+        // the ultra-wide worked out from its lens (0.6) but the camera zooms out to 0.67: the button asks for 0.67
+        let b = reachable(&[0.6, 1.0, 5.0], 0.67, 8.0);
+        assert_eq!(b, vec![0.67, 1.0]);
+        assert_eq!(label(b[0], false), ".7");
+        // a camera that doesn't zoom out below 1: no ultra-wide button (it needs that lens opened by itself)
+        assert_eq!(reachable(&[0.5, 1.0, 2.0], 1.0, 10.0), vec![1.0, 2.0]);
+        assert_eq!(reachable(&[], 1.0, 1.0), vec![1.0]);
+        assert!((clamp_zoom(0.6, 0.67, 8.0) - 0.67).abs() < 1e-6);
+        assert!((clamp_zoom(f32::NAN, 1.0, 8.0) - 1.0).abs() < 1e-6);
+        assert!((clamp_zoom(3.0, 1.0, 1.0) - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn sliding_zooms_gently() {
+        // the whole width: four times; half: twice; back the other way: back to the start
+        assert!((drag_zoom(1.0, 1000.0, 1000.0, 0.5, 20.0) - 4.0).abs() < 0.01);
+        assert!((drag_zoom(1.0, 500.0, 1000.0, 0.5, 20.0) - 2.0).abs() < 0.01);
+        assert!((drag_zoom(2.0, -500.0, 1000.0, 0.5, 20.0) - 1.0).abs() < 0.01);
+        assert!((drag_zoom(1.0, -5000.0, 1000.0, 0.67, 20.0) - 0.67).abs() < 0.01);
+        assert!((drag_zoom(3.0, 10.0, 0.0, 1.0, 2.0) - 2.0).abs() < 0.01);
     }
 }

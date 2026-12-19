@@ -18,6 +18,7 @@ pub mod work;
 
 use camera::caps::Caps;
 use camera::lenses::{self, Lens, LensKind};
+use camera::meter::{self, Exposure, Limits, Meter};
 use camera::names::{self, Stamp};
 use camera::plan::{self, LONG};
 use camera::settings::{self as cs, key, Processing};
@@ -28,7 +29,7 @@ use camera_logic::scan::{self, Found, Step};
 use camera_logic::view::{self, Filming, Framing, Opened, Shutter, View};
 use camera_logic::words::{fill, w};
 use phone::{Phone, Pick};
-use plenty_shell::camera::{Event, Manual, Open};
+use plenty_shell::camera::{Event, Frame, Manual, Open};
 use plenty_store::takeover::BinEntry;
 use plenty_ui::quick::{Quick, QuickRow};
 use plenty_ui::settings::{ids, Page, Value};
@@ -77,6 +78,9 @@ const APP_LOGO: &[u8] = include_bytes!("../ui/logo.svg");
 const BAR: u32 = 0x000000;
 const ACCENT: u32 = 0xF5B33A;
 
+/// Focus peaking's colour: a red that shows on most pictures.
+const PEAKING: [u8; 3] = [0xFF, 0x2D, 0x55];
+
 /// Android's camera permission.
 const CAMERA_PERM: &str = "android.permission.CAMERA";
 
@@ -102,7 +106,7 @@ enum For {
     Answer,
 }
 
-/// A run of pictures (Long exposure, Astro, Panorama).
+/// A run of pictures (Long exposure, Astro, Camera's own Night, Panorama).
 #[derive(Debug, Clone)]
 struct Run {
     kind: &'static str,
@@ -111,6 +115,12 @@ struct Run {
     gap_ms: i64,
     next_ms: i64,
     last_bearing: Option<f32>,
+    /// The run ends with this many frames.
+    max_frames: usize,
+    /// The joined picture is brought up this much.
+    gain: f32,
+    /// Frames are lined up with the first before joining.
+    align: bool,
 }
 
 /// What Undo puts back.
@@ -181,6 +191,14 @@ struct Ui {
     mic_asked: bool,
     /// Camera was in front at the last tick (App lock counts from leaving).
     was_live: bool,
+    /// Camera's own exposure meter (Pro's automatic half, Long exposure, Astro, Night).
+    meter: Meter,
+    /// The last frame's light (linear), for Pro's meter reading.
+    last_light: Option<f32>,
+    /// A finger sliding across the picture: the zoom it started from.
+    slide_from: Option<f32>,
+    /// The big zoom number goes when this time passes (0: nothing to clear).
+    zoom_big_until: i64,
 }
 
 impl Ui {
@@ -442,6 +460,10 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
         choosing_own: None,
         mic_asked: false,
         was_live: true,
+        meter: Meter::default(),
+        last_light: None,
+        slide_from: None,
+        zoom_big_until: 0,
     }));
     // Help and Send feedback
     {
@@ -458,7 +480,8 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
     STATE.with(|s| *s.borrow_mut() = Some(st.clone()));
     {
         let mut s = st.borrow_mut();
-        s.buttons = lenses::buttons(&s.caps.lenses);
+        s.zoom_range = s.facts.back().map_or((1.0, 1.0), |c| c.zoom);
+        set_buttons(&mut s);
         s.keep();
         apply_look(win, &s);
         words(win, &s);
@@ -571,8 +594,9 @@ fn open_camera(win: &CameraWindow, s: &mut Ui) {
     } else {
         "video"
     };
+    // Night is the phone maker's only where it has one and that setting is on; otherwise it's Camera's own
     let ext = match (s.view.tab.as_str(), s.view.photo_mode.as_str()) {
-        ("photo", "night") => "night",
+        ("photo", "night") if makers_night(s) => "night",
         ("photo", "portrait") => "portrait",
         _ => "",
     };
@@ -592,7 +616,11 @@ fn open_camera(win: &CameraWindow, s: &mut Ui) {
         }
         .into(),
         place: (x, y, wd, h),
-        frames: scan || (s.view.quick.timer == "palm" && s.view.front && s.palm_model()),
+        // frames for Scan, the palm, and Camera's own meter (Pro, Long exposure, Astro, Night)
+        frames: scan
+            || (s.view.quick.timer == "palm" && s.view.front && s.palm_model())
+            || photo_metered(s)
+            || pro_metered(s),
         frame_gap_ms: 200,
         quality: cs::jpeg_quality(p.int(key::PHOTO_QUALITY)),
         ultra_hdr: p.text(key::PHOTO_FORMAT) == "ultrahdr" && s.caps.ultra_hdr && !video,
@@ -641,6 +669,81 @@ fn close_camera(win: &CameraWindow, s: &mut Ui) {
         s.cam_open = false;
     }
     win.set_cam_live(false);
+}
+
+/// Night is the phone maker's own (its extension), not Camera's.
+fn makers_night(s: &Ui) -> bool {
+    s.caps.makers_night(s.k.prefs.on(key::OWN_MODES))
+}
+
+/// The Photo modes whose frames Camera exposes itself, from its own meter: Long exposure and Astro (real shutter
+/// times, CAM-02, CAM-03) and Camera's own Night (CAM-04). Only where the camera takes manual control.
+fn photo_metered(s: &Ui) -> bool {
+    s.caps.manual
+        && !s.view.front
+        && s.view.tab == "photo"
+        && (matches!(s.view.photo_mode.as_str(), "long" | "astro")
+            || (s.view.photo_mode == "night" && !makers_night(s)))
+}
+
+/// Pro's photos: Camera's own meter finds the ISO or shutter left on Auto, and draws the histogram and focus peaking
+/// (CAM-05).
+fn pro_metered(s: &Ui) -> bool {
+    s.view.tab == "pro" && !s.view.is_video() && !s.view.front
+}
+
+/// The back camera's ISO and shutter ranges.
+fn limits(s: &Ui) -> Limits {
+    s.facts.back().map_or_else(Limits::default, |c| Limits {
+        iso: c.iso,
+        shutter: c.shutter,
+    })
+}
+
+/// Sets the camera's exposure by hand (its automatic exposure off) and tells the meter.
+fn set_exposure(s: &mut Ui, e: Exposure, focus: Option<f32>) {
+    s.phone.manual(&Manual {
+        iso: Some(e.iso),
+        shutter_ns: Some(e.shutter_ns),
+        focus,
+        awb: None,
+    });
+    let now = s.now();
+    s.meter.set(e, now);
+}
+
+/// The live picture in a metered Photo mode: what the meter wants, no longer than 1/30 s so it stays smooth (a
+/// first known exposure until the meter has read a frame).
+fn meter_preview(s: &mut Ui) {
+    let lim = limits(s);
+    if !lim.known() {
+        return;
+    }
+    let e = match s.meter.want() {
+        Some(a) => lim.split(a, meter::PREVIEW_LONGEST_NS, lim.iso.1),
+        None => lim.start(),
+    };
+    set_exposure(s, e, None);
+}
+
+/// The lens buttons for the back camera's zoom range (CAM-01): only what it really reaches.
+fn set_buttons(s: &mut Ui) {
+    let (lo, hi) = s.zoom_range;
+    s.buttons = lenses::reachable(&lenses::buttons(&s.caps.lenses), lo, hi);
+}
+
+/// Zooms the camera, inside what it reaches, and shows it.
+fn set_zoom(win: &CameraWindow, s: &mut Ui, z: f32) {
+    let z = lenses::clamp_zoom(z, s.zoom_range.0, s.zoom_range.1);
+    s.view.zoom = z;
+    s.phone.zoom(z);
+    show_view(win, s);
+}
+
+/// Pro's Brightness in stops.
+fn pro_ev_stops(s: &Ui) -> f64 {
+    let (_, _, step) = s.phone.exposure_range();
+    f64::from(s.pro.ev as f32 * step)
 }
 
 /// The picture's place in physical pixels (the shell's).
@@ -742,7 +845,12 @@ fn show_view(win: &CameraWindow, s: &mut Ui) {
     };
     win.set_lenses(ModelRc::new(VecModel::from(lens_list)));
     win.set_chip(v.chip().unwrap_or_default().into());
-    win.set_hint(v.hint().unwrap_or_default().into());
+    let hint = if v.tab == "photo" && v.photo_mode == "night" && !makers_night(s) {
+        Some(w("cam_nt_hint_night"))
+    } else {
+        v.hint()
+    };
+    win.set_hint(hint.unwrap_or_default().into());
     win.set_time_pill(v.time_pill().unwrap_or_default().into());
     win.set_filming(v.filming.is_some_and(|f| !f.paused));
     win.set_grid(v.quick.grid);
@@ -823,6 +931,13 @@ fn show_view(win: &CameraWindow, s: &mut Ui) {
         ]));
     }
     win.set_has_ghost(s.dual_first.is_some() && v.photo_mode == "dual" && v.tab == "photo");
+    // Pro's histogram and focus peaking come with its frames; elsewhere they're gone
+    if !pro_metered(s) {
+        win.set_histogram(ModelRc::default());
+    }
+    if !pro_metered(s) || s.pro.focus.is_none() {
+        win.set_peaking_on(false);
+    }
 }
 
 fn show_pro(win: &CameraWindow, s: &Ui) {
@@ -833,10 +948,30 @@ fn show_pro(win: &CameraWindow, s: &Ui) {
     let isos = camera::pro::iso_steps(c.iso.0, c.iso.1);
     let shutters = camera::pro::shutter_steps(c.shutter.0, c.shutter.1);
     let auto = w("cam_auto");
+    // with ISO or shutter by hand, Auto shows what Camera's own meter chose; with both, Brightness shows the meter
+    let metered = s.meter.used().filter(|_| pro_metered(s));
+    let manual_both = s.pro.iso.is_some() && s.pro.shutter.is_some();
+    let ev_value = match s.last_light {
+        Some(l) if manual_both && pro_metered(s) => fill(
+            "cam_nt_pro_meter",
+            &[&camera::pro::stops_label(meter::stops_from_grey(l))],
+        ),
+        _ => camera::pro::brightness_label(s.pro.ev, step),
+    };
+    let iso_auto = match metered {
+        Some(e) if s.pro.shutter.is_some() => format!("{auto} · {}", e.iso),
+        _ => auto.clone(),
+    };
+    let shutter_auto = match metered {
+        Some(e) if s.pro.iso.is_some() => {
+            format!("{auto} · {}", camera::pro::shutter_label(e.shutter_ns))
+        }
+        _ => auto.clone(),
+    };
     let tabs = vec![
         ProTab {
             name: w("cam_pro_ev").into(),
-            value: camera::pro::brightness_label(s.pro.ev, step).into(),
+            value: ev_value.into(),
         },
         ProTab {
             name: w("cam_pro_iso").into(),
@@ -844,7 +979,7 @@ fn show_pro(win: &CameraWindow, s: &Ui) {
                 .pro
                 .iso
                 .and_then(|i| isos.get(i))
-                .map_or(auto.clone(), |v| v.to_string())
+                .map_or(iso_auto, |v| v.to_string())
                 .into(),
         },
         ProTab {
@@ -853,7 +988,7 @@ fn show_pro(win: &CameraWindow, s: &Ui) {
                 .pro
                 .shutter
                 .and_then(|i| shutters.get(i))
-                .map_or(auto.clone(), |v| camera::pro::shutter_label(*v))
+                .map_or(shutter_auto, |v| camera::pro::shutter_label(*v))
                 .into(),
         },
         ProTab {
@@ -897,27 +1032,49 @@ fn show_pro(win: &CameraWindow, s: &Ui) {
     win.set_pro_max(max);
 }
 
-fn apply_pro(s: &Ui) {
+/// Pro's choices to the camera. ISO or shutter by hand turns the camera's own automatic exposure off, so Camera's
+/// meter finds the other from the live picture (CAM-05: a fixed shutter with Auto ISO, or the other way round);
+/// without frames to meter, the other is a usual value, as before.
+fn apply_pro(s: &mut Ui) {
     let Some(c) = s.facts.back() else {
         return;
     };
     let isos = camera::pro::iso_steps(c.iso.0, c.iso.1);
     let shutters = camera::pro::shutter_steps(c.shutter.0, c.shutter.1);
+    let closest = c.closest;
+    let lim = Limits {
+        iso: c.iso,
+        shutter: c.shutter,
+    };
+    let metering = lim.known() && pro_metered(s);
+    let want = s.meter.want();
+    let iso = s.pro.iso.and_then(|i| isos.get(i).copied());
+    let shutter = s.pro.shutter.and_then(|i| shutters.get(i).copied());
+    let (iso, shutter) = match (iso, shutter) {
+        (Some(i), None) => {
+            let t = if metering {
+                want.map_or(33_333_333, |a| {
+                    lim.shutter_for(a, i, camera::plan::LONG_LONGEST_NS)
+                })
+            } else {
+                16_666_667
+            };
+            (Some(i), Some(t))
+        }
+        (None, Some(t)) => {
+            let i = if metering {
+                want.map_or_else(|| lim.start().iso, |a| lim.iso_for(a, t))
+            } else {
+                isos.first().copied().unwrap_or(100)
+            };
+            (Some(i), Some(t))
+        }
+        other => other,
+    };
     let m = Manual {
-        iso: s
-            .pro
-            .iso
-            .and_then(|i| isos.get(i).copied())
-            .or(s.pro.shutter.map(|_| isos.first().copied().unwrap_or(100))),
-        shutter_ns: s
-            .pro
-            .shutter
-            .and_then(|i| shutters.get(i).copied())
-            .or(s.pro.iso.map(|_| 16_666_667)),
-        focus: s
-            .pro
-            .focus
-            .map(|p| camera::pro::focus_diopters(p, c.closest)),
+        iso,
+        shutter_ns: shutter,
+        focus: s.pro.focus.map(|p| camera::pro::focus_diopters(p, closest)),
         awb: (s.pro.wb > 0).then(|| {
             camera::pro::WHITE_BALANCE
                 .get(s.pro.wb)
@@ -925,6 +1082,17 @@ fn apply_pro(s: &Ui) {
         }),
     };
     s.phone.manual(&m);
+    let now = s.now();
+    match (iso, shutter) {
+        (Some(i), Some(t)) => s.meter.set(
+            Exposure {
+                iso: i,
+                shutter_ns: t,
+            },
+            now,
+        ),
+        _ => s.meter.forget(),
+    }
     s.phone.exposure(s.pro.ev);
 }
 
@@ -1012,33 +1180,11 @@ fn fire(win: &CameraWindow, s: &mut Ui) {
                 return;
             }
             "long" | "astro" => {
-                let now = s.now();
-                let (secs, gap) = if mode == "long" {
-                    let c = LONG
-                        .get(s.view.long_choice)
-                        .copied()
-                        .unwrap_or(plan::LongChoice {
-                            kind: plan::StackKind::Average,
-                            seconds: 8,
-                        });
-                    (i64::from(c.seconds), 500)
-                } else {
-                    (
-                        i64::from(plan::astro_seconds(
-                            plan::ASTRO.get(s.view.astro_choice).copied().unwrap_or(0),
-                        )),
-                        4000,
-                    )
-                };
-                s.run = Some(Run {
-                    kind: if mode == "long" { "long" } else { "astro" },
-                    frames: Vec::new(),
-                    until_ms: now + secs * 1000,
-                    gap_ms: gap,
-                    next_ms: now,
-                    last_bearing: None,
-                });
-                win.set_status(w("cam_seq_saving").into());
+                start_run(win, s, if mode == "long" { "long" } else { "astro" });
+                return;
+            }
+            "night" if !makers_night(s) => {
+                start_run(win, s, "night");
                 return;
             }
             "panorama" => {
@@ -1053,6 +1199,9 @@ fn fire(win: &CameraWindow, s: &mut Ui) {
                         gap_ms: 0,
                         next_ms: now,
                         last_bearing: None,
+                        max_frames: plan::pano::MAX_SHOTS,
+                        gain: 1.0,
+                        align: false,
                     });
                     take(s, For::Pano);
                 }
@@ -1068,6 +1217,94 @@ fn fire(win: &CameraWindow, s: &mut Ui) {
     }
 }
 
+/// Long exposure, Astro or Camera's own Night starts. With Camera's meter reading the live picture, each frame gets a
+/// real exposure from the camera (CAM-02, CAM-03): Long exposure's as long as the light allows (up to 1 s, stacked
+/// beyond), Astro's as long as the camera allows with the ISO kept down and the focus far, Night's short enough to
+/// hold; the joined picture is brought up by what the frames lacked. Without the meter (no manual control, or no
+/// frames on this phone) the frames are the camera's own automatic photos, as before.
+fn start_run(win: &CameraWindow, s: &mut Ui, kind: &'static str) {
+    let now = s.now();
+    let lim = limits(s);
+    let want = s
+        .meter
+        .want()
+        .filter(|_| s.caps.manual && lim.known() && s.meter.live(now));
+    let long = LONG
+        .get(s.view.long_choice)
+        .copied()
+        .unwrap_or(plan::LongChoice {
+            kind: plan::StackKind::Average,
+            seconds: 8,
+        });
+    let (run_ms, max_frames, longest, iso_cap, ev, most, align) = match kind {
+        "long" => (
+            i64::from(long.seconds) * 1000,
+            plan::MAX_FRAMES,
+            plan::LONG_LONGEST_NS,
+            lim.iso.1,
+            0.0,
+            1.0,
+            false,
+        ),
+        "astro" => (
+            i64::from(plan::astro_seconds(
+                plan::ASTRO.get(s.view.astro_choice).copied().unwrap_or(0),
+            )) * 1000,
+            plan::MAX_FRAMES,
+            plan::ASTRO_LONGEST_NS,
+            plan::ASTRO_ISO_CAP,
+            plan::ASTRO_EV,
+            plan::ASTRO_MOST_GAIN,
+            true,
+        ),
+        _ => (
+            60_000,
+            plan::NIGHT_FRAMES,
+            plan::NIGHT_LONGEST_NS,
+            plan::NIGHT_ISO_CAP,
+            0.0,
+            plan::NIGHT_MOST_GAIN,
+            true,
+        ),
+    };
+    let wanted = want.map(|a| a * 2f64.powf(ev));
+    let exposure = wanted.map(|a| lim.split(a, longest, iso_cap));
+    let gain = match (wanted, exposure) {
+        _ if kind == "long" => 1.0,
+        (Some(a), Some(e)) => plan::stack_gain(a, e.amount(), most),
+        _ if kind == "astro" => plan::ASTRO_GAIN,
+        _ => 1.0,
+    };
+    let gap_ms = match (exposure, kind) {
+        (_, "night") => 0,
+        (Some(_), _) => plan::frame_period_ms(run_ms),
+        (None, "long") => 500,
+        (None, _) => 4000,
+    };
+    if let Some(e) = exposure {
+        set_exposure(s, e, (kind == "astro").then_some(0.0));
+        s.phone.log(&format!(
+            "PlentyCamRun {kind} iso {} shutter {} ns gain {gain:.2}",
+            e.iso, e.shutter_ns
+        ));
+    } else {
+        s.phone
+            .log(&format!("PlentyCamRun {kind} automatic frames"));
+    }
+    s.run = Some(Run {
+        kind,
+        frames: Vec::new(),
+        until_ms: now + run_ms,
+        gap_ms,
+        next_ms: now,
+        last_bearing: None,
+        max_frames,
+        gain,
+        align,
+    });
+    win.set_status(w("cam_seq_saving").into());
+}
+
 fn take(s: &mut Ui, what: For) {
     let Some(path) = s.cache_file("shot") else {
         return;
@@ -1078,7 +1315,12 @@ fn take(s: &mut Ui, what: For) {
         None
     };
     let mirror = s.view.front && s.k.prefs.on(key::MIRROR);
-    let flash = s.view.shell_flash();
+    // a run's frames never fire the flash (each would light the scene differently)
+    let flash = if what == For::Frame {
+        "off".to_string()
+    } else {
+        s.view.shell_flash()
+    };
     s.phone.take(&path.to_string_lossy(), &flash, mirror, place);
     // the photo's feedback (Declan, 16 Dec): a short vibration (Settings › Buttons and gestures) and the shutter
     // dims for a moment; only for a photo the person takes, not a run's frames or a scan
@@ -1114,31 +1356,31 @@ fn finish_run(win: &CameraWindow, s: &mut Ui) {
             name,
             quality: q,
         },
-        "astro" => Job::Stack {
-            paths: r.frames,
-            kind: plan::StackKind::Average,
-            gain: plan::ASTRO_GAIN,
-            name,
-            quality: q,
-        },
-        _ => {
-            let c = LONG
-                .get(s.view.long_choice)
-                .copied()
-                .unwrap_or(plan::LongChoice {
-                    kind: plan::StackKind::Average,
-                    seconds: 8,
-                });
+        kind => {
+            // Long exposure joins its own way (smooth water or light trails); Astro and Night average
+            let stack = if kind == "long" {
+                LONG.get(s.view.long_choice)
+                    .map_or(plan::StackKind::Average, |c| c.kind)
+            } else {
+                plan::StackKind::Average
+            };
             Job::Stack {
                 paths: r.frames,
-                kind: c.kind,
-                gain: 1.0,
+                kind: stack,
+                gain: r.gain,
+                align: r.align,
                 name,
                 quality: q,
             }
         }
     };
     s.view.pending = s.worker.queue(job);
+    // the live picture goes back to Camera's meter (or the camera's own exposure)
+    if photo_metered(s) {
+        meter_preview(s);
+    } else if s.view.tab != "pro" {
+        s.phone.manual(&Manual::default());
+    }
     show_view(win, s);
 }
 
@@ -1213,9 +1455,7 @@ fn photo_taken(win: &CameraWindow, s: &mut Ui, path: String) {
         For::Frame | For::Pano => {
             if let Some(r) = s.run.as_mut() {
                 r.frames.push(p);
-                if r.frames.len() >= plan::MAX_FRAMES
-                    || (r.kind == "pano" && r.frames.len() >= plan::pano::MAX_SHOTS)
-                {
+                if r.frames.len() >= plan::MAX_FRAMES.min(r.max_frames) {
                     finish_run(win, s);
                 }
             } else {
@@ -1371,11 +1611,47 @@ fn saved_pdf(win: &CameraWindow, s: &mut Ui) {
     }
 }
 
-/// What a frame from the camera shows (Scan: codes, read live).
-fn read_frame(win: &CameraWindow, s: &mut Ui) {
-    let Some(f) = s.phone.frame() else {
+/// A frame outside Scan: Camera's own meter (Pro's automatic half and meter reading, the metered Photo modes' live
+/// picture), Pro's histogram and focus peaking.
+fn metered_frame(win: &CameraWindow, s: &mut Ui, f: &Frame) {
+    let now = s.now();
+    let Some(light) = meter::light(&f.luma, f.w, f.h) else {
         return;
     };
+    s.last_light = Some(light);
+    if pro_metered(s) {
+        win.set_histogram(ModelRc::new(VecModel::from(meter::histogram(&f.luma, 32))));
+        if s.pro.focus.is_some() {
+            let up = f.upright();
+            if let Some((pw, ph, rgba)) = meter::peaking(&up.luma, up.w, up.h, 360, PEAKING) {
+                let buf =
+                    slint::SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&rgba, pw, ph);
+                win.set_peaking(slint::Image::from_rgba8(buf));
+                win.set_peaking_on(true);
+            }
+        }
+        if s.pro.iso.is_some() != s.pro.shutter.is_some() {
+            let ev = pro_ev_stops(s);
+            if s.meter.read(light, ev, now) {
+                apply_pro(s);
+            }
+        } else {
+            s.meter.read(light, 0.0, now);
+        }
+        show_pro(win, s);
+        return;
+    }
+    if photo_metered(s) && s.run.is_none() {
+        if s.meter.used().is_none() || s.meter.read(light, 0.0, now) {
+            meter_preview(s);
+        }
+    } else {
+        s.meter.read(light, 0.0, now);
+    }
+}
+
+/// What a frame from the camera shows (Scan: codes, read live).
+fn read_frame(win: &CameraWindow, s: &mut Ui, f: &Frame) {
     if s.view.tab != "scan"
         || s.found.is_some()
         || !s.pages.is_empty()
@@ -1532,8 +1808,37 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
                         s.caps = caps_of(&s.facts, &own);
                     }
                 }
+                // the lens buttons only for zooms this camera really reaches (CAM-01), and the camera, which starts
+                // at 1× each time it's bound, goes back to the zoom on screen
+                if !s.view.front {
+                    set_buttons(s);
+                }
+                let z = lenses::clamp_zoom(s.view.zoom, s.zoom_range.0, s.zoom_range.1);
+                s.view.zoom = z;
+                if (z - 1.0).abs() > 0.01 {
+                    s.phone.zoom(z);
+                }
+                s.phone.log(&format!(
+                    "PlentyCamZoom range {:.2}..{:.2} buttons {:?} back cameras {} front {}",
+                    s.zoom_range.0,
+                    s.zoom_range.1,
+                    s.buttons,
+                    s.facts
+                        .cameras
+                        .iter()
+                        .filter(|c| c.facing == "back")
+                        .count(),
+                    s.view.front
+                ));
+                // the exposure starts again: Pro's choices, Camera's own meter, or the camera's own
+                s.meter.forget();
+                s.last_light = None;
                 if s.view.tab == "pro" {
                     apply_pro(s);
+                } else if photo_metered(s) {
+                    meter_preview(s);
+                } else {
+                    s.phone.manual(&Manual::default());
                 }
                 show_view(win, s);
             }
@@ -1605,7 +1910,14 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
         picked_answer(win, s, &what, answer);
     }
     if s.cam_open {
-        read_frame(win, s);
+        // the newest frame: Scan reads codes in it; elsewhere it feeds Camera's own meter
+        if let Some(f) = s.phone.frame() {
+            if s.view.tab == "scan" {
+                read_frame(win, s, &f);
+            } else {
+                metered_frame(win, s, &f);
+            }
+        }
         // the timer counting down
         if let (Some(left), Some(at)) = (s.view.countdown, s.countdown_at) {
             if now >= at {
@@ -1625,6 +1937,8 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
         let mut next = false;
         let mut done = false;
         let bearing = s.phone.pointing().map(|p| p.0);
+        // the next frame only once the last is in: a long frame takes its time
+        let idle = s.expecting.is_empty();
         if let Some(r) = s.run.as_mut() {
             match r.kind {
                 "pano" => {
@@ -1642,7 +1956,7 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
                 _ => {
                     if now >= r.until_ms {
                         done = true;
-                    } else if now >= r.next_ms {
+                    } else if now >= r.next_ms && idle {
                         r.next_ms = now + r.gap_ms;
                         next = true;
                     }
@@ -1678,16 +1992,17 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
         while let Some(up) = s.phone.volume_key() {
             match s.k.prefs.text(key::VOLUME_KEYS).as_str() {
                 "zoom" => {
-                    let z = (s.view.zoom * if up { 1.25 } else { 0.8 })
-                        .clamp(s.zoom_range.0, s.zoom_range.1.max(1.0));
-                    s.view.zoom = z;
-                    s.phone.zoom(z);
-                    show_view(win, s);
+                    let z = s.view.zoom * if up { 1.25 } else { 0.8 };
+                    set_zoom(win, s, z);
                 }
                 "shutter" => shutter(win, s),
                 _ => {}
             }
         }
+    }
+    if s.zoom_big_until > 0 && now > s.zoom_big_until && s.slide_from.is_none() {
+        s.zoom_big_until = 0;
+        win.set_zoom_big("".into());
     }
     if s.ring_until > 0 && now > s.ring_until {
         s.ring_until = 0;
@@ -1934,7 +2249,7 @@ fn show_taken(win: &CameraWindow, s: &mut Ui) {
     ]
     .iter()
     .filter(|(p, _)| s.phone.installed(p))
-    .map(|(_, k)| w(k).replace("Plenty ", ""))
+    .map(|(_, k)| w(k))
     .collect();
     win.set_jt_send(strings(send));
     win.set_screen(4);
@@ -2065,7 +2380,7 @@ fn ctx(s: &Ui) -> Ctx {
         phone_country: s.phone.countries().first().cloned().unwrap_or_default(),
         phone_first_day: None,
         today: (st.year, st.month, st.day),
-        licence: "GPL-3.0-only".into(),
+        licence: "GPL-3.0-or-later".into(),
         credits: pages::credits(),
         internet: false,
         your_data: Vec::new(),
@@ -2533,9 +2848,14 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
         s.found = None;
         s.dual_first = None;
         // the phone maker's modes, slow motion and time-lapse each need the camera opened their own way
-        let reopen = matches!(was.as_str(), "night" | "portrait" | "slow" | "lapse")
-            || matches!(*m, "night" | "portrait" | "slow" | "lapse")
-            || s.view.tab == "pro";
+        // Long exposure, Astro and Night bring frames for Camera's own meter
+        let reopen = matches!(
+            was.as_str(),
+            "night" | "portrait" | "slow" | "lapse" | "long" | "astro"
+        ) || matches!(
+            *m,
+            "night" | "portrait" | "slow" | "lapse" | "long" | "astro"
+        ) || s.view.tab == "pro";
         if reopen {
             // bound again in place, as a tab change
             open_camera(&win, s);
@@ -2546,46 +2866,45 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
         s.keep();
         show_view(&win, s);
     });
-    on!(win, st, on_swiped, |win, s, dir: i32| {
-        if dir == 2 {
-            if !s.view.opened.limited() && s.view.tab != "scan" {
-                show_quick(&win, s);
-                win.set_quick_open(true);
-            }
+    // a finger sliding left or right across the picture zooms, smooth and gentle (Declan, 19 Dec; CAM-06). Swipes no
+    // longer change mode (the mode strip does) or open Quick settings (the ⋮ button does). "No swiping" turns it off.
+    on!(win, st, on_picture_slide_start, |_win, s| {
+        s.slide_from = if s.shared().choices.no_swiping || s.found.is_some() {
+            None
+        } else {
+            Some(s.view.zoom)
+        };
+    });
+    on!(win, st, on_picture_slid, |win, s, dx: f32| {
+        let Some(from) = s.slide_from else {
             return;
-        }
-        if s.shared().choices.no_swiping {
-            return;
-        }
-        let modes = s.view.modes(&s.k.prefs, &s.caps);
-        let at = modes.iter().position(|m| *m == s.view.mode()).unwrap_or(0) as i32;
-        let next = (at + dir).clamp(0, modes.len() as i32 - 1);
-        if let Some(m) = modes.get(next as usize) {
-            s.view.choose_mode(m);
-            s.keep();
-            show_view(&win, s);
-        }
+        };
+        let z = lenses::drag_zoom(
+            from,
+            dx,
+            win.get_pic_w().max(1.0),
+            s.zoom_range.0,
+            s.zoom_range.1,
+        );
+        win.set_zoom_big(format!("{z:.1}×").into());
+        s.zoom_big_until = s.now() + 800;
+        set_zoom(&win, s, z);
+    });
+    on!(win, st, on_picture_slide_end, |_win, s| {
+        s.slide_from = None;
+        s.zoom_big_until = s.now() + 800;
     });
     on!(win, st, on_lens_chosen, |win, s, i: i32| {
         if let Some(z) = s.buttons.get(i.max(0) as usize).copied() {
-            s.view.zoom = z;
-            s.phone.zoom(z);
-            show_view(&win, s);
+            set_zoom(&win, s, z);
         }
     });
     on!(win, st, on_lens_slid, |win, s, i: i32, dx: f32| {
         let start = s.buttons.get(i.max(0) as usize).copied().unwrap_or(1.0);
-        let z = lenses::slide_zoom(
-            start,
-            dx,
-            300.0,
-            s.zoom_range.0.min(start),
-            s.zoom_range.1.max(start),
-        );
-        s.view.zoom = z;
-        s.phone.zoom(z);
-        win.set_zoom_big(format!("{:.1}×", z).into());
-        show_view(&win, s);
+        let z = lenses::drag_zoom(start, dx, 240.0, s.zoom_range.0, s.zoom_range.1);
+        win.set_zoom_big(format!("{z:.1}×").into());
+        s.zoom_big_until = s.now() + 800;
+        set_zoom(&win, s, z);
     });
     on!(win, st, on_chip_tapped, |win, s| {
         if let Some(c) = s.view.next_chip() {
@@ -2618,6 +2937,7 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
     on!(win, st, on_picture_double_tapped, |win, s| {
         if s.k.prefs.on(key::DOUBLE_TAP_FLIP) && s.caps.both_sides() && s.view.filming.is_none() {
             s.view.front = !s.view.front;
+            s.view.zoom = 1.0;
             close_camera(&win, s);
             open_camera(&win, s);
             show_view(&win, s);
@@ -2671,6 +2991,7 @@ fn wire(win: &CameraWindow, st: &Rc<RefCell<Ui>>) {
             }
         } else if s.caps.both_sides() {
             s.view.front = !s.view.front;
+            s.view.zoom = 1.0;
             s.dual_first.take();
             close_camera(&win, s);
             open_camera(&win, s);

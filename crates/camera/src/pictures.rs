@@ -400,6 +400,139 @@ impl Stack {
     }
 }
 
+/// The small copy frames are first lined up on (its long side).
+const ALIGN_SIDE: u32 = 400;
+/// How far a frame is looked for on the small copy, in its pixels (a twentieth of its long side).
+const ALIGN_REACH: i32 = 20;
+
+/// The difference between two grey pictures the same size, `b` moved by (dx, dy), over the middle of the picture,
+/// every `every` pixels: an average, or the most when nothing overlaps.
+fn difference(a: &[u8], b: &[u8], w: usize, h: usize, dx: i32, dy: i32, every: usize) -> u64 {
+    let (x0, x1, y0, y1) = (w * 15 / 100, w * 85 / 100, h * 15 / 100, h * 85 / 100);
+    let (mut sum, mut n) = (0u64, 0u64);
+    for y in (y0..y1).step_by(every.max(1)) {
+        let yy = y as i64 + i64::from(dy);
+        if !(0..h as i64).contains(&yy) {
+            continue;
+        }
+        for x in (x0..x1).step_by(every.max(1)) {
+            let xx = x as i64 + i64::from(dx);
+            if !(0..w as i64).contains(&xx) {
+                continue;
+            }
+            if let (Some(p), Some(q)) = (a.get(y * w + x), b.get(yy as usize * w + xx as usize)) {
+                sum += u64::from(p.abs_diff(*q));
+                n += 1;
+            }
+        }
+    }
+    if n == 0 {
+        u64::MAX
+    } else {
+        sum * 1000 / n
+    }
+}
+
+/// Lines frames up with the first one (Astro and Camera's own Night, CAM-02): a hand-held or nudged phone moves a
+/// little between frames, and joining them unlined blurs the picture.
+#[derive(Debug, Clone)]
+pub struct Aligner {
+    w: usize,
+    h: usize,
+    full: Vec<u8>,
+    small: Vec<u8>,
+    sw: usize,
+    sh: usize,
+    step: usize,
+}
+
+impl Aligner {
+    /// From the first frame.
+    pub fn new(first: &Rgb) -> Aligner {
+        let small = first.shrink(ALIGN_SIDE);
+        let long = first.w.max(first.h).max(1);
+        let step = if long <= ALIGN_SIDE {
+            1
+        } else {
+            long.div_ceil(ALIGN_SIDE)
+        };
+        Aligner {
+            w: first.w as usize,
+            h: first.h as usize,
+            full: first.grey(),
+            small: small.grey(),
+            sw: small.w as usize,
+            sh: small.h as usize,
+            step: step as usize,
+        }
+    }
+
+    /// Where `f` sits from the first frame, in pixels: `f`'s (x + dx, y + dy) shows what the first shows at (x, y).
+    /// Found on small copies first, then to the pixel. (0, 0) for a frame of another size.
+    pub fn shift(&self, f: &Rgb) -> (i32, i32) {
+        if f.w as usize != self.w || f.h as usize != self.h {
+            return (0, 0);
+        }
+        let small = f.shrink(ALIGN_SIDE).grey();
+        if small.len() != self.small.len() {
+            return (0, 0);
+        }
+        let mut best = (
+            0,
+            0,
+            difference(&self.small, &small, self.sw, self.sh, 0, 0, 2),
+        );
+        for dy in -ALIGN_REACH..=ALIGN_REACH {
+            for dx in -ALIGN_REACH..=ALIGN_REACH {
+                let d = difference(&self.small, &small, self.sw, self.sh, dx, dy, 2);
+                if d < best.2 {
+                    best = (dx, dy, d);
+                }
+            }
+        }
+        let st = i32::try_from(self.step).unwrap_or(1);
+        let (cx, cy) = (best.0 * st, best.1 * st);
+        if st <= 1 {
+            return (cx, cy);
+        }
+        let full = f.grey();
+        let reach = st / 2 + 1;
+        let mut fine = (
+            cx,
+            cy,
+            difference(&self.full, &full, self.w, self.h, cx, cy, 8),
+        );
+        for dy in -reach..=reach {
+            for dx in -reach..=reach {
+                let (x, y) = (cx + dx, cy + dy);
+                let d = difference(&self.full, &full, self.w, self.h, x, y, 8);
+                if d < fine.2 {
+                    fine = (x, y, d);
+                }
+            }
+        }
+        (fine.0, fine.1)
+    }
+}
+
+/// The frame moved so it lines up with the first ([`Aligner::shift`]'s (dx, dy)); the edge it can't fill keeps the
+/// frame's nearest pixel.
+pub fn shifted(f: &Rgb, dx: i32, dy: i32) -> Rgb {
+    if dx == 0 && dy == 0 {
+        return f.clone();
+    }
+    let mut out = Rgb::filled(f.w, f.h, [0, 0, 0]);
+    let (w, h) = (i64::from(f.w), i64::from(f.h));
+    for y in 0..f.h {
+        let sy = (i64::from(y) + i64::from(dy)).clamp(0, (h - 1).max(0)) as u32;
+        for x in 0..f.w {
+            let sx = (i64::from(x) + i64::from(dx)).clamp(0, (w - 1).max(0)) as u32;
+            out.put(x, y, f.at(sx, sy));
+        }
+    }
+    out
+}
+
 /// Dual exposure: the lighter of each pixel wins. The second picture may be another size (the other camera): it's
 /// fitted to the first.
 pub fn dual(first: &Rgb, second: &Rgb) -> Rgb {
@@ -643,6 +776,34 @@ fn line_up(a: &Rgb, b: &Rgb, expected: i32) -> (i32, i32) {
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod tests {
     use super::*;
+
+    fn textured(w: u32, h: u32) -> Rgb {
+        let mut p = Rgb::filled(w, h, [0, 0, 0]);
+        for y in 0..h {
+            for x in 0..w {
+                let v =
+                    (x.wrapping_mul(2_654_435_761) ^ y.wrapping_mul(40_503)).wrapping_mul(97) >> 24;
+                p.put(x, y, [v as u8, (v / 2) as u8, 255 - v as u8]);
+            }
+        }
+        p
+    }
+
+    #[test]
+    fn frames_line_up_with_the_first() {
+        let first = textured(160, 120);
+        let moved = shifted(&first, -5, 3);
+        let a = Aligner::new(&first);
+        assert_eq!(a.shift(&first), (0, 0));
+        assert_eq!(a.shift(&moved), (5, -3));
+        let back = shifted(&moved, 5, -3);
+        assert_eq!(back.at(80, 60), first.at(80, 60));
+        assert_eq!(a.shift(&Rgb::filled(10, 10, [0, 0, 0])), (0, 0));
+        // a big frame: found on the small copy, then to the pixel
+        let big = textured(1200, 900);
+        let big_moved = shifted(&big, 17, -9);
+        assert_eq!(Aligner::new(&big).shift(&big_moved), (-17, 9));
+    }
 
     #[test]
     fn a_photo_is_cut_to_its_shape_from_the_middle() {

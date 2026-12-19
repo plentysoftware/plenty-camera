@@ -45,14 +45,16 @@ pub enum Job {
         /// JPEG quality.
         quality: u8,
     },
-    /// Long exposure or Astro.
+    /// Long exposure, Astro or Camera's own Night.
     Stack {
         /// The frames.
         paths: Vec<PathBuf>,
         /// How they join.
         kind: StackKind,
-        /// Brought up (Astro's two stops).
+        /// Brought up (Astro and Night: what the frames lacked).
         gain: f32,
+        /// Lined up with the first frame before joining (Astro and Night).
+        align: bool,
         /// Its name.
         name: String,
         /// JPEG quality.
@@ -449,16 +451,27 @@ pub fn run(phone: &dyn Phone, job: &Job, tree: &str) -> Vec<Done> {
             paths,
             kind,
             gain,
+            align,
             name,
             quality,
         } => {
             let mut s = Stack::new(*kind);
+            let mut first_frame: Option<pictures::Aligner> = None;
             for p in paths {
                 if let Some(r) = std::fs::read(p)
                     .ok()
                     .and_then(|b| pictures::decode(&b, LIGHT_MAX_PIXELS).ok())
                 {
-                    let _ = s.add(&r);
+                    if !*align {
+                        let _ = s.add(&r);
+                        continue;
+                    }
+                    // lined up with the first frame (the first is where the others go)
+                    let (dx, dy) = first_frame.as_ref().map_or((0, 0), |a| a.shift(&r));
+                    if first_frame.is_none() {
+                        first_frame = Some(pictures::Aligner::new(&r));
+                    }
+                    let _ = s.add(&pictures::shifted(&r, dx, dy));
                 }
             }
             let first = paths.first().and_then(|p| std::fs::read(p).ok());

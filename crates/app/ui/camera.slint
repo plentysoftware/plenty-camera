@@ -203,7 +203,10 @@ export component CameraWindow inherits PlentyWindow {
     callback room-changed();
     callback picture-tapped(length, length);
     callback picture-double-tapped();
-    callback swiped(int);
+    // a finger sliding left or right across the picture zooms (Declan, 19 Dec): its start, how far so far, its end
+    callback picture-slide-start();
+    callback picture-slid(length);
+    callback picture-slide-end();
     in property <length> ring-x: -100px;
     in property <length> ring-y: -100px;
     // Scan
@@ -234,6 +237,10 @@ export component CameraWindow inherits PlentyWindow {
     callback pro-tab-chosen(int);
     callback pro-moved(float);
     callback pro-auto-pressed();
+    // Pro's histogram (bars from 0 to 1) and focus peaking over the picture (Camera's own, from the camera's frames)
+    in property <[float]> histogram;
+    in property <image> peaking;
+    in property <bool> peaking-on;
     // Quick settings
     in-out property <bool> quick-open;
     in property <string> quick-title;
@@ -350,27 +357,36 @@ export component CameraWindow inherits PlentyWindow {
         Rectangle { x: root.pic-x + root.pic-w; y: root.pic-y; width: max(0px, parent.width - root.pic-x - root.pic-w); height: root.pic-h; background: #000000; }
         if !root.cam-live: Rectangle { x: root.pic-x; y: root.pic-y; width: root.pic-w; height: root.pic-h; background: #000000; }
 
-        // the picture: taps focus, a double tap switches camera, swipes change mode (sideways) or open Quick settings (up)
+        // the picture: a tap focuses, a double tap switches camera, a finger sliding left or right zooms (the mode
+        // strip changes mode and the ⋮ button opens Quick settings: no swipes for them)
         pic := TouchArea {
             x: root.pic-x;
             y: root.pic-y;
             width: root.pic-w;
             height: root.pic-h;
-            property <length> down-x;
-            property <length> down-y;
-            property <bool> moved-far;
+            // sliding now, and slid since the finger went down (then it isn't a tap)
+            property <bool> sliding;
+            property <bool> slid;
             pointer-event(e) => {
-                if (e.kind == PointerEventKind.down) { self.down-x = self.mouse-x; self.down-y = self.mouse-y; self.moved-far = false; }
-                if (e.kind == PointerEventKind.up) {
-                    if (self.mouse-x - self.down-x > 80px && abs(self.mouse-y - self.down-y) < 80px) { self.moved-far = true; root.swiped(-1); }
-                    else if (self.down-x - self.mouse-x > 80px && abs(self.mouse-y - self.down-y) < 80px) { self.moved-far = true; root.swiped(1); }
-                    else if (self.down-y - self.mouse-y > 100px) { self.moved-far = true; root.swiped(2); }
+                if (e.kind == PointerEventKind.down) { self.sliding = false; self.slid = false; }
+                if (e.kind == PointerEventKind.up || e.kind == PointerEventKind.cancel) {
+                    if (self.sliding) { self.sliding = false; root.picture-slide-end(); }
                 }
             }
-            clicked => { if (!self.moved-far) { root.picture-tapped(self.mouse-x, self.mouse-y); } }
-            double-clicked => { root.picture-double-tapped(); }
+            moved => {
+                if (!self.sliding && !self.slid && abs(self.mouse-x - self.pressed-x) > 24px && abs(self.mouse-x - self.pressed-x) > abs(self.mouse-y - self.pressed-y)) {
+                    self.sliding = true;
+                    self.slid = true;
+                    root.picture-slide-start();
+                }
+                if (self.sliding) { root.picture-slid(self.mouse-x - self.pressed-x); }
+            }
+            clicked => { if (!self.slid) { root.picture-tapped(self.mouse-x, self.mouse-y); } }
+            double-clicked => { if (!self.slid) { root.picture-double-tapped(); } }
         }
         if root.has-ghost: Image { x: root.pic-x; y: root.pic-y; width: root.pic-w; height: root.pic-h; source: root.ghost; image-fit: cover; opacity: 0.5; accessible-role: none; }
+        // focus peaking: Pro's sharp edges, while focusing by hand
+        if root.peaking-on: Image { x: root.pic-x; y: root.pic-y; width: root.pic-w; height: root.pic-h; source: root.peaking; image-fit: cover; accessible-role: none; }
         // the grid: thirds of the picture that shows
         if root.grid: Rectangle {
             x: root.pic-x; y: root.see-top; width: root.pic-w; height: root.see-h;
@@ -455,6 +471,23 @@ export component CameraWindow inherits PlentyWindow {
                     spacing: 10px;
                     PlentySlider { minimum: 0; maximum: root.pro-max; value: root.pro-value; label: root.pro-tabs[root.pro-tab].name; value-text: root.pro-tabs[root.pro-tab].value; moved(v) => { root.pro-moved(v); } horizontal-stretch: 1; }
                     Button { label: root.pro-auto; clicked => { root.pro-auto-pressed(); } }
+                }
+                if root.histogram.length > 0: HorizontalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 192px;
+                        height: 36px;
+                        border-radius: 6px;
+                        background: #00000066;
+                        HorizontalLayout {
+                            padding: 4px;
+                            spacing: 1px;
+                            for v in root.histogram: Rectangle {
+                                horizontal-stretch: 1;
+                                Rectangle { y: parent.height - self.height; height: parent.height * v; background: #FFFFFFC0; }
+                            }
+                        }
+                    }
                 }
             }
         }

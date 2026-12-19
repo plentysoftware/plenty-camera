@@ -6,6 +6,7 @@ pub mod codes;
 pub mod data;
 pub mod exif;
 pub mod lenses;
+pub mod meter;
 pub mod names;
 pub mod pictures;
 pub mod plan;

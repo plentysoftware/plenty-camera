@@ -476,7 +476,7 @@ impl View {
     pub fn hint(&self) -> Option<String> {
         match (self.tab.as_str(), self.mode()) {
             ("photo", "panorama") => Some(w("cam_hint_pano")),
-            ("photo", "astro") => Some(w("cam_hint_astro")),
+            ("photo", "astro") => Some(w("cam_nt_hint_astro")),
             ("photo", "long") => Some(w("cam_hint_still")),
             ("photo", "dual") => Some(w(if self.dual_first {
                 "cam_nt_hint_dual_second"

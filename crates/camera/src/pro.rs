@@ -133,6 +133,17 @@ pub fn brightness_label(index: i32, step: f32) -> String {
     }
 }
 
+/// A meter reading in stops ("+0.7", "0", "−1.3").
+pub fn stops_label(v: f64) -> String {
+    if v.abs() < 0.05 {
+        "0".into()
+    } else if v > 0.0 {
+        format!("+{v:.1}")
+    } else {
+        format!("−{:.1}", -v)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -156,5 +167,8 @@ mod tests {
         assert_eq!(brightness_label(2, 0.333), "+0.7");
         assert_eq!(brightness_label(-4, 0.333), "−1.3");
         assert_eq!(WHITE_BALANCE[4].0, "Fluoro 4000K");
+        assert_eq!(stops_label(0.66), "+0.7");
+        assert_eq!(stops_label(-1.3), "−1.3");
+        assert_eq!(stops_label(0.01), "0");
     }
 }
