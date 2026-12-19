@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/plentysoftware/plenty-camera/releases"><img alt="Beta version" src="https://img.shields.io/github/v/release/plentysoftware/plenty-camera?include_prereleases&label=beta&color=ffcd00"></a>
   <img alt="Android 8.0 or newer" src="https://img.shields.io/badge/Android-8.0%2B-0B6E4F">
-  <img alt="Licence: GPL-3.0" src="https://img.shields.io/badge/licence-GPL--3.0-0F1F3A">
+  <img alt="Licence: GPL-3.0-or-later" src="https://img.shields.io/badge/licence-GPL--3.0--or--later-0F1F3A">
   <img alt="No account, no ads, no tracking" src="https://img.shields.io/badge/no%20account%20·%20no%20ads%20·%20no%20tracking-grey">
 </p>
 
@@ -128,7 +128,7 @@ The same in every app, so you only learn it once. Also on [the help page](https:
 <details>
 <summary><b>Is it really free? What's the catch?</b></summary>
 
-There isn't one. Every Plenty app is free and open source (GPL-3.0): no ads, no account, no analytics, no tracking and nothing to pay for. The code is all on GitHub for anyone to read and check.
+There isn't one. Every Plenty app is free and open source (GPL-3.0-or-later): no ads, no account, no analytics, no tracking and nothing to pay for. The code is all on GitHub for anyone to read and check.
 
 </details>
 
@@ -364,4 +364,4 @@ check, and built to keep working for years without anyone's cloud.</p>
 
 ## Licence
 
-GPL-3.0. See [LICENSE](LICENSE).
+GPL-3.0-or-later. See [LICENSE](LICENSE).

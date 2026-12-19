@@ -11,7 +11,7 @@ use plenty_ui::settings::{ids, make, App, Need, NeedGroup, Page, Row, Section, V
 use crate::words::{fill, w};
 
 /// The app's version.
-pub const VERSION: &str = "0.22.0";
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Page ids (0.3.3's settings sections).
 pub mod page {
@@ -786,6 +786,25 @@ mod tests {
             bt_mic: false,
             heavy_model: false,
         }
+    }
+
+    #[test]
+    fn version_matches_android() {
+        // the version is read from the build (Cargo), and must be the one Android's release is made from
+        let props = include_str!("../../../gradle.properties");
+        let name = props
+            .lines()
+            .find_map(|l| l.strip_prefix("VERSION_NAME="))
+            .map(str::trim);
+        assert_eq!(name, Some(VERSION));
+        assert_eq!(app().version, VERSION);
+    }
+
+    #[test]
+    fn settings_card_is_short_and_has_no_full_stop() {
+        let d = app().description;
+        assert!(!d.trim_end().ends_with('.'), "{d}");
+        assert!(!d.contains("Plenty "), "{d}");
     }
 
     #[test]
