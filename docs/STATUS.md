@@ -1,5 +1,14 @@
 # Plenty Camera status
 
+## UI round, part one (0.23.0 on Core 0.33.0): paused 20 Dec
+
+Branch `ui-0230` from `rust` c466d25 (Core submodule d69f3c9, v0.33.0 line). Paused for laptop heat before any code change; nothing pushed.
+
+- **Read:** helper rules 1.1.0, Declan's review, outcome letter 1.1.0, audit findings (CAM-01 to CAM-09, section 5), sweeps plan 1.0.0, this STATUS.
+- **Found:** zoom buttons come from lens focal lengths but are sent to the default back camera, which refuses ratios outside its own range (likely why 0.6x and 1x look the same); zoom isn't re-applied after the camera rebinds. Core 0.33.0 already has `manual()` (ISO, shutter, focus, AWB) and the microphone choice (applied since 0.22.0: STATUS line below is stale).
+- **Planned next (one push):** sweeps W3, W4, W5, W6 (+ version test), W10 (pins: rust-cache v2.9.3 `d1527c8f67ef9af357290475d4af4b0fab8f12e0`, notify `.github` main `b901445698a66ff53301b0c7899943c4b9b8bb0a`), P4 (STATUS under 40 lines); zoom buttons only for what the camera reaches, clamped and re-applied on open; slide-to-zoom on the picture, swipe-up and sideways mode swipes removed; our own exposure meter from preview frames (Pro: fixed shutter with auto ISO and the reverse, Brightness in manual, histogram, focus peaking); real shutter for Long exposure, Astro (long frames, focus far, aligned stack), our own Night where the maker has none.
+- **Waits for Core 0.34.0:** lens by id (ultra-wide on its own camera id), the "open with, and remember" viewer chooser (CAM-07: Core 0.33.0 can't open a photo in a chosen app), pinch zoom, the Settings footer's Plenty Software alignment (CORE-23), kelvin white balance, exposure lock and reading back what the camera used.
+
 ## 0.22.0 released (19 Dec 2026)
 
 - **Released:** https://github.com/plentysoftware/plenty-camera/releases/tag/v0.22.0 (pre-release, beta), from `main` 1aecc95, Release run 50434531795.
