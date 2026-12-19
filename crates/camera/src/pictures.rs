@@ -426,11 +426,7 @@ fn difference(a: &[u8], b: &[u8], w: usize, h: usize, dx: i32, dy: i32, every: u
             }
         }
     }
-    if n == 0 {
-        u64::MAX
-    } else {
-        sum * 1000 / n
-    }
+    (sum * 1000).checked_div(n).unwrap_or(u64::MAX)
 }
 
 /// Lines frames up with the first one (Astro and Camera's own Night, CAM-02): a hand-held or nudged phone moves a
