@@ -40,7 +40,7 @@ Plenty Camera is a camera that reads what your phone can do and shows only that.
 
 > **0.21.1 (beta)** fixes 0.21.0's known problems: the live picture is the right shape in every shape and in Video, you feel a buzz when a photo is taken (Settings › Buttons and gestures), and the flash button has its own icon for each choice.
 >
-> **0.22.0 (beta), next:** a fix-up release on Plenty Core 0.33.0, the same shared code as every other Plenty app. It is built and checked on GitHub, and not released yet.
+> **0.22.0 (beta), released 19 Dec 2026:** a fix-up release on Plenty Core 0.33.0, the same shared code as every other Plenty app.
 
 ## What it does
 
