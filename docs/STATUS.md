@@ -1,5 +1,13 @@
 # Plenty Camera status
 
+## 0.22.0 released (19 Dec 2026)
+
+- **Released:** https://github.com/plentysoftware/plenty-camera/releases/tag/v0.22.0 (pre-release, beta), from `main` 1aecc95, Release run 50434531795.
+- **Signing:** all three APKs (arm64, armv7, x86_64) checked with `apksigner verify --print-certs`: SHA-256 `1a5e1a45d5a311f2806e65d273ced968aea737f7d70c9c5c8eb4bfe62a45d83b`, the family key.
+- **F-Droid:** plenty-fdroid repo.yml 50436263675 green; https://apps.plentysoftware.org/repo/index-v1.json lists 0.22.0.
+- **Website:** plentysoftware.org deploy.yml 50438771366 green; plentysoftware.org/apps/camera/ shows 0.22.0.
+- **Old releases:** 0.21.0 deleted; 0.21.1 kept as the fallback. Tags kept.
+
 ## Alignment round (18 Dec): 0.22.0 ready on `rust` (not released)
 
 **0.22.0 ready:** on Plenty Core v0.33.0 (the submodule at the tag, b75dbcd), `VERSION_CODE` 8, release note `.github/release-note.md`. **All green on `rust` 3e92000 (19 Dec):** Build 50379963065, Screens 50379963097 (all six screens). Camera has no Household check: it doesn't sync. Earlier Builds ran out of Gradle's memory while packaging; `android/gradle.properties` gives it 4 GB.
