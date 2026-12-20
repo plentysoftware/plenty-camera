@@ -706,14 +706,15 @@ fn makers_night(s: &Ui) -> bool {
     s.caps.makers_night(s.k.prefs.on(key::OWN_MODES))
 }
 
-/// The Photo modes whose frames Camera exposes itself, from its own meter: Long exposure and Astro (real shutter
-/// times, CAM-02, CAM-03) and Camera's own Night (CAM-04). Only where the camera takes manual control.
+/// The Photo mode whose frames Camera exposes itself, from its own meter: Astro (real long shutter times, CAM-02).
+/// Only where the camera takes manual control.
+///
+/// Measured on the Pixel 3a (20 Dec): with a shutter set by hand, Android's camera library takes a photo only after
+/// the live picture's frames already queued at that shutter (about six of them), so a 1 s frame takes about 8 s. Fine
+/// for Astro on a tripod, too slow for Long exposure and a hand-held Night: those keep the camera's own quick frames
+/// until Plenty Core's camera can take a photo with its own exposure while the picture stays quick (Core 0.34.0).
 fn photo_metered(s: &Ui) -> bool {
-    s.caps.manual
-        && !s.view.front
-        && s.view.tab == "photo"
-        && (matches!(s.view.photo_mode.as_str(), "long" | "astro")
-            || (s.view.photo_mode == "night" && !makers_night(s)))
+    s.caps.manual && !s.view.front && s.view.tab == "photo" && s.view.photo_mode == "astro"
 }
 
 /// Pro's photos: Camera's own meter finds the ISO or shutter left on Auto, and draws the histogram and focus peaking
@@ -1247,18 +1248,18 @@ fn fire(win: &CameraWindow, s: &mut Ui) {
     }
 }
 
-/// Long exposure, Astro or Camera's own Night starts. With Camera's meter reading the live picture, each frame gets a
-/// real exposure from the camera (CAM-02, CAM-03): Long exposure's as long as the light allows (up to 1 s, stacked
-/// beyond), Astro's as long as the camera allows with the ISO kept down and the focus far, Night's short enough to
-/// hold; the joined picture is brought up by what the frames lacked. Without the meter (no manual control, or no
-/// frames on this phone) the frames are the camera's own automatic photos, as before.
+/// Long exposure, Astro or Camera's own Night starts. Astro, with Camera's meter reading the live picture, gets real
+/// frames from the camera (CAM-02): as long as the camera allows, the ISO kept down and the focus far, brought up by
+/// what the frames lacked. Long exposure and Night take the camera's own quick photos (see [`photo_metered`]); Night
+/// lines them up before joining. Without the meter (no manual control, or no frames on this phone) Astro's frames are
+/// the camera's own photos too, as before.
 fn start_run(win: &CameraWindow, s: &mut Ui, kind: &'static str) {
     let now = s.now();
     let lim = limits(s);
     let want = s
         .meter
         .want()
-        .filter(|_| s.caps.manual && lim.known() && s.meter.live(now));
+        .filter(|_| kind == "astro" && s.caps.manual && lim.known() && s.meter.live(now));
     let long = LONG
         .get(s.view.long_choice)
         .copied()
