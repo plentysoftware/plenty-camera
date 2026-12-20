@@ -163,12 +163,13 @@ Made-up content: tools/screens_seed.sh (done).
 - `071.png` tablet: Settings › Privacy and security › Hide from screenshots (switched)
   - Hide from screenshots: switched on, then back
   - Add where photos were taken: opened another app or Android's own screen
-  - Help: did nothing on screen
-- `072.png` tablet: Settings › About
+- `072.png` tablet: Settings › Help (over the page)
+  - Help: opened a dialog
+- `073.png` tablet: Settings › About
   - About: opened About
-- `073.png` tablet: Settings › About › App version, 0.22.0 (over the page)
+- `074.png` tablet: Settings › About › App version, 0.22.0 (over the page)
   - App version, 0.22.0: changed the page
-- `074.png` tablet: Settings › About › Core version, 0.33.0 (over the page)
+- `075.png` tablet: Settings › About › Core version, 0.33.0 (over the page)
   - Core version, 0.33.0: changed the page
   - Made by, Plenty Software: opened another app or Android's own screen
   - What's new: opened another app or Android's own screen
