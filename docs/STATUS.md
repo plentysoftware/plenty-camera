@@ -4,16 +4,15 @@
 
 ## Working on: 0.23.0 (UI round, outcome letter 1.1.0), branch `ui-0230`
 
-**Part one, on Core 0.33.0:** green on 985bff3 (Build 50555005787, Screens 50555008357). Two fixes from the phone check since: frames read on their own thread (01fabb9, Build 50561106974 green) and Long exposure and Night back on quick photos (d891cb6, Build 50563130156 and Screens 50563132691 running when paused).
+**Part one, on Core 0.33.0: green on d891cb6** (Build 50563130156, Screens 50563132691, all six screens). Fixed after the phone check: frames read on their own thread (01fabb9); Long exposure and Night on quick photos (d891cb6).
 
-**Paused 20 Dec (laptop heat), phone check half done.** Checked on the Pixel 3a with the debug build, values read as text from the camera service:
-- the 3a has one back lens: zoom range 1–7, no lens buttons (right); slide right 600 px went to 2.16× (4^(600/1080)), slide left came back, stopped at 1×; the zoom stayed through a change of tab; swipe up does nothing; ⋮ opens Quick settings;
-- Pro: ISO 640 by hand gave its own shutter (1 s, the longest, in the dark); 1/250 by hand gave Auto ISO (7111, the highest); ISO back to Auto and leaving Pro both return to the camera's own exposure;
-- Astro: frames of 3.94 s (the 3a's longest) at ISO 433, focus at far; 5 frames in 2 minutes, lined up, joined and saved; the live picture went back afterwards;
-- **found and fixed:** each frame read on the screen's thread stayed in Java's memory (out of memory after a few minutes, then photos failed; this was already so in Scan). Since 01fabb9 Java's memory stays near 30–40 MB;
-- **found and changed:** with a shutter set by hand, CameraX takes a photo only after the live picture's already-queued frames, so a 1 s frame took about 8 s. Long exposure and our own Night therefore take the camera's own quick photos again; Night still lines them up. Real shutter times for Long exposure wait for a Core camera that takes a photo with its own exposure while the picture stays quick (Core 0.34.0, track C);
-- Pixel 9a (`.debug` only, no photo taken, uninstalled after): the zoom range is 0.55–8, buttons .6 and 1; .6 runs on the ultra-wide (physical camera 3), 1× on the main (camera 2); slide-to-zoom and the zoom kept through a tab change both work.
-- **Still to check on the 3a:** Night and Long exposure on d891cb6, and how the Pro panel and histogram look. In the debug build on the 3a, screenshots show nothing under the top bar while the camera is live (the released 0.22.0 shows it all; the 0.22.0 debug build looks the same), so the panels have to be looked at on the phone itself.
+**Phone check (20 Dec, debug build; values read from the camera service):**
+- Pixel 3a, one back lens: zoom 1–7, no lens buttons; a 600 px slide gave 2.16×, back down to 1×; the zoom kept through tab changes; swipe-up does nothing, ⋮ opens Quick settings.
+- Pro: ISO by hand → metered shutter; shutter by hand → Auto ISO; Auto and leaving Pro give the camera its own exposure back. Astro: 3.94 s frames at ISO 433, focus far, 5 frames in 2 min, saved. Night: 8 photos in 2.6 s, lined up, saved. Long exposure: 16 photos in 8 s, saved. Java memory steady (12–40 MB).
+- Found and fixed: frames read on the screen's thread stayed in Java's memory (out of memory in minutes, then photos failed; Scan had it too). Core's `with()` leak itself is fixed in Core 0.34.0 (track C).
+- Found: with a shutter set by hand, a photo waits behind the live picture's queued frames (1 s frame ≈ 8 s), so only Astro uses real long frames (decided 20 Dec).
+- Pixel 9a (`.debug` only, no photo, uninstalled): zoom 0.55–8, buttons .6 and 1; .6 is the ultra-wide (camera 3), 1× the main (camera 2).
+- Not seen: the Pro panel and histogram on screen. On the 3a, screenshots of any debug build (0.22.0's too) show nothing under the top bar while the camera is live; the released app shows everything. Declan's look on the phone.
 - Sweeps: "Allow the camera" (W3); short names inside the app (W4); GPL-3.0-or-later (W5); the version read from the build, with a test against `gradle.properties` (W6); workflow actions pinned by commit (W10); this STATUS (P4).
 - **Zoom fixed (CAM-01, app half):** the lens buttons are only the zooms the open camera really reaches (an ultra-wide is the camera's own widest zoom, e.g. .7, asked for exactly, so it's never refused); every zoom is kept in range; the zoom is set again each time the camera opens (it reset to 1× after every tab or mode change). The log line `PlentyCamZoom` gives the range and buttons for the phone check.
 - **Slide to zoom (CAM-06, app half):** a finger sliding left or right across the picture zooms, four times over the picture's width, smooth. Swipe up no longer opens Quick settings (the ⋮ button does) and sideways swipes no longer change mode (the mode strip does). "No swiping" turns slide-to-zoom off.
@@ -33,11 +32,9 @@
 - 20 Dec: Pro's histogram is always shown in Pro photos; focus peaking only while focus is set by hand, in red; not on the front camera.
 - 20 Dec: an ultra-wide the default camera can't reach is hidden (never greyed) until Core 0.34.0 opens it by id.
 - 20 Dec: slide-to-zoom: four times across the picture's width, on a log scale. Quick settings stay on the top bar's ⋮ (the outcome letter says "the bottom bar's menu"; Camera's bottom bar is the tabs).
-- 20 Dec: Astro aims a stop under mid-grey so the sky stays dark; Night and Astro are brought up at most 4× and 8×.
+- 20 Dec: Astro aims a stop under mid-grey so the sky stays dark, brought up at most 8×; Long exposure and Night use quick photos until Core 0.34.0 (confirmed by the coordinator); a run's frames never fire the flash.
 - 20 Dec: Camera's own Night replaces nothing: the maker's Night is still used where it exists and "Use the phone's own Portrait and Night" is on.
-- 20 Dec: a run's frames never fire the flash.
 - Deletes: one photo goes straight to the bin with Undo; only emptying the bin asks (W11, as already built).
 - Notifications: none (Settings has no Notifications row, correctly; W12 checked).
 
-## Open questions
-- None new. The thumbnail with nothing taken still opens the phone's gallery until CAM-07's chooser comes.
+**Open questions:** none new. The thumbnail with nothing taken opens the phone's gallery until CAM-07's chooser comes.
