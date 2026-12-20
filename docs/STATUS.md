@@ -4,7 +4,7 @@
 
 ## Working on: 0.23.0 (UI round, outcome letter 1.1.0), branch `ui-0230`
 
-**Part one, on Core 0.33.0 (this push):**
+**Part one, on Core 0.33.0: all green on `ui-0230` 985bff3** (Build 50555005787, Screens 50555008357, all six screens). Not on the phone yet: zoom buttons, slide-to-zoom, Pro, Long exposure, Astro and Night want a check on the Pixel 3a.
 - Sweeps: "Allow the camera" (W3); short names inside the app (W4); GPL-3.0-or-later (W5); the version read from the build, with a test against `gradle.properties` (W6); workflow actions pinned by commit (W10); this STATUS (P4).
 - **Zoom fixed (CAM-01, app half):** the lens buttons are only the zooms the open camera really reaches (an ultra-wide is the camera's own widest zoom, e.g. .7, asked for exactly, so it's never refused); every zoom is kept in range; the zoom is set again each time the camera opens (it reset to 1× after every tab or mode change). The log line `PlentyCamZoom` gives the range and buttons for the phone check.
 - **Slide to zoom (CAM-06, app half):** a finger sliding left or right across the picture zooms, four times over the picture's width, smooth. Swipe up no longer opens Quick settings (the ⋮ button does) and sideways swipes no longer change mode (the mode strip does). "No swiping" turns slide-to-zoom off.
