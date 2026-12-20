@@ -20,38 +20,35 @@ Made-up content: tools/screens_seed.sh (done).
   - Your data: opened Your data
   - Choose what to export: did nothing on screen
   - Choose what to import: opened another app or Android's own screen
-- `006.png` sideways: Settings › Your data › Transfer between devices
-  - Transfer between devices: opened Move your data
-  - Save to a folder: opened another app or Android's own screen
-  - Share: opened another app or Android's own screen
-  - From a file: opened another app or Android's own screen
-- `007.png` sideways: Settings › Your data › What's stored (over the page)
+  - Transfer between devices: did nothing on screen
+- `006.png` sideways: Settings › Your data › What's stored (over the page)
   - What's stored: opened a dialog
-- `008.png` sideways: Settings › Recycle bin
+- `007.png` sideways: Settings › Recycle bin
   - Recycle bin: opened Recycle bin
-- `009.png` sideways: Settings › Recycle bin › Use the recycle bin (switched)
+- `008.png` sideways: Settings › Recycle bin › Use the recycle bin (switched)
   - Use the recycle bin: switched on, then back
-- `010.png` sideways: Settings › Photos
+- `009.png` sideways: Settings › Photos
   - Photos: opened Photos
-- `011.png` sideways: Settings › Photos › Format, JPEG (over the page)
+- `010.png` sideways: Settings › Photos › Format, JPEG (over the page)
   - Format, JPEG: opened a dialog
   - Quality, Better: did nothing on screen
-- `012.png` sideways: Settings › Photos › Why are some options missing? (over the page)
+- `011.png` sideways: Settings › Photos › Why are some options missing? (over the page)
   - Why are some options missing?: changed the page
-- `013.png` sideways: Settings › Picture processing
+- `012.png` sideways: Settings › Picture processing
   - Picture processing: opened Picture processing
-- `014.png` sideways: Settings › Picture processing › Processing level, Medium (over the page)
+- `013.png` sideways: Settings › Picture processing › Processing level, Medium (over the page)
   - Processing level, Medium: opened a dialog
-- `015.png` sideways: Settings › Picture processing › Never make me wait (switched)
+- `014.png` sideways: Settings › Picture processing › Never make me wait (switched)
   - Never make me wait: switched (no change shown), then back
-- `016.png` sideways: Settings › Picture processing › Keep the original too (switched)
+- `015.png` sideways: Settings › Picture processing › Keep the original too (switched)
   - Keep the original too: switched on, then back
-- `017.png` sideways: Settings › Videos
+- `016.png` sideways: Settings › Videos
   - Videos: opened Videos
-- `018.png` sideways: Settings › Videos › Frames per second, 30 (over the page)
+- `017.png` sideways: Settings › Videos › Frames per second, 30 (over the page)
   - Frames per second, 30: opened a dialog
   - Microphone, The phone's own: did nothing on screen
-  - Time-lapse speed, ×10. What Auto means on the Time-lapse chip: did nothing on screen
+- `018.png` sideways: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
+  - Time-lapse speed, ×10. What Auto means on the Time-lapse chip: opened a dialog
 - `019.png` sideways: Settings › Videos › Why are some options missing? (over the page)
   - Why are some options missing?: changed the page
 - `020.png` sideways: Settings › Scanning
@@ -76,14 +73,10 @@ Made-up content: tools/screens_seed.sh (done).
   - Remember quick settings: switched on, then back
 - `030.png` sideways: Settings › When Camera opens › Remember the last tab (switched)
   - Remember the last tab: switched on, then back
-  - Where photos are saved: did nothing on screen
-- `031.png` sideways: Settings › Permissions
-  - Permissions: opened Permissions
-  - Camera, Not allowed. To show you the picture and take photos and video.: opened another app or Android's own screen
-  - Microphone, Not allowed. To record sound with your videos.: opened another app or Android's own screen
-  - Location, Not allowed. Only to put the place in a photo, if you turn that on.: opened another app or Android's own screen
-  - Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.: opened another app or Android's own screen
-  - App permissions: opened another app or Android's own screen
+- `031.png` sideways: Settings › Where photos are saved
+  - Where photos are saved: opened Where photos are saved
+  - Folder, DCIM/Camera: opened another app or Android's own screen
+  - Permissions: did nothing on screen
 - `032.png` sideways: Settings › Make it yours
   - Make it yours: opened Make it yours
 - `033.png` sideways: Settings › Make it yours › Add the Quick Settings tile (over the page)
