@@ -1,0 +1,186 @@
+# Screens check: org.plentysoftware.camera.debug
+
+## Problems
+
+None.
+
+The app's language: en-AU.
+Made-up content: tools/screens_seed.sh (done).
+
+## small-phone
+
+- `001.png` small-phone: first open 1
+- `002.png` small-phone: first open 2
+  - (no Plenty Connect in Settings: Join Plenty Connect not checked)
+- `003.png` small-phone: main screen
+- `004.png` small-phone: Settings
+- `005.png` small-phone: Settings › Your data
+  - Your data: opened Your data
+  - Choose what to export: opened another app or Android's own screen
+  - Choose what to import: opened another app or Android's own screen
+- `006.png` small-phone: Settings › Your data › Transfer between devices
+  - Transfer between devices: opened Move your data
+  - Save to a folder: opened another app or Android's own screen
+  - Share: did nothing on screen
+  - From a file: opened another app or Android's own screen
+- `007.png` small-phone: Settings › Your data › What's stored (over the page)
+  - What's stored: opened a dialog
+- `008.png` small-phone: Settings › Recycle bin
+  - Recycle bin: opened Recycle bin
+- `009.png` small-phone: Settings › Recycle bin › Use the recycle bin (switched)
+  - Use the recycle bin: switched on, then back
+- `010.png` small-phone: Settings › Photos
+  - Photos: opened Photos
+- `011.png` small-phone: Settings › Photos › Format, JPEG (over the page)
+  - Format, JPEG: opened a dialog
+- `012.png` small-phone: Settings › Photos › Quality, Better (over the page)
+  - Quality, Better: opened a dialog
+- `013.png` small-phone: Settings › Photos › Why are some options missing? (over the page)
+  - Why are some options missing?: changed the page
+- `014.png` small-phone: Settings › Picture processing
+  - Picture processing: opened Picture processing
+- `015.png` small-phone: Settings › Picture processing › Processing level, Medium (over the page)
+  - Processing level, Medium: opened a dialog
+- `016.png` small-phone: Settings › Picture processing › Never make me wait (switched)
+  - Never make me wait: switched on, then back
+- `017.png` small-phone: Settings › Picture processing › Keep the original too (switched)
+  - Keep the original too: switched on, then back
+- `018.png` small-phone: Settings › Videos
+  - Videos: opened Videos
+- `019.png` small-phone: Settings › Videos › Frames per second, 30 (over the page)
+  - Frames per second, 30: opened a dialog
+- `020.png` small-phone: Settings › Videos › Microphone, The phone's own (over the page)
+  - Microphone, The phone's own: opened a dialog
+- `021.png` small-phone: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip (over the page)
+  - Time-lapse speed, ×10. What Auto means on the Time-lapse chip: opened a dialog
+- `022.png` small-phone: Settings › Videos › Why are some options missing? (over the page)
+  - Why are some options missing?: changed the page
+- `023.png` small-phone: Settings › Scanning
+  - Scanning: opened Scanning
+- `024.png` small-phone: Settings › Scanning › Start Scan in, Auto (over the page)
+  - Start Scan in, Auto: opened a dialog
+- `025.png` small-phone: Settings › Scanning › Open safe links straight away (switched)
+  - Open safe links straight away: switched on, then back
+- `026.png` small-phone: Settings › Buttons and gestures
+  - Buttons and gestures: opened Buttons and gestures
+- `027.png` small-phone: Settings › Buttons and gestures › Volume buttons, Shutter (over the page)
+  - Volume buttons, Shutter: opened a dialog
+- `028.png` small-phone: Settings › Buttons and gestures › Bluetooth shutter buttons (switched)
+  - Bluetooth shutter buttons: switched on, then back
+- `029.png` small-phone: Settings › Buttons and gestures › Hold the shutter for a burst (switched)
+  - Hold the shutter for a burst: switched on, then back
+- `030.png` small-phone: Settings › Buttons and gestures › Vibrate when taking a photo (switched)
+  - Vibrate when taking a photo: switched on, then back
+- `031.png` small-phone: Settings › When Camera opens
+  - When Camera opens: opened When Camera opens
+- `032.png` small-phone: Settings › When Camera opens › Remember quick settings (switched)
+  - Remember quick settings: switched on, then back
+- `033.png` small-phone: Settings › When Camera opens › Remember the last tab (switched)
+  - Remember the last tab: switched on, then back
+- `034.png` small-phone: Settings › Where photos are saved
+  - Where photos are saved: opened Where photos are saved
+  - Folder, DCIM/Camera: opened another app or Android's own screen
+- `035.png` small-phone: Settings › Permissions
+  - Permissions: opened Permissions
+  - Camera, Not allowed. To show you the picture and take photos and video.: opened another app or Android's own screen
+  - Microphone, Not allowed. To record sound with your videos.: opened another app or Android's own screen
+  - Location, Not allowed. Only to put the place in a photo, if you turn that on.: opened another app or Android's own screen
+  - Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.: opened another app or Android's own screen
+  - App permissions: opened another app or Android's own screen
+- `036.png` small-phone: Settings › Make it yours
+  - Make it yours: opened Make it yours
+- `037.png` small-phone: Settings › Make it yours › Add the Quick Settings tile (over the page)
+  - Add the Quick Settings tile: changed the page
+- `038.png` small-phone: Settings › Make it yours › Theme, Follow phone (over the page)
+  - Theme, Follow phone: opened a dialog
+- `039.png` small-phone: Settings › Make it yours › App colour (a list of 10)
+  - App colour: opened a list of 10 choices
+- `040.png` small-phone: Settings › Make it yours › Accent (a list of 10)
+  - Accent: opened a list of 10 choices
+- `041.png` small-phone: Settings › Make it yours › Same colours in every Plenty app (switched)
+  - Same colours in every Plenty app: switched on, then back
+- `042.png` small-phone: Settings › Make it yours › Style, Plenty (over the page)
+  - Style, Plenty: opened a dialog
+- `043.png` small-phone: Settings › Make it yours › Corners, Round (over the page)
+  - Corners, Round: opened a dialog
+- `044.png` small-phone: Settings › Make it yours › Spacing, Normal (over the page)
+  - Spacing, Normal: opened a dialog
+- `045.png` small-phone: Settings › Make it yours › Names under the tabs, Always (over the page)
+  - Names under the tabs, Always: opened a dialog
+- `046.png` small-phone: Settings › Accessibility
+  - Accessibility: opened Accessibility
+- `047.png` small-phone: Settings › Accessibility › Text size, Normal (over the page)
+  - Text size, Normal: opened a dialog
+- `048.png` small-phone: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read. (switched)
+  - Bold text. Heavier letters everywhere, easier to read.: switched on, then back
+- `049.png` small-phone: Settings › Accessibility › Bold text (switched)
+  - Bold text: switched on, then back
+- `050.png` small-phone: Settings › Accessibility › High contrast (switched)
+  - High contrast: switched on, then back
+- `051.png` small-phone: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia. (switched)
+  - Easier reading spacing. More space between letters and lines. Can help with dyslexia.: switched on, then back
+- `052.png` small-phone: Settings › Accessibility › Easier reading spacing (switched)
+  - Easier reading spacing: switched on, then back
+- `053.png` small-phone: Settings › Accessibility › Show ticks on switches (switched)
+  - Show ticks on switches: switched on, then back
+- `054.png` small-phone: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized. (switched)
+  - Bigger buttons. Every button, tab and row at least finger-sized.: switched on, then back
+- `055.png` small-phone: Settings › Accessibility › Bigger buttons (switched)
+  - Bigger buttons: switched on, then back
+- `056.png` small-phone: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead. (switched)
+  - No swiping. Nothing happens by swiping; use the buttons instead.: switched on, then back
+- `057.png` small-phone: Settings › Accessibility › No swiping (switched)
+  - No swiping: switched on, then back
+- `058.png` small-phone: Settings › Accessibility › Less motion (switched)
+  - Less motion: switched on, then back
+- `059.png` small-phone: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer. (switched)
+  - Messages stay longer. Short messages at the bottom of the screen stay longer.: switched on, then back
+- `060.png` small-phone: Settings › Accessibility › Messages stay longer (switched)
+  - Messages stay longer: switched on, then back
+  - Phone's accessibility settings: opened another app or Android's own screen
+- `061.png` small-phone: Settings › Language and region
+  - Language and region: opened Language and region
+- `062.png` small-phone: Settings › Language and region › Language, English (over the page)
+  - Language, English: opened a dialog
+- `063.png` small-phone: Settings › Language and region › Region, As the phone: Australia (a list of 9)
+  - Region, As the phone: Australia: opened a list of 9 choices
+- `064.png` small-phone: Settings › Language and region › Format
+  - Format: opened Format
+- `065.png` small-phone: Settings › Language and region › Format › Units, Region default: Metric (over the page)
+  - Units, Region default: Metric: opened a dialog
+- `066.png` small-phone: Settings › Language and region › Format › Temperature, Region default: Celsius (°C) (over the page)
+  - Temperature, Region default: Celsius (°C): opened a dialog
+- `067.png` small-phone: Settings › Language and region › Format › Currency, Region default: AUD (a list of 9)
+  - Currency, Region default: AUD: opened a list of 9 choices
+- `068.png` small-phone: Settings › Language and region › Format › Thousands marks, $1,234.00 (over the page)
+  - Thousands marks, $1,234.00: opened a dialog
+- `069.png` small-phone: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ) (over the page)
+  - Energy, Region default: Kilojoules (kJ): opened a dialog
+- `070.png` small-phone: Settings › Language and region › Format › Date format, Region default: 20/12/2026 (a list of 9)
+  - Date format, Region default: 20/12/2026: opened a list of 9 choices
+- `071.png` small-phone: Settings › Language and region › Format › Time format, Region default: 12-hour (over the page)
+  - Time format, Region default: 12-hour: opened a dialog
+- `072.png` small-phone: Settings › Language and region › Format › First day of the week, Region default: Monday (over the page)
+  - First day of the week, Region default: Monday: opened a dialog
+- `073.png` small-phone: Settings › Format
+  - Format: opened Format
+- `074.png` small-phone: Settings › Privacy and security
+  - Privacy and security: opened Privacy and security
+- `075.png` small-phone: Settings › Privacy and security › App lock, Off (a list of 16)
+  - App lock, Off: opened a list of 16 choices
+- `076.png` small-phone: Settings › Privacy and security › Hide from screenshots (switched)
+  - Hide from screenshots: switched on, then back
+  - Add where photos were taken: opened another app or Android's own screen
+- `077.png` small-phone: Settings › Help (over the page)
+  - Help: opened a dialog
+- `078.png` small-phone: Settings › About
+  - About: opened About
+- `079.png` small-phone: Settings › About › App version, 0.22.0 (over the page)
+  - App version, 0.22.0: changed the page
+- `080.png` small-phone: Settings › About › Core version, 0.33.0 (over the page)
+  - Core version, 0.33.0: changed the page
+  - Made by, Plenty Software: opened another app or Android's own screen
+  - What's new: opened another app or Android's own screen
+  - This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.: did nothing on screen
+  - Privacy: opened another app or Android's own screen
+  - Plenty Software: opened another app or Android's own screen
