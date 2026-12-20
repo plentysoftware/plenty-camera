@@ -145,6 +145,25 @@ struct Pro {
     wb: usize,
 }
 
+/// The camera's newest grey frame, handed from the frame reader's thread to the screen's.
+type FrameSlot = Arc<Mutex<Option<Frame>>>;
+
+/// Reads the camera's grey frames on a thread of their own while the camera is open. A frame read on the screen's
+/// thread was never handed back to Java (that thread never returns to Java, so what each read made stays): 300 kB a
+/// frame filled Java's memory in about three minutes, and then photos failed. A thread of its own lets each read go.
+fn start_frames(phone: Arc<dyn Phone>, on: Arc<AtomicBool>, slot: FrameSlot) {
+    std::thread::spawn(move || loop {
+        if on.load(Ordering::SeqCst) {
+            if let Some(f) = phone.frame() {
+                if let Ok(mut s) = slot.lock() {
+                    *s = Some(f);
+                }
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    });
+}
+
 /// Pickers' answers waiting for the screen: what was asked, and the address (None: backed out).
 type Picked = Arc<Mutex<Vec<(String, Option<String>)>>>;
 
@@ -178,6 +197,10 @@ struct Ui {
     zoom_range: (f32, f32),
     law: bool,
     worker: Worker,
+    /// The camera's newest grey frame, read on its own thread ([`start_frames`]).
+    frame_slot: FrameSlot,
+    /// Frames are read while this is on (the camera is open).
+    frames_on: Arc<AtomicBool>,
     tree: Arc<Mutex<String>>,
     last_code: Option<(String, i64)>,
     countdown_at: Option<i64>,
@@ -411,6 +434,9 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
     );
     let tree = Arc::new(Mutex::new(k.prefs.text(key::SAVE_FOLDER)));
     let worker = Worker::start(phone.clone(), tree.clone());
+    let frame_slot: FrameSlot = Arc::new(Mutex::new(None));
+    let frames_on = Arc::new(AtomicBool::new(false));
+    start_frames(phone.clone(), frames_on.clone(), frame_slot.clone());
     // the chosen folder must still be ours; else DCIM/Camera, said once
     let folder = k.prefs.text(key::SAVE_FOLDER);
     let mut folder_note = false;
@@ -449,6 +475,8 @@ pub fn run(win: &CameraWindow, phone: Arc<dyn Phone>) {
         zoom_range: (1.0, 1.0),
         law,
         worker,
+        frame_slot,
+        frames_on,
         tree,
         last_code: None,
         countdown_at: None,
@@ -656,6 +684,7 @@ fn open_camera(win: &CameraWindow, s: &mut Ui) {
     s.phone
         .sense(s.view.quick.level || s.view.photo_mode == "panorama");
     s.cam_open = true;
+    s.frames_on.store(true, Ordering::SeqCst);
     win.set_cam_live(true);
     let hand = p.text(key::VOLUME_KEYS) != "off";
     s.phone.volume_keys(hand);
@@ -667,6 +696,7 @@ fn close_camera(win: &CameraWindow, s: &mut Ui) {
         s.phone.sense(false);
         s.phone.volume_keys(false);
         s.cam_open = false;
+        s.frames_on.store(false, Ordering::SeqCst);
     }
     win.set_cam_live(false);
 }
@@ -1911,7 +1941,8 @@ fn tick(win: &CameraWindow, s: &mut Ui) {
     }
     if s.cam_open {
         // the newest frame: Scan reads codes in it; elsewhere it feeds Camera's own meter
-        if let Some(f) = s.phone.frame() {
+        let newest = s.frame_slot.lock().ok().and_then(|mut f| f.take());
+        if let Some(f) = newest {
             if s.view.tab == "scan" {
                 read_frame(win, s, &f);
             } else {
