@@ -1,15 +1,61 @@
-# screens-ui-0230-tablet: success
+# screens-ui-0230-tablet: cancelled
 
-- commit: 985bff34f10b5359b9b91879b06840fbca86785b
+- commit: 01fabb9e471eab3f9a90d19b6f6498c12a5d2b78
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50555008357
-- time: 2026-12-20T00:13:47Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50561109872
+- time: 2026-12-20T01:07:41Z
 
 ## Errors
 ```
 ```
 ## End of the log
 ```
+	uses-permission#android.permission.INTERNET was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+/home/runner/work/plenty-camera/plenty-camera/android/app/src/debug/AndroidManifest.xml Warning:
+	uses-permission#android.permission.CHANGE_WIFI_MULTICAST_STATE was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+
+> Task :app:processDebugManifest
+> Task :shell:mapDebugSourceSetPaths
+> Task :shell:compileDebugLibraryResources
+> Task :shell-camera:mapDebugSourceSetPaths
+> Task :app:processDebugManifestForPackage
+> Task :shell-camera:compileDebugLibraryResources
+> Task :app:mergeDebugJniLibFolders
+> Task :shell:mergeDebugJniLibFolders
+> Task :shell:mergeDebugNativeLibs NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectOnly
+> Task :shell-camera:mergeDebugJniLibFolders
+> Task :shell-camera:mergeDebugNativeLibs NO-SOURCE
+> Task :shell-camera:copyDebugJniLibsProjectOnly
+> Task :app:validateSigningDebug
+> Task :app:writeDebugAppMetadata
+> Task :app:writeDebugSigningConfigVersions
+> Task :app:mergeDebugNativeLibs
+> Task :shell:checkDebugAarMetadata
+> Task :shell:stripDebugDebugSymbols NO-SOURCE
+> Task :shell:copyDebugJniLibsProjectAndLocalJars
+> Task :shell:extractDebugAnnotations
+> Task :shell:extractDeepLinksForAarDebug
+> Task :shell:mergeDebugGeneratedProguardFiles
+
+> Task :app:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libimage_processing_util_jni.so, libocrs.so, libplenty_camera.so, librten.so, libsurface_util_jni.so. Run with --info option to learn more.
+
+> Task :shell:mergeDebugConsumerProguardFiles
+> Task :shell:prepareDebugArtProfile
+> Task :shell:prepareLintJarForPublish
+> Task :shell:mergeDebugJavaResource
+> Task :shell:syncDebugLibJars
+> Task :shell:bundleDebugAar
+> Task :shell:assembleDebug
+> Task :shell-camera:stripDebugDebugSymbols NO-SOURCE
+> Task :shell-camera:copyDebugJniLibsProjectAndLocalJars
+> Task :shell-camera:checkDebugAarMetadata
+> Task :shell-camera:extractDebugAnnotations
+> Task :app:processDebugResources
+> Task :shell-camera:extractDeepLinksForAarDebug
+> Task :app:mergeExtDexDebug
+> Task :app:dexBuilderDebug
 > Task :shell-camera:mergeDebugGeneratedProguardFiles
 > Task :shell-camera:mergeDebugConsumerProguardFiles
 > Task :shell-camera:prepareDebugArtProfile
@@ -18,14 +64,11 @@
 > Task :shell-camera:syncDebugLibJars
 > Task :shell-camera:bundleDebugAar
 > Task :shell-camera:assembleDebug
-> Task :app:processDebugResources
-> Task :app:mergeExtDexDebug
-> Task :app:dexBuilderDebug
 > Task :app:mergeProjectDexDebug
 > Task :app:packageDebug
 > Task :app:createDebugApkListingFileRedirect
 > Task :app:assembleDebug
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797723803694.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797727746961.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/android/build/reports/problems/problems-report.html
 
@@ -35,7 +78,7 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 33s
+BUILD SUCCESSFUL in 38s
 91 actionable tasks: 91 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
 walk: tablet: Settings › Your data
@@ -87,47 +130,4 @@ walk: tablet: Settings › Make it yours › App colour
 walk: tablet: Settings › Make it yours › Accent
 walk: tablet: Settings › Make it yours › Same colours in every Plenty app
 walk: tablet: Settings › Make it yours › Style, Plenty
-walk: tablet: Settings › Make it yours › Corners, Round
-walk: tablet: Settings › Make it yours › Spacing, Normal
-walk: tablet: Settings › Make it yours › Names under the tabs, Always
-walk: tablet: Settings › Accessibility
-walk: tablet: Settings › Accessibility › Text size, Normal
-walk: tablet: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
-walk: tablet: Settings › Accessibility › Bold text
-walk: tablet: Settings › Accessibility › High contrast
-walk: tablet: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
-walk: tablet: Settings › Accessibility › Easier reading spacing
-walk: tablet: Settings › Accessibility › Show ticks on switches
-walk: tablet: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
-walk: tablet: Settings › Accessibility › Bigger buttons
-walk: tablet: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
-walk: tablet: Settings › Accessibility › No swiping
-walk: tablet: Settings › Accessibility › Less motion
-walk: tablet: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
-walk: tablet: Settings › Accessibility › Messages stay longer
-walk: tablet: Settings › Accessibility › Phone's accessibility settings
-walk: tablet: Settings › Language and region
-walk: tablet: Settings › Format
-walk: tablet: Settings › Format › Units, Region default: Metric
-walk: tablet: Settings › Format › Temperature, Region default: Celsius (°C)
-walk: tablet: Settings › Format › Currency, Region default: AUD
-walk: tablet: Settings › Format › Thousands marks, $1,234.00
-walk: tablet: Settings › Format › Energy, Region default: Kilojoules (kJ)
-walk: tablet: Settings › Format › Date format, Region default: 20/12/2026
-walk: tablet: Settings › Format › Time format, Region default: 12-hour
-walk: tablet: Settings › Format › First day of the week, Region default: Monday
-walk: tablet: Settings › Privacy and security
-walk: tablet: Settings › Privacy and security › App lock, Off
-walk: tablet: Settings › Privacy and security › Hide from screenshots
-walk: tablet: Settings › Privacy and security › Add where photos were taken
-walk: tablet: Settings › Help
-walk: tablet: Settings › About
-walk: tablet: Settings › About › App version, 0.22.0
-walk: tablet: Settings › About › Core version, 0.33.0
-walk: tablet: Settings › About › Made by, Plenty Software
-walk: tablet: Settings › About › What's new
-walk: tablet: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
-walk: tablet: Settings › About › Privacy
-walk: tablet: Settings › Plenty Software
-74 screenshots, 0 problems: out/report.md
 ```
