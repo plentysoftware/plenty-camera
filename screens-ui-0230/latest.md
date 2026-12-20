@@ -1,134 +1,30 @@
-# screens-ui-0230: failure
+# screens-ui-0230: success
 
-- commit: 3c08b1a44989ce40643be85684bfabe4e5a2753f
+- commit: 985bff34f10b5359b9b91879b06840fbca86785b
 - ref: ui-0230
-- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50554244137
-- time: 2026-12-19T23:36:01Z
+- run: https://github.com/plentysoftware/plenty-camera/actions/runs/50555008357
+- time: 2026-12-20T00:20:14Z
 
 ## Errors
 ```
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:processDebugNavigationResources' (registered by plugin 'com.android.internal.application').
-> Could not resolve all files for configuration ':app:debugRuntimeClasspath'.
-   > Could not resolve com.google.guava:guava:31.1-android.
-     Required by:
-         project ':app' > project ':shell' > androidx.health.connect:connect-client:1.1.0
 ```
 ## End of the log
 ```
-   Compiling rand v0.10.5
-   Compiling pbkdf2 v0.13.0
-   Compiling salsa20 v0.11.0
-   Compiling unicode-normalization v0.1.26
-   Compiling secrecy v0.10.3
-   Compiling strsim v0.11.1
-   Compiling io_tee v0.1.1
-   Compiling unicode-properties v0.1.5
-   Compiling bech32 v0.12.0
-   Compiling i18n-embed-fl v0.10.1
-   Compiling age-core v0.13.0
-   Compiling stringprep v0.1.5
-   Compiling scrypt v0.12.0
-   Compiling plenty-pdf v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-pdf)
-   Compiling accesskit_android v0.9.1 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/vendor/accesskit_android-0.9.1)
-   Compiling rustls v0.23.49
-   Compiling brotli-decompressor v5.0.3
-   Compiling plenty-backup v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-backup)
-   Compiling i-slint-backend-selector v1.20.0 (/home/runner/work/plenty-camera/slint/internal/backends/selector)
-   Compiling aes v0.9.4
-   Compiling ecb v0.2.1
-   Compiling cbc v0.2.1
-   Compiling md-5 v0.11.0
-   Compiling weezl v0.2.1
-   Compiling rangemap v1.10.0
-   Compiling ureq v3.6.0
-   Compiling lopdf v0.48.0
-warning: i-slint-backend-android-activity@1.20.0: ANDROID_BUILD_TOOLS_VERSION environment variable is not set, using '37.0.0'.
-   Compiling plenty-ui v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-ui)
-   Compiling age v0.13.0
-   Compiling plenty-store v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-store)
-   Compiling slint-build v1.20.0 (/home/runner/work/plenty-camera/slint/api/rs/build)
-   Compiling form_urlencoded v1.2.3
-   Compiling plenty-protocol v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-protocol)
-   Compiling md-5 v0.10.6
-   Compiling psl-types v2.0.11
-   Compiling plenty-photo v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-photo)
-   Compiling plenty-privacy v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-privacy)
-   Compiling psl v2.1.281
-   Compiling rxing v0.9.4
-   Compiling plenty-audio v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-audio)
-   Compiling plenty-sync v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-sync)
-   Compiling plenty-camera v0.22.0 (/home/runner/work/plenty-camera/plenty-camera/crates/app)
-   Compiling camera v0.22.0 (/home/runner/work/plenty-camera/plenty-camera/crates/camera)
-   Compiling slint-macros v1.20.0 (/home/runner/work/plenty-camera/slint/api/rs/macros)
-   Compiling plenty-codes v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-codes)
-   Compiling slint v1.20.0 (/home/runner/work/plenty-camera/slint/api/rs/slint)
-   Compiling camera-logic v0.22.0 (/home/runner/work/plenty-camera/plenty-camera/crates/logic)
-   Compiling plenty-shell v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-shell)
-warning: plenty-camera@0.22.0: The property 'rotation-angle' has been deprecated: Please use 'transform-rotation' instead
-warning: plenty-camera@0.22.0:     --> /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-ui/ui/plenty.slint:6304:175
-warning: plenty-camera@0.22.0:      |
-warning: plenty-camera@0.22.0: 6304 | ...px; height: 16px; y: (parent.height - self.height) / 2; rotation-angle: 90deg; accessible-role: none; }
-warning: plenty-camera@0.22.0:      |                                                            ^^^^^^^^^^^^^^
-warning: plenty-camera@0.22.0:      |
-warning: plenty-camera@0.22.0: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-camera@0.22.0:     --> /home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-ui/ui/plenty.slint:6377:13
-warning: plenty-camera@0.22.0:      |
-warning: plenty-camera@0.22.0: 6377 |             viewport-height: rows.preferred-height;
-warning: plenty-camera@0.22.0:      |             ^^^^^^^^^^^^^^^
-warning: plenty-camera@0.22.0: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-camera@0.22.0:     --> /home/runner/work/plenty-camera/plenty-camera/crates/app/ui/camera.slint:622:17
-warning: plenty-camera@0.22.0:      |
-warning: plenty-camera@0.22.0:  622 |                 viewport-height: max(self.height, allow-lay.preferred-height);
-warning: plenty-camera@0.22.0:      |                 ^^^^^^^^^^^^^^^
-warning: plenty-camera@0.22.0: The property 'viewport-height' has been deprecated: Please use 'content-height' instead
-warning: plenty-camera@0.22.0:     --> /home/runner/work/plenty-camera/plenty-camera/crates/app/ui/camera.slint:625:37
-warning: plenty-camera@0.22.0:      |
-warning: plenty-camera@0.22.0:  625 |                     height: allow-f.viewport-height;
-warning: plenty-camera@0.22.0:      |                                     ^^^^^^^^^^^^^^^
-   Compiling plenty-ocr v0.33.0 (/home/runner/work/plenty-camera/plenty-camera/plenty-core/crates/plenty-ocr)
-    Finished `release` profile [optimized] target(s) in 1m 58s
-     Copying libraries to /home/runner/work/plenty-camera/plenty-camera/crates/app/jniLibs
-plenty-ocr models ready in android/app/src/main/assets
-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
-Daemon will be stopped at the end of the build 
-> Task :app:preBuild UP-TO-DATE
-> Task :app:preDebugBuild UP-TO-DATE
-> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
-> Task :app:generateDebugResources
-> Task :app:packageDebugResources
-> Task :shell:preBuild UP-TO-DATE
-> Task :shell:preDebugBuild UP-TO-DATE
-> Task :shell:processDebugNavigationResources
-> Task :shell-camera:preBuild UP-TO-DATE
-> Task :shell-camera:preDebugBuild UP-TO-DATE
-> Task :shell-camera:processDebugNavigationResources
-> Task :app:processDebugNavigationResources FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797723347025.json
+> Task :shell-camera:prepareLintJarForPublish
+> Task :shell-camera:mergeDebugJavaResource
+> Task :shell-camera:syncDebugLibJars
+> Task :shell-camera:bundleDebugAar
+> Task :shell-camera:assembleDebug
+> Task :app:processDebugResources
+> Task :app:mergeExtDexDebug
+> Task :app:dexBuilderDebug
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1797723803694.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/plenty-camera/plenty-camera/android/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:processDebugNavigationResources' (registered by plugin 'com.android.internal.application').
-> Could not resolve all files for configuration ':app:debugRuntimeClasspath'.
-   > Could not resolve com.google.guava:guava:31.1-android.
-     Required by:
-         project ':app' > project ':shell' > androidx.health.connect:connect-client:1.1.0
-      > Could not resolve com.google.guava:guava:31.1-android.
-         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/guava/guava/31.1-android/guava-31.1-android.pom'.
-            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/guava/guava/31.1-android/guava-31.1-android.pom'.
-               > Received status code 429 from server: Too Many Requests
-> There are 2 more failures with identical causes.
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -136,6 +32,102 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 17s
-5 actionable tasks: 5 executed
+BUILD SUCCESSFUL in 33s
+91 actionable tasks: 91 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
+walk: normal: Settings › Your data
+walk: normal: Settings › Your data › Choose what to export
+walk: normal: Settings › Your data › Choose what to import
+walk: normal: Settings › Your data › Transfer between devices
+walk: normal: Settings › Your data › Transfer between devices › Save to a folder
+walk: normal: Settings › Your data › Transfer between devices › Share
+walk: normal: Settings › Your data › Transfer between devices › From a file
+walk: normal: Settings › Your data › What's stored
+walk: normal: Settings › Recycle bin
+walk: normal: Settings › Recycle bin › Use the recycle bin
+walk: normal: Settings › Photos
+walk: normal: Settings › Photos › Format, JPEG
+walk: normal: Settings › Photos › Quality, Better
+walk: normal: Settings › Photos › Why are some options missing?
+walk: normal: Settings › Picture processing
+walk: normal: Settings › Picture processing › Processing level, Medium
+walk: normal: Settings › Picture processing › Never make me wait
+walk: normal: Settings › Picture processing › Keep the original too
+walk: normal: Settings › Videos
+walk: normal: Settings › Videos › Frames per second, 30
+walk: normal: Settings › Videos › Microphone, The phone's own
+walk: normal: Settings › Videos › Time-lapse speed, ×10. What Auto means on the Time-lapse chip
+walk: normal: Settings › Videos › Why are some options missing?
+walk: normal: Settings › Scanning
+walk: normal: Settings › Scanning › Start Scan in, Auto
+walk: normal: Settings › Scanning › Open safe links straight away
+walk: normal: Settings › Buttons and gestures
+walk: normal: Settings › Buttons and gestures › Volume buttons, Shutter
+walk: normal: Settings › Buttons and gestures › Bluetooth shutter buttons
+walk: normal: Settings › Buttons and gestures › Hold the shutter for a burst
+walk: normal: Settings › Buttons and gestures › Vibrate when taking a photo
+walk: normal: Settings › When Camera opens
+walk: normal: Settings › When Camera opens › Remember quick settings
+walk: normal: Settings › When Camera opens › Remember the last tab
+walk: normal: Settings › Where photos are saved
+walk: normal: Settings › Where photos are saved › Folder, DCIM/Camera
+walk: normal: Settings › Permissions
+walk: normal: Settings › Permissions › Camera, Not allowed. To show you the picture and take photos and video.
+walk: normal: Settings › Permissions › Microphone, Not allowed. To record sound with your videos.
+walk: normal: Settings › Permissions › Location, Not allowed. Only to put the place in a photo, if you turn that on.
+walk: normal: Settings › Permissions › Nearby devices, Not allowed. So a Bluetooth shutter button or headset can take photos.
+walk: normal: Settings › Permissions › App permissions
+walk: normal: Settings › Make it yours
+walk: normal: Settings › Make it yours › Add the Quick Settings tile
+walk: normal: Settings › Make it yours › Theme, Follow phone
+walk: normal: Settings › Make it yours › App colour
+walk: normal: Settings › Make it yours › Accent
+walk: normal: Settings › Make it yours › Same colours in every Plenty app
+walk: normal: Settings › Make it yours › Style, Plenty
+walk: normal: Settings › Make it yours › Corners, Round
+walk: normal: Settings › Make it yours › Spacing, Normal
+walk: normal: Settings › Make it yours › Names under the tabs, Always
+walk: normal: Settings › Accessibility
+walk: normal: Settings › Accessibility › Text size, Normal
+walk: normal: Settings › Accessibility › Bold text. Heavier letters everywhere, easier to read.
+walk: normal: Settings › Accessibility › Bold text
+walk: normal: Settings › Accessibility › High contrast
+walk: normal: Settings › Accessibility › Easier reading spacing. More space between letters and lines. Can help with dyslexia.
+walk: normal: Settings › Accessibility › Easier reading spacing
+walk: normal: Settings › Accessibility › Show ticks on switches
+walk: normal: Settings › Accessibility › Bigger buttons. Every button, tab and row at least finger-sized.
+walk: normal: Settings › Accessibility › Bigger buttons
+walk: normal: Settings › Accessibility › No swiping. Nothing happens by swiping; use the buttons instead.
+walk: normal: Settings › Accessibility › No swiping
+walk: normal: Settings › Accessibility › Less motion
+walk: normal: Settings › Accessibility › Messages stay longer. Short messages at the bottom of the screen stay longer.
+walk: normal: Settings › Accessibility › Messages stay longer
+walk: normal: Settings › Accessibility › Phone's accessibility settings
+walk: normal: Settings › Language and region
+walk: normal: Settings › Language and region › Language, English
+walk: normal: Settings › Language and region › Region, As the phone: Australia
+walk: normal: Settings › Language and region › Format
+walk: normal: Settings › Language and region › Format › Units, Region default: Metric
+walk: normal: Settings › Language and region › Format › Temperature, Region default: Celsius (°C)
+walk: normal: Settings › Language and region › Format › Currency, Region default: AUD
+walk: normal: Settings › Language and region › Format › Thousands marks, $1,234.00
+walk: normal: Settings › Language and region › Format › Energy, Region default: Kilojoules (kJ)
+walk: normal: Settings › Language and region › Format › Date format, Region default: 20/12/2026
+walk: normal: Settings › Language and region › Format › Time format, Region default: 12-hour
+walk: normal: Settings › Language and region › Format › First day of the week, Region default: Monday
+walk: normal: Settings › Format
+walk: normal: Settings › Privacy and security
+walk: normal: Settings › Privacy and security › App lock, Off
+walk: normal: Settings › Privacy and security › Hide from screenshots
+walk: normal: Settings › Privacy and security › Add where photos were taken
+walk: normal: Settings › Help
+walk: normal: Settings › About
+walk: normal: Settings › About › App version, 0.22.0
+walk: normal: Settings › About › Core version, 0.33.0
+walk: normal: Settings › About › Made by, Plenty Software
+walk: normal: Settings › About › What's new
+walk: normal: Settings › About › This copy isn't signed with Plenty Software's key. It may be a test copy, or it may have been changed. Get the app from the Plenty Apps repository in F-Droid to be sure.
+walk: normal: Settings › About › Privacy
+walk: normal: Settings › Plenty Software
+79 screenshots, 0 problems: out/report.md
 ```
